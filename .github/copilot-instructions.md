@@ -61,29 +61,6 @@ Modules validés (synthèse)
 ## Architecture recommandée (résumé)
 project/
 ├── src/
-│   ├── backend/
-│   │   ├── routes/
-│   │   ├── controllers/
-│   │   ├── models/
-│   │   ├── middlewares/
-│   │   ├── services/
-│   │   ├── utils/
-│   │   └── types/
-│   ├── tests/
-├── frontend/
-│   ├── src/
-│   │   ├── components/
-│   │   ├── pages/
-│   │   ├── router/
-│   │   ├── api/
-│   │   ├── utils/
-│   │   └── types/
-│   └── Dockerfile
-├── shared/
-│   └── types/
-└── docker-compose.yml
-project/
-├── src/
 │   ├── backend/         # Fastify app (TS source)
 │   │   ├── src/
 │   │   └── package.json
