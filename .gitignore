@@ -206,13 +206,70 @@ dist
 .history
 .ionide
 
-### Project Specific ###
+### Project Specific ft_transcendence ###
+# Environment variables (NEVER COMMIT SECRETS)
+.env
+.env.*
+!.env.example
+
 # Local development data
 .data/
+*.sqlite
+*.sqlite-journal
+*.sqlite-shm
+*.sqlite-wal
 
 # Build outputs
 dist/
 build/
+src/*/dist/
+src/*/build/
 
 # pnpm
 .pnpm-store/
+
+# Docker
+docker-compose.override.yml
+.dockerignore
+
+# Certificates (self-signed for dev)
+*.pem
+*.key
+*.crt
+*.cert
+!certificates/.gitkeep
+
+# JWT & Secrets
+*.secret
+secrets/
+.secrets/
+
+# Session storage
+sessions/
+.sessions/
+
+# Uploads & User data
+uploads/
+.uploads/
+avatars/
+.avatars/
+
+# Monitoring & Logs (Prometheus/Grafana)
+prometheus/
+grafana/
+*.prom
+
+# 2FA QR codes (should never be committed)
+qr-codes/
+.qr-codes/
+*.qrcode
+
+# OAuth tokens (development)
+.oauth-tokens
+oauth-cache/
+
+# Test artifacts
+test-results/
+e2e-results/
+playwright-report/
+.playwright/
