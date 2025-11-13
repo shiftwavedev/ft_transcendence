@@ -1,366 +1,166 @@
 # Copilot Instructions - ft_transcendence
 
-## Project Context
+## Contexte du projet
+Vous êtes un assistant de développement pour ft_transcendence, un site web multiplayer Pong avec modules validés.
 
-You are a development assistant for **ft_transcendence**, a project to create a multiplayer Pong website with specific validated modules.
+## Stack technique (résumé)
+- Backend
+  - Framework: Fastify
+  - Langage: TypeScript (strict)
+  - DB: SQLite
+  - WebSocket: pour multiplayer et chat en temps réel
+  - Auth: JWT + OAuth 2.0 + 2FA (TOTP)
+- Frontend
+  - Build: Vite
+  - Langage: TypeScript (strict)
+  - Styles: Tailwind CSS (classes core, pas de compilation custom)
+  - Architecture: SPA, routing client-side
+  - Compatibilité: Firefox (requis), Chrome, Safari
+- DevOps
+  - Containerisation: Docker + docker-compose (dev/production)
+  - Outils additionnels: Bun + Alpine (selon la roadmap / images légères)
+  - Monitoring: Prometheus + Grafana
+  - HTTPS: Obligatoire (certificat self-signed en dev)
 
-## Technical Stack
+## Roadmap — résumé (phases & modules)
 
-### Backend
-- **Framework**: Fastify with Node.js
-- **Language**: TypeScript (mandatory)
-- **Database**: SQLite
-- **WebSocket**: For multiplayer and real-time chat
-- **Authentication**: JWT + OAuth 2.0 + 2FA (TOTP)
+- Phase 1 — Infrastructure de base (3 sem)
+  - Modules prioritaires: Backend (Fastify) + Database (SQLite)
+- Phase 2 — Authentification (3 sem)
+  - Modules prioritaires: User Management, OAuth 2.0, 2FA + JWT, GDPR endpoints
+- Phase 3 — Game Logic (4 sem)
+  - Modules prioritaires: Remote Players (multiplayer), Server-Side Pong + API
+- Phase 4 — Features Avancées (2 sem)
+  - Modules prioritaires: Live Chat, Monitoring, i18n, compatibilité devices/navigateurs
+- Phase 5 — Polish & Testing (1 sem)
+  - Objectif: qualité finale, tests E2E, docs, préparation démo
 
-### Frontend
-- **Build Tool**: Vite
-- **Language**: TypeScript (mandatory)
-- **CSS**: Tailwind CSS (core classes only, no custom compilation)
-- **Architecture**: Single Page Application (SPA) with client-side routing
-- **Compatibility**: Firefox (required), Chrome, Safari
+Modules validés (synthèse)
+- Majeurs (exemples à prioriser): Backend Framework, User Management, OAuth, 2FA+JWT, Remote Players, Server-Side Pong, Live Chat
+- Mineurs (support): SQLite, GDPR, Monitoring, Multi-device support, Browser compatibility, Multiple languages
 
-### DevOps
-- **Containerization**: Docker + docker-compose
-- **Monitoring**: Prometheus + Grafana
-- **HTTPS**: Mandatory (self-signed certificate in dev)
+## Règles de sécurité critiques (checklist — ZERO compromise)
+- [ ] Mots de passe: hash bcrypt (ou argon2), min 10 rounds bcrypt, jamais en clair
+- [ ] SQL: uniquement requêtes paramétrées / prepared statements
+- [ ] XSS: analyser / parser toutes les entrées utilisateur
+- [ ] CSRF: tokens CSRF sur routes sensibles
+- [ ] HTTPS/WSS: obligatoire (wss:// pour WebSocket)
+- [ ] Secrets: tous dans `.env` (gitignored) 
+- [ ] JWT: access token court (15-30min), refresh token long (7-30 jours)
+- [ ] OAuth: toujours vérifier paramètre state, valider redirect URIs, ne jamais exposer client secret
+- [ ] Validation: validation côté serveur stricte, rejeter input invalide avec message clair
+- [ ] Logging: ne pas logger secrets/pwd/tokens
 
-## Critical Security Rules
+## Conventions et bonnes pratiques
+- TypeScript strict: tsconfig strict: true, éviter any (utiliser unknown si nécessaire). Typage de toutes les fonctions et retours.
+- Nommage: camelCase (variables/fonctions), PascalCase (types/classes), UPPER_SNAKE_CASE (const/env), kebab-case (fichiers).
+- Async/await: préférer async/await, gérer erreurs avec try/catch.
+- Tests: prioriser auth, validation, game logic, WebSocket.
+- Performance: rate limiting, DB indexes, compression (gzip/brotli), lazy loading frontend (secondaire).
 
-### Mandatory - Zero Compromise
-
-1. **Passwords**
-   - ALWAYS hash with bcrypt (or argon2)
-   - NEVER store in plain text
-   - Minimum 10 rounds for bcrypt
-
-2. **Attack Protection**
-   - SQL Injection: Use ONLY prepared/parameterized queries
-   - XSS: Sanitize ALL user inputs
-   - CSRF: CSRF tokens on all sensitive routes
-   - HTTPS: Mandatory everywhere (wss:// for WebSocket)
-
-3. **Data Validation**
-   - Validate server-side (NEVER trust frontend only)
-   - Strict validation schemas (Zod, Joi, or equivalent)
-   - Reject all invalid input with clear messages
-
-4. **Secrets and Environment Variables**
-   - ALL secrets in `.env` (git ignored)
-   - NEVER credentials in code
-   - Required variables: JWT_SECRET, OAUTH_CLIENT_ID, OAUTH_CLIENT_SECRET, DB_PATH
-
-5. **JWT and Sessions**
-   - Short expiration (15-30 min for access token)
-   - Refresh token with long expiration (7-30 days)
-   - Store refresh token in httpOnly cookie
-   - Verify JWT signature on EVERY protected request
-
-6. **OAuth 2.0**
-   - ALWAYS verify state parameter
-   - Validate redirect URIs
-   - Never expose client secret
-
-## Architecture and Best Practices
-
-### Code Structure
-
-```
+## Architecture recommandée (résumé)
 project/
-├── backend/
-│   ├── src/
-│   │   ├── routes/          # Express/Fastify routes
-│   │   ├── controllers/     # Business logic
-│   │   ├── models/          # DB models
-│   │   ├── middlewares/     # Auth, validation, etc.
-│   │   ├── services/        # Services (auth, game, chat)
-│   │   ├── utils/           # Helpers
-│   │   └── types/           # TypeScript types
-│   ├── tests/               # Unit/integration tests
-│   └── Dockerfile
+├── src/
+│   ├── backend/
+│   │   ├── routes/
+│   │   ├── controllers/
+│   │   ├── models/
+│   │   ├── middlewares/
+│   │   ├── services/
+│   │   ├── utils/
+│   │   └── types/
+│   ├── tests/
 ├── frontend/
 │   ├── src/
-│   │   ├── components/      # Reusable components
-│   │   ├── pages/           # Pages (Home, Game, Profile)
-│   │   ├── router/          # Routing SPA
-│   │   ├── api/             # API clients
-│   │   ├── utils/           # Frontend helpers
-│   │   └── types/           # TypeScript types
+│   │   ├── components/
+│   │   ├── pages/
+│   │   ├── router/
+│   │   ├── api/
+│   │   ├── utils/
+│   │   └── types/
 │   └── Dockerfile
 ├── shared/
-│   └── types/               # Shared types
+│   └── types/
 └── docker-compose.yml
-```
+project/
+├── src/
+│   ├── backend/         # Fastify app (TS source)
+│   │   ├── src/
+│   │   └── package.json
+│   ├── frontend/        # Vite app (TS source)
+│   │   ├── src/
+│   │   └── package.json
+│   └── shared/          # types / utils partagés
+├── Dockerfile           # Multi-stage build (build frontend -> build backend -> runtime image)
+├── docker-compose.yml   # Optionnel pour dev: lance DB, grafana/prometheus (mais app peut rester single-container)
+├── docs/                # Si possible
+├── README.md 
+├── LICENSE
+├── .gitignore
+├── .dockerignore
+└── .github/
 
-### Code Conventions
+## Documentation et style (Oxygen)
+- Documenter toutes les fonctions publiques avec le format d'exemple Oxygen (brief, params, returns, throws, security, since).
+- Documenter routes API (route, desc, access, body, responses, exemples).
+- Fournir OpenAPI/Swagger pour l'API quand possible.
 
-1. **TypeScript Strict**
-   - `strict: true` in tsconfig.json
-   - No `any`, use `unknown` if necessary
-   - Type ALL parameters and function returns
-
-2. **Naming Conventions**
-   - camelCase: variables, functions
-   - PascalCase: classes, types, interfaces
-   - UPPER_SNAKE_CASE: constants, environment variables
-   - kebab-case: files
-
-3. **Async/Await**
-   - Prefer async/await over chained Promises
-   - ALWAYS handle errors with try/catch
-   - Never forget await
-
-4. **Error Handling**
-   ```typescript
-   // GOOD
-   try {
-     const result = await riskyOperation();
-     return result;
-   } catch (error) {
-     logger.error('Operation failed:', error);
-     throw new AppError('User-friendly message', 500);
-   }
-
-   // BAD
-   const result = await riskyOperation(); // No error handling
-   ```
-
-## Specific Modules
-
-### Game Logic (Pong)
-
-**Server-Side Game Loop**
-- Server-side physics (60 FPS)
-- Precise collision detection
-- Anti-cheat: validate ALL inputs
-
-**Multiplayer (Remote Players)**
-- Rooms with UUID
-- Latency compensation
-- Graceful reconnection
-
-**Tournament System**
-- Bracket generation
-- Automatic matchmaking
-- Real-time notifications
-
-### Live Chat
-
-- WebSocket for real-time messages
-- Messages stored in DB
-- Blocking system
-- Sanitize ALL messages (XSS)
-- Rate limiting (max 10 msg/sec)
-
-### Authentication
-
-**Registration/Login**
-- Hash password (bcrypt)
-- Generate JWT
-
-**OAuth 2.0**
-- ALWAYS verify state parameter
-- Validate redirect URIs
-
-**2FA (TOTP)**
-- Use speakeasy
-- QR code for activation
-
-## Documentation (Oxygen Style)
-
-### Comment Format
-
+Exemple de commentaire (garder pour style)
 ```typescript
 /**
  * @brief Creates a new tournament with specified players
- * 
- * @param name Tournament name (3-50 characters)
- * @param playerIds IDs of participating players (min 4, max 16)
- * @param type Tournament type (single-elimination | double-elimination)
- * 
- * @returns Created tournament with generated bracket
- * @throws {ValidationError} If parameters are invalid
- * @throws {NotFoundError} If a player does not exist
- * 
- * @example
- * const tournament = await createTournament('Winter Cup', [id1, id2, id3, id4], 'single-elimination');
- * 
- * @security Requires JWT authentication
- * @since v1.0.0
- */
-async function createTournament(
-  name: string,
-  playerIds: string[],
-  type: TournamentType
-): Promise<Tournament> {
-  // Implementation
-}
-```
-
-### Route Documentation
-
-```typescript
-/**
- * @route POST /api/game/create
- * @desc Creates a new Pong game
- * @access Private
- * 
- * @body {object}
- * @body.player1Id {string} Player 1 ID (required)
- * @body.player2Id {string} Player 2 ID (required)
- * @body.mode {string} Game mode: 'classic' | 'custom' (default: 'classic')
- * 
- * @returns {201} Game created
- * @returns {400} Invalid parameters
- * @returns {401} Not authenticated
- * @returns {404} Player not found
- * 
- * @example
- * POST /api/game/create
- * Authorization: Bearer <jwt>
- * {
- *   "player1Id": "uuid-1",
- *   "player2Id": "uuid-2",
- *   "mode": "classic"
- * }
+ * ...
  */
 ```
 
-### Type Documentation
+## Checklist sprint (actions communes)
+- Démarrer backend en local: npm/deno/bun dev (selon setup)
+- Démarrer frontend: vite
+- docker-compose up pour intégration locale
+- Tests unitaires: npm test / pnpm test
+- Linter/Formatter: eslint + prettier
 
-```typescript
-/**
- * @interface User
- * @desc Represents a platform user
- * 
- * @property {string} id - Unique UUID
- * @property {string} username - Username (3-20 characters, alphanumeric)
- * @property {string} email - Validated email
- * @property {boolean} is2FAEnabled - If 2FA is enabled
- * @property {Date} createdAt - Account creation date
- * 
- * @security Password is NEVER exposed in this type
- */
-interface User {
-  id: string;
-  username: string;
-  email: string;
-  is2FAEnabled: boolean;
-  createdAt: Date;
-}
-```
+## Git workflow & branches
+- main (production, protected)
+- dev (development, protected)
+- feature/xxx pour nouvelles features
+- fix/xxx pour corrections
+- Convention commits: feat:, fix:, refactor:, docs:, test:, security:
 
-## Tests
+## Ne jamais faire (rappel rapide)
+- Ne pas stocker secrets dans le code
+- Ne pas faire confiance au frontend pour la validation
+- Ne pas ignorer catch (pas de empty catch)
+- Ne pas utiliser eval() ni innerHTML
+- Ne pas committer .env
+- Ne pas logguer mots de passe / tokens
 
-### Priorities
-1. **Critical**: Auth, input validation, game logic, WebSocket
-2. **Important**: API routes, middlewares, services
-3. **Optional**: UI Components, E2E
+## Modules & priorités (mapping rapide sans entrer dans les détails)
+- Phase 1: Backend Fastify + SQLite 
+- Phase 2: Auth (register/login/JWT, OAuth, 2FA) 
+- Phase 3: Game Logic (server-side pong, multiplayer via WebSocket) 
+- Phase 4: Live Chat, Monitoring, i18n, responsive & compat 
+- Phase 5: Tests E2E, correction bugs, docs, préparation démo 
 
-## Development Rules
+## Quick Help Prompt (comment structurer une demande pour Copilot)
+Context: [Backend/Frontend] [Module]
+Objective: [But]
+Problem: [Erreur ou blocage]
+Code actuel: [extrait]
+Contraintes: [sécurité, roadmap, compatibilité]
 
-### TO DO
-- Strict TypeScript (no `any`)
-- Validate ALL inputs server-side
-- Handle ALL errors (try/catch)
-- Document public functions (Oxygen style)
-- Test critical paths
-- Log important actions
-- Clean code (no console.log in prod)
+Exemple:
+Context: Backend - Authentication
+Objective: Implémenter refresh token
+Problem: Comment stocker sécurisé le refresh token?
+Current code: [code JWT ici]
+Constraints: HTTPS obligatoire, refresh token httpOnly cookie
 
-### NEVER DO
-- Store secrets in code
-- Trust frontend data
-- Ignore errors (empty catch)
-- Use `eval()` or `innerHTML`
-- Commit `.env` files
-- Non-parameterized SQL queries
-- Log sensitive data (passwords, tokens)
-
-## Git Workflow
-
-```bash
-# Branches
-main              # Production (protected)
-dev               # Development (protected)
-feature/XXX       # New features
-fix/XXX           # Bug fixes
-
-# Commits (Convention)
-feat: Add chat system
-fix: Fix ball collision
-refactor: Reorganize auth routes
-docs: Update README
-test: Add tournament tests
-security: Patch XSS in chat
-```
-
-## Performance
-
-### Backend
-- Rate limiting on all routes
-- DB indexes on frequent columns
-- gzip/brotli compression
-
-### Frontend
-- Lazy loading pages
-- Input debouncing
-- Code splitting
-
-### WebSocket
-- Message throttling (max 60/sec)
-- Heartbeat for disconnections
-- Auto reconnection with backoff
-
-## GDPR
-
-Required endpoints:
-- `GET /api/user/data-export` - Data export
-- `POST /api/user/anonymize` - Anonymization
-- `DELETE /api/user/account` - Account deletion
-
-Affected data: chat messages, game history, stats, profile
-
-## Monitoring (Prometheus + Grafana)
-
-Main metrics:
-- `http_requests_total` - Total HTTP requests
-- `http_request_duration_seconds` - Request duration
-- `websocket_connections_active` - Active WS connections
-- `game_sessions_active` - Ongoing games
-- `auth_failures_total` - Authentication failures
-
-## Resources and Documentation
-
-### Official Docs
+## Ressources utiles
 - Fastify: https://fastify.dev/docs/latest/
 - TypeScript: https://www.typescriptlang.org/docs/
 - SQLite: https://www.sqlite.org/docs.html
-- Tailwind CSS: https://tailwindcss.com/docs (core classes only)
+- Tailwind CSS: https://tailwindcss.com/docs
 - Prometheus: https://prometheus.io/docs/
+- OWASP Top10, JWT Best Practices, OAuth2 spec
 
-### Security
-- OWASP Top 10: https://owasp.org/www-project-top-ten/
-- JWT Best Practices: https://tools.ietf.org/html/rfc8725
-- OAuth 2.0 Spec: https://oauth.net/2/
-
-## Quick Help Prompt
-
-For optimal help, structure your questions like this:
-
-```
-Context: [Backend/Frontend] [Concerned module]
-Objective: [What you want to accomplish]
-Problem: [Error or blocking issue encountered]
-Current code: [Code snippet if applicable]
-Constraints: [Roadmap, security, etc.]
-```
-
-Example:
-```
-Context: Backend - Authentication
-Objective: Implement refresh token
-Problem: How to securely store the refresh token?
-Current code: [your current JWT code]
-Constraints: HTTPS mandatory, JWT validated in weeks 6-8
-```
