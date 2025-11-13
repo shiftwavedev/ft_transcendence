@@ -1,0 +1,30 @@
+# Dependencies
+node_modules
+.pnpm-store
+pnpm-lock.yaml
+
+# Build / output
+dist
+build
+coverage
+*.min.js
+*.bundle.js
+
+# DevContainer
+.devcontainer
+
+# Editor / OS
+.vscode
+.DS_Store
+.husky
+
+# Environment
+.env
+.env.*
+
+# Local data
+.data
+
+# Git
+.git
+.github

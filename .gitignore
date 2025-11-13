@@ -205,3 +205,14 @@ dist
 # Ignore all local history of files
 .history
 .ionide
+
+### Project Specific ###
+# Local development data
+.data/
+
+# Build outputs
+dist/
+build/
+
+# pnpm
+.pnpm-store/
