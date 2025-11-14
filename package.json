@@ -1,0 +1,52 @@
+{
+  "name": "ft_transcendence",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.22.0",
+  "scripts": {
+    "prepare": "husky",
+    "lint": "eslint . --max-warnings=0",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write \"**/*.{ts,tsx,json,md,css,scss,html}\" --ignore-path .prettierignore",
+    "format:check": "prettier --check \"**/*.{ts,tsx,json,md,css,scss,html}\" --ignore-path .prettierignore",
+    "typecheck": "pnpm -r typecheck",
+    "audit": "pnpm audit --audit-level=high",
+    "audit:fix": "pnpm audit --fix",
+    "check": "pnpm lint && pnpm typecheck && pnpm audit",
+    "dev": "pnpm -r --parallel dev",
+    "dev:backend": "pnpm --filter @ft-transcendence/backend dev",
+    "dev:frontend": "pnpm --filter @ft-transcendence/frontend dev",
+    "build": "pnpm -r build",
+    "build:backend": "pnpm --filter @ft-transcendence/backend build",
+    "build:frontend": "pnpm --filter @ft-transcendence/frontend build"
+  },
+  "devDependencies": {
+    "@eslint/js": "9.16.0",
+    "@tailwindcss/vite": "4.1.17",
+    "@types/node": "22.10.1",
+    "@typescript-eslint/eslint-plugin": "8.18.1",
+    "@typescript-eslint/parser": "8.18.1",
+    "eslint": "9.16.0",
+    "eslint-config-prettier": "9.1.0",
+    "eslint-import-resolver-typescript": "3.6.3",
+    "eslint-plugin-import": "2.31.0",
+    "husky": "9.1.7",
+    "lint-staged": "15.2.11",
+    "pnpm": "10.22.0",
+    "prettier": "3.4.2",
+    "tailwindcss": "4.1.17",
+    "tsx": "4.19.2",
+    "typescript": "5.7.2",
+    "vite": "6.0.5"
+  },
+  "lint-staged": {
+    "*.{ts,tsx}": [
+      "prettier --write",
+      "eslint --fix"
+    ],
+    "*.{json,md,css,scss,html}": [
+      "prettier --write"
+    ]
+  }
+}
