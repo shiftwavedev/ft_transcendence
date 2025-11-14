@@ -11,7 +11,8 @@
         "esbenp.prettier-vscode",
         "ms-vscode.vscode-typescript-next",
         "mhutchie.git-graph",
-        "ms-azuretools.vscode-docker"
+        "ms-azuretools.vscode-docker",
+        "bradlc.vscode-tailwindcss"
       ],
       "settings": {
         "terminal.integrated.defaultProfile.linux": "bash",
@@ -41,6 +42,5 @@
   },
   "forwardPorts": [3000, 8000, 9229],
   "postCreateCommand": "/bin/bash ./.devcontainer/entrypoint.sh",
-  "postStartCommand": "echo 'Devcontainer démarré'",
   "remoteUser": "vscode"
 }

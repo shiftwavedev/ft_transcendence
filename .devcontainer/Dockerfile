@@ -22,11 +22,11 @@ RUN apt-get update \
     python3-pip \
     openssh-client \
     sudo \
-    zsh \
+    fish \
   && update-ca-certificates \
   && rm -rf /var/lib/apt/lists/*
 
-RUN chsh -s /bin/zsh root || true
+RUN chsh -s /bin/fish root || true
 
 RUN if getent group ${USER_GID} >/dev/null 2>&1; then \
       EXISTING_GROUP=$(getent group ${USER_GID} | cut -d: -f1); \
@@ -41,7 +41,7 @@ RUN if getent group ${USER_GID} >/dev/null 2>&1; then \
       fi; \
     fi \
   && groupadd --gid ${USER_GID} ${USERNAME} \
-  && useradd --uid ${USER_UID} --gid ${USER_GID} --shell /bin/zsh --create-home ${USERNAME} \
+  && useradd --uid ${USER_UID} --gid ${USER_GID} --shell /bin/fish --create-home ${USERNAME} \
   && echo "${USERNAME} ALL=(ALL) NOPASSWD:ALL" > /etc/sudoers.d/${USERNAME} \
   && chmod 0440 /etc/sudoers.d/${USERNAME}
 
