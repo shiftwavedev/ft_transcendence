@@ -65,6 +65,9 @@ importers:
       '@fastify/cors':
         specifier: 11.1.0
         version: 11.1.0
+      '@ft-transcendence/shared':
+        specifier: workspace:*
+        version: link:../shared
       fastify:
         specifier: 5.2.0
         version: 5.2.0
@@ -80,6 +83,10 @@ importers:
         version: 5.7.2
 
   src/frontend:
+    dependencies:
+      '@ft-transcendence/shared':
+        specifier: workspace:*
+        version: link:../shared
     devDependencies:
       '@tailwindcss/vite':
         specifier: '*'

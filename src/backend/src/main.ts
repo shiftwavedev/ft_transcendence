@@ -1,11 +1,7 @@
 import cors from '@fastify/cors';
+import type { HelloResponse } from '@ft-transcendence/shared';
 import Fastify from 'fastify';
 
-/**
- * @brief Initialize and configure the Fastify server
- * @returns Configured Fastify instance
- * @since 0.0.0
- */
 const buildServer = () => {
   const fastify = Fastify({
     logger: true,
@@ -17,8 +13,11 @@ const buildServer = () => {
   });
 
   // API endpoint
-  fastify.get('/api/hello', async () => {
-    return { message: 'Hello, world !' };
+  fastify.get<{ Reply: HelloResponse }>('/api/hello', async (_, reply) => {
+    return reply.send({
+      statusCode: 200,
+      message: 'Hello, world !',
+    });
   });
 
   return fastify;
@@ -27,7 +26,6 @@ const buildServer = () => {
 /**
  * @brief Start the server
  * @throws Error if server fails to start
- * @since 0.0.0
  */
 const start = async () => {
   const server = buildServer();
