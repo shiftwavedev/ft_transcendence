@@ -11,7 +11,9 @@
     "lint:fix": "eslint . --fix",
     "typecheck": "tsc --noEmit"
   },
-  "dependencies": {},
+  "dependencies": {
+    "@ft-transcendence/shared": "workspace:*"
+  },
   "devDependencies": {
     "@tailwindcss/vite": "*",
     "@types/node": "*",
