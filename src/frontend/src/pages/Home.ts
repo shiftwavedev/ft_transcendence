@@ -10,8 +10,9 @@ export const HomePage = (_params: RouteParams): HTMLElement => {
   div.innerHTML = `
     <h1 class="mb-8 text-6xl font-bold text-gray-700">ft_transcendence</h1>
     <p class="mb-4 text-lg text-gray-600">Loading...</p>
-    <nav class="flex gap-4">
-      <a href="/about" data-link class="rounded px-4 py-2 text-gray-500">About</a>
+    <nav class="grid gap-4">
+      <a href="/about" data-link class=" justify-self-center rounded px-4 py-2 text-gray-500">About</a>
+      <a href="/formulaire" data-link class=" justify-self-center rounded px-4 py-2 text-gray-500">Formulaire</a>
     </nav>
   `;
 
