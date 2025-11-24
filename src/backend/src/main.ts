@@ -1,10 +1,22 @@
-import { markAsUntransferable } from 'worker_threads';
-
 import cors from '@fastify/cors';
 import type { FormulaireInfos, HelloResponse } from '@ft-transcendence/shared';
 import fastifyBetterSqlite3 from '@punkish/fastify-better-sqlite3';
 import Database from 'better-sqlite3';
 import Fastify from 'fastify';
+
+/**
+ * @interface FormRow
+ * @brief Structure of the 'form' database table
+ *
+ * @property {number} id Auto-incremented identifier (PRIMARY KEY)
+ * @property {string} name User's name
+ * @property {string} email User's email
+ */
+interface FormRow {
+  id: number;
+  name: string;
+  email: string;
+}
 
 const buildServer = () => {
   const fastify = Fastify({
@@ -47,23 +59,26 @@ const buildServer = () => {
     });
   });
 
-  fastify.get('/api/miniformulaire', async (_, reply) => {
-    const stmt = fastify.betterSqlite3.prepare('SELECT * FROM form');
-    const users = [];
+  fastify.get<{ Reply: { statusCode: number; Users: FormRow[] } }>(
+    '/api/miniformulaire',
+    async (_, reply) => {
+      const stmt = fastify.betterSqlite3.prepare<[], FormRow>('SELECT * FROM form');
+      const users: FormRow[] = [];
 
-    for (const user of stmt.iterate()) {
-      users.push({
-        id: user.id,
-        name: user.name,
-        email: user.email,
+      for (const user of stmt.iterate()) {
+        users.push({
+          id: user.id,
+          name: user.name,
+          email: user.email,
+        });
+      }
+
+      return reply.send({
+        statusCode: 200,
+        Users: users,
       });
     }
-
-    return reply.send({
-      statusCode: 200,
-      Users: users,
-    });
-  });
+  );
 
   fastify.post('/api/miniformulaire', async (request, reply) => {
     const body = request.body as FormulaireInfos | null;
