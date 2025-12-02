@@ -1,4 +1,4 @@
-import { createElement, type ComponentProps } from './utils';
+import { createElement, type ComponentProps } from '../utils';
 
 export interface NavLink {
   href: string;

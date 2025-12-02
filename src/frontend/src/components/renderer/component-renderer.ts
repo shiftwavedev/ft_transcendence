@@ -1,4 +1,4 @@
-import type { ComponentProps } from './utils';
+import type { ComponentProps } from '../utils';
 
 export type ComponentFactory = (props: ComponentProps & Record<string, unknown>) => HTMLElement;
 type ComponentRegistry = Record<string, ComponentFactory>;

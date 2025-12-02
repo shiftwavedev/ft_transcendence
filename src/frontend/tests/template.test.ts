@@ -4,7 +4,7 @@ import {
   PAIRED_COMPONENT_REGEX,
   ATTRIBUTE_REGEX,
   BOOLEAN_ATTRIBUTE_REGEX,
-} from '../src/components/component-renderer.js';
+} from '../src/components/renderer/component-renderer.js';
 
 /////////////////////////////////////
 ///     PARSE ATTRIBUTES          ///
