@@ -1,23 +1,35 @@
 import type { FormulaireInfos } from '@ft-transcendence/shared';
 
-import { renderHTML, Card, Header, Navigation, Input, Button } from '../components';
+import {
+  renderHTML,
+  Card,
+  Header,
+  Navigation,
+  Input,
+  Button,
+  LanguageSwitcher,
+} from '../components';
 import type { RouteParams } from '../router';
+import { translate } from '../translate';
 
 export const MiniFormulairePage = (_params: RouteParams): HTMLElement => {
   const navigationLinks = [
-    { href: '/', text: 'Home' },
-    { href: '/formulaire', text: 'Formulaire' },
-    { href: '/about', text: 'About' },
+    { href: '/', text: translate('nav.home') },
+    { href: '/formulaire', text: translate('nav.formulaire') },
+    { href: '/about', text: translate('nav.about') },
   ];
 
   const headerProps = {
-    title: 'Mini Formulaire',
+    title: translate('pages.formulaire.title'),
     level: 1,
     className: 'mb-8',
   };
 
   const html = `
-    <div class="flex min-h-screen flex-col">
+    <div class="flex min-h-screen flex-col relative">
+      <div class="fixed top-4 right-4 z-50">
+        <LanguageSwitcher />
+      </div>
       <Navigation links='${JSON.stringify(navigationLinks)}' />
       <div class="flex flex-1 flex-col items-center justify-center p-8">
         <Header title="${headerProps.title}" level="${headerProps.level}" className="${headerProps.className}" />
@@ -33,6 +45,7 @@ export const MiniFormulairePage = (_params: RouteParams): HTMLElement => {
     Navigation: Navigation as (props: Record<string, unknown>) => HTMLElement,
     Header: Header as (props: Record<string, unknown>) => HTMLElement,
     Card: Card as (props: Record<string, unknown>) => HTMLElement,
+    LanguageSwitcher: LanguageSwitcher as (props: Record<string, unknown>) => HTMLElement,
   });
 
   const form = container.querySelector('#mini-form') as HTMLFormElement | null;
@@ -43,21 +56,21 @@ export const MiniFormulairePage = (_params: RouteParams): HTMLElement => {
       type: 'text',
       name: 'name',
       id: 'name',
-      label: 'Enter your name:',
+      label: translate('pages.formulaire.nameLabel'),
       required: true,
     });
     const emailInput = Input({
       type: 'email',
       name: 'email',
       id: 'email',
-      label: 'Enter your email:',
+      label: translate('pages.formulaire.emailLabel'),
       required: true,
     });
     const submitButton = Button({
       type: 'submit',
       variant: 'primary',
       className: 'w-full',
-      children: 'Subscribe!',
+      children: translate('pages.formulaire.submit'),
     });
 
     form.appendChild(nameInput);
@@ -88,14 +101,18 @@ export const MiniFormulairePage = (_params: RouteParams): HTMLElement => {
         })
         .then((response: { message: string; data: FormulaireInfos; saveId?: number }) => {
           if (messageElement) {
-            messageElement.textContent = `Success! Welcome ${response.data?.name || data.name}`;
+            messageElement.textContent = translate('pages.formulaire.success', {
+              name: response.data?.name || data.name,
+            });
             messageElement.className = 'mt-4 text-center text-green-600 font-semibold';
           }
           console.log('Réponse serveur:', response);
         })
         .catch((err) => {
           if (messageElement) {
-            messageElement.textContent = `Error: ${String(err)}`;
+            messageElement.textContent = translate('pages.formulaire.error', {
+              message: String(err),
+            });
             messageElement.className = 'mt-4 text-center text-red-600 font-semibold';
           }
           console.error('Erreur:', err);
