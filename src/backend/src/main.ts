@@ -45,7 +45,7 @@ const buildServer = () => {
 
   // Enable CORS for frontend
   fastify.register(cors, {
-    origin: 'http://localhost:3000',
+    origin: ['http://localhost:3000'],
     methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization'],
     credentials: true,
@@ -82,16 +82,21 @@ const buildServer = () => {
 
   fastify.post('/api/miniformulaire', async (request, reply) => {
     const body = request.body as FormulaireInfos | null;
-    if (body) {
-      const stmt = fastify.betterSqlite3.prepare('INSERT INTO form (name, email) VALUES (?, ?)');
-      const result = stmt.run(body.name, body.email);
-
-      return reply.send({
-        message: 'data has been sent',
-        data: body,
-        saveId: result.lastInsertRowid,
+    if (!body || !body.name || !body.email) {
+      return reply.code(400).send({
+        statusCode: 400,
+        error: 'Name and email are required',
       });
     }
+
+    const stmt = fastify.betterSqlite3.prepare('INSERT INTO form (name, email) VALUES (?, ?)');
+    const result = stmt.run(body.name, body.email);
+
+    return reply.send({
+      message: 'data has been sent',
+      data: body,
+      saveId: result.lastInsertRowid,
+    });
   });
 
   return fastify;

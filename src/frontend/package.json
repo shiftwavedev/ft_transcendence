@@ -9,15 +9,21 @@
     "preview": "vite preview",
     "lint": "eslint . --max-warnings=0",
     "lint:fix": "eslint . --fix",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "jest",
+    "test:watch": "jest --watch",
+    "test:coverage": "jest --coverage"
   },
   "dependencies": {
     "@ft-transcendence/shared": "workspace:*"
   },
   "devDependencies": {
     "@tailwindcss/vite": "*",
+    "@types/jest": "*",
     "@types/node": "*",
+    "jest": "^30.2.0",
     "tailwindcss": "*",
+    "ts-jest": "*",
     "typescript": "*",
     "vite": "*"
   }

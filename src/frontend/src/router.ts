@@ -11,6 +11,10 @@ interface MatchedRoute {
   params: RouteParams;
 }
 
+// Constants for route parameter matching
+const ROUTE_PARAM_PATTERN = /:\w+/g; // Pattern to find :param in routes (e.g., ":id", ":userId")
+const ROUTE_PARAM_REPLACEMENT = '([^/]+)'; // Regex pattern to capture parameter values (anything except '/')
+
 export class Router {
   private routes: RouteConfig[] = [];
   private currentPath: string = '/';
@@ -43,17 +47,30 @@ export class Router {
 
   /**
    * Extract route parameters from path
+   *
+   * @example
+   * extractParams('/post/:id/:slug', '/post/42/hello-world')
+   * // Returns: { id: '42', slug: 'hello-world' }
    */
   private extractParams(pattern: string, path: string): RouteParams | null {
-    const paramNames = pattern.match(/:\w+/g)?.map((p) => p.slice(1)) || [];
-    const regexPattern = '^' + pattern.replace(/:\w+/g, '([^/]+)') + '$';
-    const values = path.match(new RegExp(regexPattern));
+    // Extract parameter names from pattern (ex: ":id" → "id")
+    // Ex: "/user/:id" → ["id"]
+    const paramNames = pattern.match(ROUTE_PARAM_PATTERN)?.map((p) => p.slice(1)) || [];
 
-    if (!values) return null;
+    // Transform pattern into regex (ex: "/user/:id" → "^/user/([^/]+)$")
+    // Replace ":id" with "([^/]+)" to capture the value
+    const regexPattern = '^' + pattern.replace(ROUTE_PARAM_PATTERN, ROUTE_PARAM_REPLACEMENT) + '$';
 
+    // Test if path matches the pattern
+    // matchResult[0] = full match, matchResult[1+] = captured groups
+    const matchResult = path.match(new RegExp(regexPattern));
+    if (!matchResult) return null; // No match
+
+    // Build params object from captured values
+    // Ex: paramNames=["id"], matchResult=["/user/123", "123"] → { id: "123" }
     const params: RouteParams = {};
     paramNames.forEach((name, index) => {
-      const value = values[index + 1];
+      const value = matchResult[index + 1]; // index + 1 because matchResult[0] is the full match
       if (value !== undefined) {
         params[name] = value;
       }

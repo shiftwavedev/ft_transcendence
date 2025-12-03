@@ -1,36 +1,63 @@
-import type { HelloResponse } from '@ft-transcendence/shared';
-
+import { renderHTML, Card, Header, Navigation } from '../components';
 import type { RouteParams } from '../router';
-import { fetchApi } from '../utils/api';
 
 export const HomePage = (_params: RouteParams): HTMLElement => {
-  const div = document.createElement('div');
-  div.className = 'flex min-h-screen flex-col items-center justify-center';
+  const navigationLinks = [
+    { href: '/', text: 'Home' },
+    { href: '/formulaire', text: 'Formulaire' },
+    { href: '/about', text: 'About' },
+  ];
 
-  div.innerHTML = `
-    <h1 class="mb-8 text-6xl font-bold text-gray-700">ft_transcendence</h1>
-    <p class="mb-4 text-lg text-gray-600">Loading...</p>
-    <nav class="grid gap-4">
-      <a href="/about" data-link class=" justify-self-center rounded px-4 py-2 text-gray-500">About</a>
-      <a href="/formulaire" data-link class=" justify-self-center rounded px-4 py-2 text-gray-500">Formulaire</a>
-    </nav>
+  const headerProps = {
+    title: 'ft_transcendence',
+    level: 1,
+    className: 'mb-8',
+  };
+
+  const cardProps = {
+    title: 'Welcome',
+    className: 'mb-8 max-w-2xl',
+  };
+
+  const html = `
+    <div class="flex min-h-screen flex-col">
+      <Navigation links='${JSON.stringify(navigationLinks)}' />
+      <div class="flex flex-1 flex-col items-center justify-center p-8">
+        <Header title="${headerProps.title}" level="${headerProps.level}" className="${headerProps.className}" />
+        <Card title="${cardProps.title}" className="${cardProps.className}">
+          <p id="api-message" class="text-center text-lg text-gray-700">Loading...</p>
+        </Card>
+      </div>
+    </div>
   `;
 
-  fetchApi<HelloResponse>('http://localhost:8000/api/hello')
-    .then((data) => {
-      const messageElement = div.querySelector('p');
+  const container = renderHTML(html, {
+    Navigation: Navigation as (props: Record<string, unknown>) => HTMLElement,
+    Header: Header as (props: Record<string, unknown>) => HTMLElement,
+    Card: Card as (props: Record<string, unknown>) => HTMLElement,
+  });
+
+  fetch('http://localhost:8000/api/hello')
+    .then((response) => {
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+      return response.json();
+    })
+    .then((data: { message: string }) => {
+      const messageElement = container.querySelector('#api-message');
       if (messageElement) {
         messageElement.textContent = data.message;
-        messageElement.className = 'mb-4 text-2xl font-semibold text-green-600';
+        messageElement.className = 'text-center text-lg text-green-600 font-semibold';
       }
     })
     .catch((err) => {
-      const messageElement = div.querySelector('p');
+      const messageElement = container.querySelector('#api-message');
       if (messageElement) {
-        messageElement.textContent = err;
-        messageElement.className = 'mb-4 text-lg text-red-600';
+        messageElement.textContent = `Error: ${String(err)}`;
+        messageElement.className = 'text-center text-lg text-red-600';
       }
     });
 
-  return div;
+  return container;
 };
