@@ -45,11 +45,7 @@ const buildServer = () => {
 
   // Enable CORS for frontend
   fastify.register(cors, {
-<<<<<<< HEAD
     origin: ['http://localhost:3000'],
-=======
-    origin: 'http://localhost:3000',
->>>>>>> dev
     methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization'],
     credentials: true,
