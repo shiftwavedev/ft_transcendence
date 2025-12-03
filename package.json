@@ -48,5 +48,10 @@
     "*.{json,md,css,scss,html}": [
       "prettier --write"
     ]
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "better-sqlite3"
+    ]
   }
 }

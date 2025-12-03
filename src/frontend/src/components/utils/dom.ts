@@ -22,8 +22,15 @@ export function createElement(
         Object.assign(element.style, value);
       } else if (key.startsWith('data-')) {
         element.setAttribute(key, String(value));
-      } else if (key === 'href' || key === 'src' || key === 'alt' || key === 'id') {
-        element.setAttribute(key, String(value));
+      } else if (
+        key === 'href' ||
+        key === 'src' ||
+        key === 'alt' ||
+        key === 'id' ||
+        key === 'htmlFor' ||
+        key === 'for'
+      ) {
+        element.setAttribute(key === 'htmlFor' ? 'for' : key, String(value));
       } else if (typeof value === 'boolean') {
         if (value) {
           element.setAttribute(key, '');

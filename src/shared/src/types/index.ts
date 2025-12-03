@@ -9,3 +9,8 @@ export interface HelloResponse {
   statusCode: number;
   message: string;
 }
+
+export interface FormulaireInfos {
+  name: string;
+  email: string;
+}

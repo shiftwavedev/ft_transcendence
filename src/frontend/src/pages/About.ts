@@ -4,6 +4,7 @@ import type { RouteParams } from '../router';
 export const AboutPage = (_params: RouteParams): HTMLElement => {
   const navigationLinks = [
     { href: '/', text: 'Home' },
+    { href: '/formulaire', text: 'Formulaire' },
     { href: '/about', text: 'About' },
   ];
 
