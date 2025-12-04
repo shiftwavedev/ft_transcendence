@@ -3,6 +3,7 @@ import { createElement, type ComponentProps } from '../utils';
 export interface NavLink {
   href: string;
   text: string;
+  className?: string;
 }
 
 export interface NavigationProps extends ComponentProps {
@@ -10,10 +11,9 @@ export interface NavigationProps extends ComponentProps {
   className?: string;
 }
 
-export function Navigation({ links, className = '', ...props }: NavigationProps): HTMLElement {
+export function Navigation({ links, classNameProps, ...props }: NavigationProps): HTMLElement {
   const nav = createElement('nav', {
-    className:
-      `flex gap-4 mt-4 mx-auto border rounded border-gray-200 bg-white px-6 ${className}`.trim(),
+    className: classNameProps,
     ...props,
   });
 
@@ -22,7 +22,7 @@ export function Navigation({ links, className = '', ...props }: NavigationProps)
       'a',
       {
         href: link.href,
-        className: 'rounded px-4 py-2 text-gray-500 hover:text-gray-700 transition-colors',
+        className: link.className,
         'data-link': true,
       },
       link.text
@@ -32,3 +32,5 @@ export function Navigation({ links, className = '', ...props }: NavigationProps)
 
   return nav;
 }
+
+// `"flex gap-4 mt-4 mx-auto border rounded border-gray-200 bg-white px-6" ${className}`.trim(),

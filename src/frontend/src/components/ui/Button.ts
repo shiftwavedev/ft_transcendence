@@ -5,6 +5,7 @@ export interface ButtonProps extends ComponentProps {
   children?: HTMLElement | HTMLElement[] | string;
   className?: string;
   variant?: 'primary' | 'secondary' | 'danger';
+  onClick?: (e: MouseEvent) => void;
 }
 
 export function Button({

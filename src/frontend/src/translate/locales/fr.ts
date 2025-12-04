@@ -18,6 +18,17 @@ export const fr = {
       success: 'Succès ! Bienvenue {name}',
       error: 'Erreur : {message}',
     },
+    register: {
+      title: 'Enregistrement',
+      firstnameLabel: 'Entrez votre prenom :',
+      secondnameLabel: 'Entrez votre nom :',
+      pseudoLabel: 'Entrez votre pseudo :',
+      passwordLabel: 'Entrez votre mot de passe :',
+      emailLabel: 'Entrez votre email :',
+      submit: "S'enregister !",
+      success: 'Succès ! Bienvenue {pseudo}',
+      error: 'Erreur : {message}',
+    },
     about: {
       title: 'À propos',
       description: 'Jeu Pong créé par des étudiants de 42 !',

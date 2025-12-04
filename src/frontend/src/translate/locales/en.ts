@@ -4,6 +4,10 @@ export const en = {
     formulaire: 'Form',
     about: 'About',
   },
+  connection: {
+    register: 'Signin',
+    login: 'Login',
+  },
   pages: {
     home: {
       title: 'ft_transcendence',
@@ -16,6 +20,17 @@ export const en = {
       emailLabel: 'Enter your email:',
       submit: 'Subscribe!',
       success: 'Success! Welcome {name}',
+      error: 'Error: {message}',
+    },
+    register: {
+      title: 'Registration',
+      firstnameLabel: 'Enter your first name:',
+      secondnameLabel: 'Enter your last name:',
+      pseudoLabel: 'Enter your username:',
+      passwordLabel: 'Enter your password:',
+      emailLabel: 'Enter your email:',
+      submit: 'Register!',
+      success: 'Success! Welcome {pseudo}',
       error: 'Error: {message}',
     },
     about: {
