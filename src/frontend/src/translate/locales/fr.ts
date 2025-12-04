@@ -26,12 +26,12 @@ export const fr = {
     register: {
       title: 'Enregistrement',
       firstnameLabel: 'Entrez votre prenom :',
-      secondnameLabel: 'Entrez votre nom :',
-      pseudoLabel: 'Entrez votre pseudo :',
+      lastnameLabel: 'Entrez votre nom :',
+      usernameLabel: 'Entrez votre pseudo :',
       passwordLabel: 'Entrez votre mot de passe :',
       emailLabel: 'Entrez votre email :',
       submit: "S'enregister !",
-      success: 'Succès ! Bienvenue {pseudo}',
+      success: 'Succès ! Bienvenue {username}',
       error: 'Erreur : {message}',
     },
     about: {

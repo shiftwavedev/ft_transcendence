@@ -13,10 +13,13 @@ import type { RouteParams } from '../router';
 import { translate } from '../translate';
 
 export const RegisterPage = (_params: RouteParams): HTMLElement => {
+  const navCss = 'rounded px-4 py-2 text-gray-500 hover:text-gray-700 transition-colors';
+  const navSheet = 'flex gap-4 mt-4 mx-auto border rounded border-gray-200 bg-white px-6';
+
   const navigationLinks = [
-    { href: '/', text: translate('nav.home') },
-    { href: '/formulaire', text: translate('nav.formulaire') },
-    { href: '/about', text: translate('nav.about') },
+    { href: '/', text: translate('nav.home'), className: navCss },
+    { href: '/formulaire', text: translate('nav.formulaire'), className: navCss },
+    { href: '/about', text: translate('nav.about'), className: navCss },
   ];
 
   const headerProps = {
@@ -30,7 +33,7 @@ export const RegisterPage = (_params: RouteParams): HTMLElement => {
 			<div class="fixed top-4 right-4 z-50">
 				<LanguageSwitcher />
 			</div>
-			<Navigation links='${JSON.stringify(navigationLinks)}' />
+			<Navigation links='${JSON.stringify(navigationLinks)}' className='${navSheet}' />
 			<div class="flex flex-1 flex-col items-center justify-center p-8">
 				<Header title="${headerProps.title}" level="${headerProps.level}" className="${headerProps.className}" />
 				<Card className="w-full max-w-md">
@@ -59,22 +62,22 @@ export const RegisterPage = (_params: RouteParams): HTMLElement => {
       label: translate('pages.register.firstnameLabel'),
       required: true,
     });
-    const secondnameInput = Input({
+    const lastnameInput = Input({
       type: 'text',
-      name: 'secondname',
-      id: 'secondname',
-      label: translate('pages.register.secondnameLabel'),
+      name: 'lastname',
+      id: 'lastname',
+      label: translate('pages.register.lastnameLabel'),
       required: true,
     });
-    const pseudoInput = Input({
+    const usernameInput = Input({
       type: 'text',
-      name: 'pseudo',
-      id: 'pseudo',
-      label: translate('pages.register.pseudoLabel'),
+      name: 'username',
+      id: 'username',
+      label: translate('pages.register.usernameLabel'),
       required: true,
     });
     const passwordInput = Input({
-      type: 'text',
+      type: 'password',
       name: 'password',
       id: 'password',
       label: translate('pages.register.passwordLabel'),
@@ -95,8 +98,8 @@ export const RegisterPage = (_params: RouteParams): HTMLElement => {
     });
 
     form.appendChild(firstnameInput);
-    form.appendChild(secondnameInput);
-    form.appendChild(pseudoInput);
+    form.appendChild(lastnameInput);
+    form.appendChild(usernameInput);
     form.appendChild(passwordInput);
     form.appendChild(emailInput);
     form.appendChild(submitButton);
@@ -107,8 +110,8 @@ export const RegisterPage = (_params: RouteParams): HTMLElement => {
       const formData = new FormData(form);
       const data: RegisterInfos = {
         firstname: (formData.get('firstname') as string) || '',
-        secondname: (formData.get('secondname') as string) || '',
-        pseudo: (formData.get('pseudo') as string) || '',
+        lastname: (formData.get('lastname') as string) || '',
+        username: (formData.get('username') as string) || '',
         password: (formData.get('password') as string) || '',
         email: (formData.get('email') as string) || '',
       };
@@ -121,6 +124,7 @@ export const RegisterPage = (_params: RouteParams): HTMLElement => {
         body: JSON.stringify(data),
       })
         .then((response) => {
+          console.log(response);
           if (!response.ok) {
             throw new Error(`HTTP error! status: ${response.status}`);
           }
@@ -128,8 +132,8 @@ export const RegisterPage = (_params: RouteParams): HTMLElement => {
         })
         .then((response: { message: string; data: RegisterInfos; saveId?: number }) => {
           if (messageElement) {
-            messageElement.textContent = translate('pages.fregister.success', {
-              pseudo: response.data?.pseudo || data.pseudo,
+            messageElement.textContent = translate('pages.register.success', {
+              username: response.data?.username || data.username,
             });
             messageElement.className = 'mt-4 text-center text-green-600 font-semibold';
           }

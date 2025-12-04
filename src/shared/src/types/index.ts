@@ -17,13 +17,13 @@ export interface FormulaireInfos {
 
 export interface RegisterInfos {
   firstname: string;
-  secondname: string;
-  pseudo: string;
+  lastname: string;
+  username: string;
   password: string;
   email?: string;
 }
 
 export interface LoginInfos {
-  pseudo: string;
+  username: string;
   password: string;
 }
