@@ -4,6 +4,11 @@ export const fr = {
     formulaire: 'Formulaire',
     about: 'À propos',
   },
+  connection: {
+    register: 'Inscription',
+    login: 'Connexion',
+  },
+
   pages: {
     home: {
       title: 'ft_transcendence',

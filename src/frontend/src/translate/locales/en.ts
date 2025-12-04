@@ -5,7 +5,7 @@ export const en = {
     about: 'About',
   },
   connection: {
-    register: 'Signin',
+    register: 'Sign-in',
     login: 'Login',
   },
   pages: {
