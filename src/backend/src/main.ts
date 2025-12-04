@@ -150,33 +150,34 @@ const buildServer = () => {
     }
 
     const stmtCopyCheck = fastify.betterSqlite3.prepare(
-      'SELECT COUNT(username) FROM register WHERE email = ? OR username = ?'
+      'SELECT * FROM register WHERE email = ? OR username = ?'
     );
-    const resultCopyCheck = stmtCopyCheck.run(body.email, body.username);
+    const resultCopyCheck = stmtCopyCheck.all(body.email, body.username);
 
-    if (!resultCopyCheck) {
-      // modifier pour que le hash du password soit enregistrer , ne pas oublier d'ajouter le sel
-      const stmt = fastify.betterSqlite3.prepare(
-        'INSERT INTO register (firstname, lastname, username, password, email) VALUES (?, ?, ?, ?, ?)'
-      );
-      const result = stmt.run(
-        body.firstname,
-        body.lastname,
-        body.username,
-        body.password,
-        body.email
-      );
-
-      return reply.send({
-        statusCode: 200,
-        message: 'User has been registred',
-        data: body,
-        saveId: result.lastInsertRowid,
+    if (resultCopyCheck.length !== 0) {
+      return reply.code(401).send({
+        statusCode: 401,
+        error: 'username or email already used',
       });
     }
-    return reply.code(400).send({
-      statusCode: 400,
-      error: 'username or email already used',
+
+    // modifier pour que le hash du password soit enregistrer , ne pas oublier d'ajouter le sel
+    const stmt = fastify.betterSqlite3.prepare(
+      'INSERT INTO register (firstname, lastname, username, password, email) VALUES (?, ?, ?, ?, ?)'
+    );
+    const result = stmt.run(
+      body.firstname,
+      body.lastname,
+      body.username,
+      body.password,
+      body.email
+    );
+
+    return reply.send({
+      statusCode: 200,
+      message: 'User has been registred',
+      data: body,
+      saveId: result.lastInsertRowid,
     });
   });
 
