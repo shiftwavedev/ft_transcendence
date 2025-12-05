@@ -11,7 +11,6 @@ export const ConnectPage = (params: RouteParams): HTMLElement => {
 
   const navigationLinks = [
     { href: '/', text: translate('nav.home') },
-    { href: '/formulaire', text: translate('nav.formulaire') },
     { href: '/about', text: translate('nav.about') },
   ];
 

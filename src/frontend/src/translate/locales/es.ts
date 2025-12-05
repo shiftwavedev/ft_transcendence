@@ -15,14 +15,6 @@ export const es = {
       welcome: 'Bienvenido',
       loading: 'Cargando...',
     },
-    formulaire: {
-      title: 'Mini Formulario',
-      nameLabel: 'Ingrese su nombre:',
-      emailLabel: 'Ingrese su email:',
-      submit: '¡Suscribirse!',
-      success: '¡Éxito! Bienvenido {name}',
-      error: 'Error: {message}',
-    },
     login: {
       title: 'Iniciar sesión',
       usernameLabel: 'Ingresa tu apodo:',

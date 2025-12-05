@@ -14,14 +14,6 @@ export const en = {
       welcome: 'Welcome',
       loading: 'Loading...',
     },
-    formulaire: {
-      title: 'Mini Form',
-      nameLabel: 'Enter your name:',
-      emailLabel: 'Enter your email:',
-      submit: 'Subscribe!',
-      success: 'Success! Welcome {name}',
-      error: 'Error: {message}',
-    },
     login: {
       title: 'Login',
       usernameLabel: 'Enter your username:',

@@ -1,22 +1,9 @@
 import cors from '@fastify/cors';
-import type { RegisterInfos, FormulaireInfos, HelloResponse } from '@ft-transcendence/shared';
+import type { RegisterInfos, HelloResponse } from '@ft-transcendence/shared';
 import fastifyBetterSqlite3 from '@punkish/fastify-better-sqlite3';
 import Database from 'better-sqlite3';
 import Fastify from 'fastify';
 
-/**
- * @interface FormRow
- * @brief Structure of the 'form' database table
- *
- * @property {number} id Auto-incremented identifier (PRIMARY KEY)
- * @property {string} name User's name
- * @property {string} email User's email
- */
-interface FormRow {
-  id: number;
-  name: string;
-  email: string;
-}
 interface ListUsers {
   id: number;
   username: string;
@@ -75,46 +62,6 @@ const buildServer = () => {
     return reply.send({
       statusCode: 200,
       message: 'Hello, world !',
-    });
-  });
-
-  fastify.get<{ Reply: { statusCode: number; Users: FormRow[] } }>(
-    '/api/miniformulaire',
-    async (_, reply) => {
-      const stmt = fastify.betterSqlite3.prepare<[], FormRow>('SELECT * FROM form');
-      const users: FormRow[] = [];
-
-      for (const user of stmt.iterate()) {
-        users.push({
-          id: user.id,
-          name: user.name,
-          email: user.email,
-        });
-      }
-
-      return reply.send({
-        statusCode: 200,
-        Users: users,
-      });
-    }
-  );
-
-  fastify.post('/api/miniformulaire', async (request, reply) => {
-    const body = request.body as FormulaireInfos | null;
-    if (!body || !body.name || !body.email) {
-      return reply.code(400).send({
-        statusCode: 400,
-        error: 'Name and email are required',
-      });
-    }
-
-    const stmt = fastify.betterSqlite3.prepare('INSERT INTO form (name, email) VALUES (?, ?)');
-    const result = stmt.run(body.name, body.email);
-
-    return reply.send({
-      message: 'data has been sent',
-      data: body,
-      saveId: result.lastInsertRowid,
     });
   });
 
