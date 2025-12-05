@@ -2,8 +2,10 @@ import './main.css';
 
 import { AboutPage } from './pages/About';
 import { HomePage } from './pages/Home';
+import { LoginPage } from './pages/Login';
 import { MiniFormulairePage } from './pages/MiniFormulaire';
 import { NotFoundPage } from './pages/NotFound';
+import { RegisterPage } from './pages/Register';
 import { Router } from './router';
 
 const app = document.querySelector<HTMLDivElement>('#app');
@@ -26,6 +28,14 @@ router
   .addRoute({
     path: '/formulaire',
     handler: MiniFormulairePage,
+  })
+  .addRoute({
+    path: '/register',
+    handler: RegisterPage,
+  })
+  .addRoute({
+    path: '/login',
+    handler: LoginPage,
   });
 
 router.start();
