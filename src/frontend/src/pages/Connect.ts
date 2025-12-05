@@ -117,13 +117,15 @@ export const ConnectPage = (params: RouteParams): HTMLElement => {
           body: JSON.stringify(data),
         })
           .then((response) => {
-            console.log(response);
+            console.log('Response status:', response.status);
             if (!response.ok) {
-              throw new Error(`HTTP error! status: ${response.status}`);
+              return response.json().then((errorData) => {
+                throw new Error(errorData.error || `HTTP error! status: ${response.status}`);
+              });
             }
             return response.json();
           })
-          .then((response: { message: string; data: LoginInfos }) => {
+          .then((response: { statusCode: number; message: string; data: { username: string } }) => {
             if (messageElement) {
               messageElement.textContent = translate('pages.login.success', {
                 username: response.data?.username || data.username,
@@ -131,11 +133,16 @@ export const ConnectPage = (params: RouteParams): HTMLElement => {
               messageElement.className = 'mt-4 text-center text-green-600 font-semibold';
             }
             console.log('Réponse serveur:', response);
+
+            setTimeout(() => {
+              window.history.pushState({}, '', '/');
+              window.dispatchEvent(new PopStateEvent('popstate'));
+            }, 3000);
           })
           .catch((err) => {
             if (messageElement) {
               messageElement.textContent = translate('pages.login.error', {
-                message: String(err),
+                message: err.message || String(err),
               });
               messageElement.className = 'mt-4 text-center text-red-600 font-semibold';
             }
@@ -158,25 +165,39 @@ export const ConnectPage = (params: RouteParams): HTMLElement => {
           body: JSON.stringify(data),
         })
           .then((response) => {
-            console.log(response);
+            console.log('Response status:', response.status);
             if (!response.ok) {
-              throw new Error(`HTTP error! status: ${response.status}`);
+              return response.json().then((errorData) => {
+                throw new Error(errorData.error || `HTTP error! status: ${response.status}`);
+              });
             }
             return response.json();
           })
-          .then((response: { message: string; data: RegisterInfos; saveId?: number }) => {
-            if (messageElement) {
-              messageElement.textContent = translate('pages.register.success', {
-                username: response.data?.username || data.username,
-              });
-              messageElement.className = 'mt-4 text-center text-green-600 font-semibold';
+          .then(
+            (response: {
+              statusCode: number;
+              message: string;
+              data: { username: string; firstname: string; lastname: string; email: string };
+              saveId?: number;
+            }) => {
+              if (messageElement) {
+                messageElement.textContent = translate('pages.register.success', {
+                  username: response.data?.username || data.username,
+                });
+                messageElement.className = 'mt-4 text-center text-green-600 font-semibold';
+              }
+              console.log('Réponse serveur:', response);
+
+              setTimeout(() => {
+                window.history.pushState({}, '', '/connect?typeForm=0');
+                window.dispatchEvent(new PopStateEvent('popstate'));
+              }, 3000);
             }
-            console.log('Réponse serveur:', response);
-          })
+          )
           .catch((err) => {
             if (messageElement) {
               messageElement.textContent = translate('pages.register.error', {
-                message: String(err),
+                message: err.message || String(err),
               });
               messageElement.className = 'mt-4 text-center text-red-600 font-semibold';
             }
