@@ -11,8 +11,8 @@ const SET_CONNECT_LINK_CSS =
 
 export function SetConnect({ className = '', ...props }: SetConnectProps): HTMLElement {
   const authLinks = [
-    { href: '/register', text: translate('connection.register') },
-    { href: '/login', text: translate('connection.login') },
+    { href: '/connect?typeForm=0', text: translate('connection.login') },
+    { href: '/connect?typeForm=1', text: translate('connection.register') },
   ];
 
   const container = createElement('div', {

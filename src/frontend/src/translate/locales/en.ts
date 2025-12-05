@@ -22,6 +22,14 @@ export const en = {
       success: 'Success! Welcome {name}',
       error: 'Error: {message}',
     },
+    login: {
+      title: 'Login',
+      usernameLabel: 'Enter your username:',
+      passwordLabel: 'Enter your password:',
+      submit: 'Sign in!',
+      success: 'Success! Welcome {username}',
+      error: 'Error: {message}',
+    },
     register: {
       title: 'Registration',
       firstnameLabel: 'Enter your first name:',

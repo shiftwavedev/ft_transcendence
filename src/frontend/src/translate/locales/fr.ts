@@ -23,6 +23,14 @@ export const fr = {
       success: 'Succès ! Bienvenue {name}',
       error: 'Erreur : {message}',
     },
+    login: {
+      title: 'Connexion',
+      usernameLabel: 'Entrez votre pseudo :',
+      passwordLabel: 'Entrez votre mot de passe :',
+      submit: 'Se connecter !',
+      success: 'Succès ! Bienvenue {username}',
+      error: 'Erreur : {message}',
+    },
     register: {
       title: 'Enregistrement',
       firstnameLabel: 'Entrez votre prenom :',

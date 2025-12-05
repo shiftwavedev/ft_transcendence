@@ -23,6 +23,14 @@ export const es = {
       success: '¡Éxito! Bienvenido {name}',
       error: 'Error: {message}',
     },
+    login: {
+      title: 'Iniciar sesión',
+      usernameLabel: 'Ingresa tu apodo:',
+      passwordLabel: 'Ingresa tu contraseña:',
+      submit: '¡Iniciar sesión!',
+      success: '¡Éxito! Bienvenido {username}',
+      error: 'Error: {message}',
+    },
     register: {
       title: 'Registro',
       firstnameLabel: 'Ingresa tu nombre:',
@@ -31,7 +39,7 @@ export const es = {
       passwordLabel: 'Ingresa tu contraseña:',
       emailLabel: 'Ingresa tu correo electrónico:',
       submit: '¡Registrarse!',
-      success: '¡Éxito! Bienvenido {apodo}',
+      success: '¡Éxito! Bienvenido {username}',
       error: 'Error: {message}',
     },
     about: {
