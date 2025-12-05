@@ -1,4 +1,4 @@
-import { renderHTML, Navigation, LanguageSwitcher } from '../components';
+import { renderHTML, Navigation } from '../components';
 import type { RouteParams } from '../router';
 import { translate } from '../translate';
 
@@ -10,11 +10,8 @@ export const NotFoundPage = (_params: RouteParams): HTMLElement => {
   ];
 
   const html = `
-    <div class="flex min-h-screen flex-col relative">
-      <div class="fixed top-4 right-4 z-50">
-        <LanguageSwitcher />
-      </div>
-      <Navigation links='${JSON.stringify(navigationLinks)}' />
+    <div class="flex min-h-screen flex-col">
+      <Navigation mainLinks='${JSON.stringify(navigationLinks)}' />
       <div class="flex flex-1 flex-col items-center justify-center">
         <h1 class="mb-4 text-9xl font-bold text-gray-300">404</h1>
         <h2 class="mb-8 text-3xl font-semibold text-gray-700">${translate('pages.notFound.title')}</h2>
@@ -25,6 +22,5 @@ export const NotFoundPage = (_params: RouteParams): HTMLElement => {
 
   return renderHTML(html, {
     Navigation: Navigation as (props: Record<string, unknown>) => HTMLElement,
-    LanguageSwitcher: LanguageSwitcher as (props: Record<string, unknown>) => HTMLElement,
   });
 };
