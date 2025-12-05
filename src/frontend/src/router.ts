@@ -101,18 +101,32 @@ export class Router {
   }
 
   /**
+   * Extract query parameters from URL
+   */
+  private extractQueryParams(): RouteParams {
+    const params: RouteParams = {};
+    const urlParams = new URLSearchParams(window.location.search);
+    urlParams.forEach((value, key) => {
+      params[key] = value;
+    });
+    return params;
+  }
+
+  /**
    * Main route handler
    */
   private handleRoute(): void {
     this.currentPath = window.location.pathname;
 
     const matched = this.matchRoute(this.currentPath);
+    const queryParams = this.extractQueryParams();
 
     if (matched) {
-      const content = matched.route.handler(matched.params);
+      const allParams = { ...matched.params, ...queryParams };
+      const content = matched.route.handler(allParams);
       this.render(content);
     } else {
-      const content = this.notFoundHandler({});
+      const content = this.notFoundHandler(queryParams);
       this.render(content);
     }
   }
