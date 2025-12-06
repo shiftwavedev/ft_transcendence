@@ -5,8 +5,8 @@ export const en = {
     about: 'About',
   },
   connection: {
-    register: 'Sign-in',
-    login: 'Login',
+    register: 'Sign up',
+    login: 'Sign in',
   },
   pages: {
     home: {
@@ -14,22 +14,22 @@ export const en = {
       welcome: 'Welcome',
       loading: 'Loading...',
     },
-    formulaire: {
-      title: 'Mini Form',
-      nameLabel: 'Enter your name:',
-      emailLabel: 'Enter your email:',
-      submit: 'Subscribe!',
-      success: 'Success! Welcome {name}',
+    login: {
+      title: 'Sign in',
+      usernameLabel: 'Enter your username:',
+      passwordLabel: 'Enter your password:',
+      submit: 'Sign in',
+      success: 'Success! Welcome {username}',
       error: 'Error: {message}',
     },
     register: {
-      title: 'Registration',
+      title: 'Sign up',
       firstnameLabel: 'Enter your first name:',
       lastnameLabel: 'Enter your last name:',
       usernameLabel: 'Enter your username:',
       passwordLabel: 'Enter your password:',
       emailLabel: 'Enter your email:',
-      submit: 'Register!',
+      submit: 'Sign up',
       success: 'Success! Welcome {username}',
       error: 'Error: {message}',
     },

@@ -15,12 +15,12 @@ export const fr = {
       welcome: 'Bienvenue',
       loading: 'Chargement...',
     },
-    formulaire: {
-      title: 'Mini Formulaire',
-      nameLabel: 'Entrez votre nom :',
-      emailLabel: 'Entrez votre email :',
-      submit: "S'abonner !",
-      success: 'Succès ! Bienvenue {name}',
+    login: {
+      title: 'Connexion',
+      usernameLabel: 'Entrez votre pseudo :',
+      passwordLabel: 'Entrez votre mot de passe :',
+      submit: 'Se connecter !',
+      success: 'Succès ! Bienvenue {username}',
       error: 'Erreur : {message}',
     },
     register: {

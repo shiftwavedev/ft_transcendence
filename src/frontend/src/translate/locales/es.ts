@@ -15,12 +15,12 @@ export const es = {
       welcome: 'Bienvenido',
       loading: 'Cargando...',
     },
-    formulaire: {
-      title: 'Mini Formulario',
-      nameLabel: 'Ingrese su nombre:',
-      emailLabel: 'Ingrese su email:',
-      submit: '¡Suscribirse!',
-      success: '¡Éxito! Bienvenido {name}',
+    login: {
+      title: 'Iniciar sesión',
+      usernameLabel: 'Ingresa tu apodo:',
+      passwordLabel: 'Ingresa tu contraseña:',
+      submit: '¡Iniciar sesión!',
+      success: '¡Éxito! Bienvenido {username}',
       error: 'Error: {message}',
     },
     register: {
@@ -31,7 +31,7 @@ export const es = {
       passwordLabel: 'Ingresa tu contraseña:',
       emailLabel: 'Ingresa tu correo electrónico:',
       submit: '¡Registrarse!',
-      success: '¡Éxito! Bienvenido {apodo}',
+      success: '¡Éxito! Bienvenido {username}',
       error: 'Error: {message}',
     },
     about: {

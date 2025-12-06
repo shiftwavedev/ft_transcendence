@@ -10,11 +10,6 @@ export interface HelloResponse {
   message: string;
 }
 
-export interface FormulaireInfos {
-  name: string;
-  email: string;
-}
-
 export interface RegisterInfos {
   firstname: string;
   lastname: string;
