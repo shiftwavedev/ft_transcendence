@@ -1,0 +1,32 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model Register {
+  id        Int     @id @default(autoincrement())
+  firstname String?
+  lastname  String?
+  username  String?
+  password  String?
+  email     String?
+}
+
+model Users {
+  id        Int    @id @default(autoincrement())
+  firstname String
+  lastname  String
+  username  String @unique(map: "sqlite_autoindex_Users_1")
+  password  String
+  email     String @unique(map: "sqlite_autoindex_Users_2")
+}
+
+model form {
+  id    Int     @id @default(autoincrement())
+  name  String?
+  email String?
+}
