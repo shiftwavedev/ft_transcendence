@@ -111,6 +111,7 @@ export const ConnectPage = (params: RouteParams): HTMLElement => {
 
         fetch('http://localhost:8000/api/login', {
           method: 'POST',
+          credentials: 'include',
           headers: {
             'Content-Type': 'application/json',
           },

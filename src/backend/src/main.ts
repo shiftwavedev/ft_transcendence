@@ -1,4 +1,7 @@
+import type { FastifyCookieOptions } from '@fastify/cookie';
+import fCookie from '@fastify/cookie';
 import cors from '@fastify/cors';
+import fjwt, { FastifyJWT } from '@fastify/jwt';
 import type { RegisterInfos, HelloResponse, LoginInfos } from '@ft-transcendence/shared';
 import fastifyBetterSqlite3 from '@punkish/fastify-better-sqlite3';
 import bcrypt from 'bcrypt';
@@ -64,12 +67,48 @@ const buildServer = () => {
     credentials: true,
   });
 
+  // Enable cookie handling
+  fastify.register(fCookie, {
+    secret: 'my-secret', // !!!! a déplacer dans le .env
+    hook: 'onRequest',
+    parseOptions: {},
+  } as FastifyCookieOptions);
+
+  fastify.register(fjwt, {
+    secret: 'super-secret-jwt', // !!!! a déplacer dans le .env
+
+    // Le point crucial : dire à fastify-jwt de regarder dans les cookies
+    cookie: {
+      cookieName: 'authToken', // Le nom du cookie qui contiendra le JWT
+      signed: false, // Le JWT n'est pas "signé" par fastify-cookie (il l'est déjà par fastify-jwt)
+    },
+  });
+
   // API endpoint
-  fastify.get<{ Reply: HelloResponse }>('/api/hello', async (_, reply) => {
-    return reply.send({
-      statusCode: 200,
-      message: 'Hello, world !',
+  // fastify.get<{ Reply: HelloResponse }>('/api/hello', async (_, reply) => {
+  //   return reply.send({
+  //     statusCode: 200,
+  //     message: 'Hello, world !',
+  //   });
+  // });
+
+  // Endpoint pour définir un cookie
+  fastify.get('/api/hello', async (request, reply) => {
+    // Définir un cookie nommé 'myCookie' avec une valeur et des options
+    reply.setCookie('myCookie', 'maValeurDeCookie', {
+      path: '/', // Chemin où le cookie est disponible
+      httpOnly: true, // Le cookie n'est pas accessible via JavaScript côté client
+      maxAge: 60 * 60 * 24 * 7, // Durée de vie : 7 jours (en secondes)
+      secure: false, // Mettre à true si tu utilises HTTPS
     });
+
+    return { message: 'Cookie défini avec succès !' };
+  });
+
+  // Endpoint pour lire les cookies
+  fastify.get('/get-cookies', async (request, reply) => {
+    const cookies = request.cookies;
+    return { cookies };
   });
 
   /**
@@ -117,6 +156,22 @@ const buildServer = () => {
             error: 'Invalid username or password',
           });
         }
+
+        //  Creation of the Payload (the data you put in the JWT)
+        const id = user?.id;
+        const payload = { id: id, role: user?.username };
+        const token = await reply.jwtSign(payload); // Utilise JWT_SECRET
+
+        // Storing the JWT in a cookie for the client
+        reply.setCookie('authToken', token, {
+          domain: 'localhost',
+          path: '/',
+          httpOnly: true, // ESSENTIEL : Protège contre XSS (le JS du navigateur ne peut pas lire ce cookie)
+          // secure: process.env.NODE_ENV === 'production', // Vrai en production (HTTPS)
+          // sameSite: 'strict',// Bonne pratique contre la CSRF
+          secure: false,
+          expires: new Date(Date.now() + 7 * 24 * 3600 * 1000), // 7 jours d'expiration
+        });
 
         return reply.send({
           statusCode: 200,

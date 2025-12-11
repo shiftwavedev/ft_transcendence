@@ -39,7 +39,7 @@ export const HomePage = (_params: RouteParams): HTMLElement => {
     Card: Card as (props: Record<string, unknown>) => HTMLElement,
   });
 
-  fetch('http://localhost:8000/api/hello')
+  fetch('http://localhost:8000/api/hello', { credentials: 'include' })
     .then((response) => {
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`);
@@ -48,6 +48,7 @@ export const HomePage = (_params: RouteParams): HTMLElement => {
     })
     .then((data: { message: string }) => {
       const messageElement = container.querySelector('#api-message');
+      console.log(data);
       if (messageElement) {
         messageElement.textContent = data.message;
         messageElement.className = 'text-center text-lg text-green-600 font-semibold';
