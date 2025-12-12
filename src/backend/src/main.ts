@@ -2,11 +2,23 @@ import type { FastifyCookieOptions } from '@fastify/cookie';
 import fCookie from '@fastify/cookie';
 import cors from '@fastify/cors';
 import fjwt, { FastifyJWT } from '@fastify/jwt';
-import type { RegisterInfos, HelloResponse, LoginInfos } from '@ft-transcendence/shared';
+import type {
+  RegisterInfos,
+  JwtPayload,
+  HelloResponse,
+  LoginInfos,
+} from '@ft-transcendence/shared';
 import fastifyBetterSqlite3 from '@punkish/fastify-better-sqlite3';
 import bcrypt from 'bcrypt';
 import Database from 'better-sqlite3';
-import Fastify from 'fastify';
+import type { FastifyReply, FastifyRequest } from 'fastify';
+import Fastify, { FastifyInstance } from 'fastify';
+
+declare module 'fastify' {
+  interface FastifyInstance {
+    authenticate(request: FastifyRequest, reply: FastifyReply): Promise<void>;
+  }
+}
 
 interface UserRecord {
   id: number;
@@ -29,20 +41,22 @@ const buildServer = () => {
     pathToDb: './db.sqlite',
   };
 
+  /**
+   * @Brief Decorator (Middleware/Pre-Handler) for verification
+   * @param request :: The request body containing username and password
+   * @param reply :: The reply object
+   * @returns The response object
+   */
+  fastify.decorate('authenticate', async (request: FastifyRequest, reply: FastifyReply) => {
+    try {
+      await request.jwtVerify();
+    } catch (err) {
+      reply.send(err);
+    }
+  });
+
   fastify.register(fastifyBetterSqlite3, fastifyBetterSqlite3Opts);
   fastify.ready().then(() => {
-    fastify.betterSqlite3
-      .prepare(
-        `
-            CREATE TABLE IF NOT EXISTS form (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                name TEXT,
-                email TEXT
-            );
-        `
-      )
-      .run();
-
     fastify.betterSqlite3
       .prepare(
         `
@@ -53,6 +67,21 @@ const buildServer = () => {
                 username TEXT NOT NULL UNIQUE,
                 password TEXT NOT NULL,
                 email TEXT NOT NULL UNIQUE
+            );
+        `
+      )
+      .run();
+
+    fastify.betterSqlite3
+      .prepare(
+        `
+            CREATE TABLE IF NOT EXISTS JWTtable (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                username TEXT NOT NULL,
+                jwt TEXT NOT NULL,
+                exp_date INTEGER NOT NULL,
+                idUser INTEGER,
+                FOREIGN KEY (idUser) REFERENCES Users(id)
             );
         `
       )
@@ -93,7 +122,7 @@ const buildServer = () => {
   // });
 
   // Endpoint pour définir un cookie
-  fastify.get('/api/hello', async (request, reply) => {
+  fastify.get('/api/hello', async (_, reply) => {
     // Définir un cookie nommé 'myCookie' avec une valeur et des options
     reply.setCookie('myCookie', 'maValeurDeCookie', {
       path: '/', // Chemin où le cookie est disponible
@@ -106,7 +135,7 @@ const buildServer = () => {
   });
 
   // Endpoint pour lire les cookies
-  fastify.get('/get-cookies', async (request, reply) => {
+  fastify.get('/get-cookies', async (request, _) => {
     const cookies = request.cookies;
     return { cookies };
   });
@@ -159,8 +188,9 @@ const buildServer = () => {
 
         //  Creation of the Payload (the data you put in the JWT)
         const id = user?.id;
-        const payload = { id: id, role: user?.username };
-        const token = await reply.jwtSign(payload); // Utilise JWT_SECRET
+        const dateExpiration = new Date(Date.now() + 7 * 24 * 3600 * 1000);
+        const payload = { id: id, username: user?.username, exp: Number(dateExpiration) };
+        const token = await reply.jwtSign(payload);
 
         // Storing the JWT in a cookie for the client
         reply.setCookie('authToken', token, {
@@ -170,8 +200,24 @@ const buildServer = () => {
           // secure: process.env.NODE_ENV === 'production', // Vrai en production (HTTPS)
           // sameSite: 'strict',// Bonne pratique contre la CSRF
           secure: false,
-          expires: new Date(Date.now() + 7 * 24 * 3600 * 1000), // 7 jours d'expiration
+          expires: dateExpiration,
         });
+
+        // const stmt1 = fastify.betterSqlite3.prepare(
+        //   'SELECT id FROM Users WHERE username = ?'
+        // );
+        // const resultForeignKey = stmt1.run(body.username)
+
+        const stmt2 = fastify.betterSqlite3.prepare(
+          'INSERT INTO JWTTable (username, jwt, exp_date, idUser) VALUES (?, ?, ?, ?)'
+        );
+        const resultJWT = stmt2.run(
+          body.username,
+          token,
+          Number(dateExpiration),
+          // resultForeignKey
+          user.id
+        );
 
         return reply.send({
           statusCode: 200,
@@ -187,6 +233,20 @@ const buildServer = () => {
       }
     }
   );
+
+  /**
+   * @Brief Route Usage Example:
+   * @param request :: The request body
+   * @param reply :: The reply object
+   * @returns The response object
+   */
+  fastify.get('/api/profile', { onRequest: [fastify.authenticate] }, async (request, reply) => {
+    const userId = (request.user as JwtPayload).id;
+    return {
+      message: `Profil de l'utilisateur ${userId}`,
+      data: request.user,
+    };
+  });
 
   /**
    * @brief Register a new user with bcrypt password hashing

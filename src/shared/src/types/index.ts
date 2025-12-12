@@ -22,3 +22,9 @@ export interface LoginInfos {
   username: string;
   password: string;
 }
+
+export interface JwtPayload {
+  id: string;
+  username: string;
+  exp: number;
+}

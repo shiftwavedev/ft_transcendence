@@ -7,6 +7,7 @@ export const fr = {
   connection: {
     register: 'Inscription',
     login: 'Connexion',
+    logout: 'Deconnexion',
   },
 
   pages: {

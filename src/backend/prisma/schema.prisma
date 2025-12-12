@@ -7,15 +7,6 @@ datasource db {
   provider = "sqlite"
 }
 
-model Register {
-  id        Int     @id @default(autoincrement())
-  firstname String?
-  lastname  String?
-  username  String?
-  password  String?
-  email     String?
-}
-
 model Users {
   id        Int    @id @default(autoincrement())
   firstname String
@@ -25,8 +16,11 @@ model Users {
   email     String @unique(map: "sqlite_autoindex_Users_2")
 }
 
-model form {
-  id    Int     @id @default(autoincrement())
-  name  String?
-  email String?
+model JWTtable {
+  id       Int     @id @default(autoincrement())
+  username String?
+  jwt      String?
+  exp_date Int
+  idUser   Int
 }
+

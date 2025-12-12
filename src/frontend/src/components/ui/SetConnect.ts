@@ -15,11 +15,14 @@ export function SetConnect({ className = '', ...props }: SetConnectProps): HTMLE
     { href: '/connect?typeForm=1', text: translate('connection.register') },
   ];
 
+  // let isLogged = cookieStore.get('auth-token') ? true : false;
+
   const container = createElement('div', {
     ...props,
     className: [SET_CONNECT_CONTAINER_CSS, className].filter(Boolean).join(' ').trim(),
   });
 
+  // if (!isLogged) {
   authLinks.forEach((link) => {
     const linkElement = createElement(
       'a',
@@ -32,6 +35,18 @@ export function SetConnect({ className = '', ...props }: SetConnectProps): HTMLE
     );
     container.appendChild(linkElement);
   });
+  // } else {
+  //     const linkElement = createElement(
+  //       'a',
+  //       {
+  //         href: '/logout',
+  //         className: SET_CONNECT_LINK_CSS,
+  //         'data-link': true,
+  //       },
+  //       translate('connection.logout')
+  //     );
+  //     container.appendChild(linkElement);
+  // }
 
   return container;
 }
