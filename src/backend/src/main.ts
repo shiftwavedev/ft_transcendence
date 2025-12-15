@@ -1,3 +1,5 @@
+import { stat } from 'node:fs/promises';
+
 import type { FastifyCookieOptions } from '@fastify/cookie';
 import fCookie from '@fastify/cookie';
 import cors from '@fastify/cors';
@@ -5,6 +7,7 @@ import fjwt, { FastifyJWT } from '@fastify/jwt';
 import type {
   RegisterInfos,
   JwtPayload,
+  ProfilInfos,
   HelloResponse,
   LoginInfos,
 } from '@ft-transcendence/shared';
@@ -242,10 +245,28 @@ const buildServer = () => {
    */
   fastify.get('/api/profile', { onRequest: [fastify.authenticate] }, async (request, reply) => {
     const userId = (request.user as JwtPayload).id;
-    return {
-      message: `Profil de l'utilisateur ${userId}`,
-      data: request.user,
-    };
+    try {
+      const stmt = fastify.betterSqlite3.prepare('SELECT * FROM Users WHERE id = ?');
+      const profil = stmt.get(userId) as ProfilInfos;
+
+      return reply.send({
+        statusCode: 200,
+        message: `Profil de l'utilisateur ${userId}`,
+        data: request.user,
+        profil: {
+          firstname: profil.firstname,
+          lastname: profil.lastname,
+          username: profil.username,
+          email: profil.email,
+        },
+      });
+    } catch (error) {
+      fastify.log.error(error);
+      return reply.code(500).send({
+        statusCode: 500,
+        error: 'Internal server error',
+      });
+    }
   });
 
   /**

@@ -28,3 +28,10 @@ export interface JwtPayload {
   username: string;
   exp: number;
 }
+
+export interface ProfilInfos {
+  firstname: string;
+  lastname: string;
+  username: string;
+  email?: string;
+}

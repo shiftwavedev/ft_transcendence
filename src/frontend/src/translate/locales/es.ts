@@ -8,7 +8,16 @@ export const es = {
     register: 'Registro',
     login: 'Iniciar sesión',
   },
-
+  profil: {
+    title: 'Perfil',
+    firstnameLabel: 'Nombre:',
+    lastnameLabel: 'Apellido:',
+    usernameLabel: 'Nombre de usuario:',
+    passwordLabel: 'Contraseña:',
+    emailLabel: 'Correo electrónico:',
+    change: 'Modificar',
+    error: 'Error: {message}',
+  },
   pages: {
     home: {
       title: 'ft_transcendence',
