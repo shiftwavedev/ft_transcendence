@@ -1,10 +1,10 @@
-import { profile } from 'console';
-
 import type { ProfilInfos } from '@ft-transcendence/shared';
 
 import { renderHTML, Card, Header, Navigation, Input, Button } from '../components';
 import type { RouteParams } from '../router';
 import { translate } from '../translate';
+
+import { HomePage } from './Home';
 
 export const ProfilPage = (_params: RouteParams): HTMLElement => {
   const navigationLinks = [
@@ -121,6 +121,8 @@ export const ProfilPage = (_params: RouteParams): HTMLElement => {
           className: 'bg-gray-500/50',
         });
 
+        //TODO: ajouter un champs mdp ?
+
         const submitButton = Button({
           type: 'submit',
           variant: 'primary',
@@ -133,6 +135,8 @@ export const ProfilPage = (_params: RouteParams): HTMLElement => {
         form.appendChild(usernameInfos);
         form.appendChild(emailInfos);
         form.appendChild(submitButton);
+
+        //TODO: ajouter l'envoie de mail pour confirmer le changement de mdp ou @mail
       }
 
       return data;
