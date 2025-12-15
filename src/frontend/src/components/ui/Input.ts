@@ -10,7 +10,6 @@ export interface InputProps extends ComponentProps {
   className?: string;
   label?: string;
   labelClassName?: string;
-  readonly?: string;
 }
 
 export function Input({
@@ -23,7 +22,6 @@ export function Input({
   className = '',
   label,
   labelClassName = '',
-  readonly = '',
   ...props
 }: InputProps): HTMLElement {
   const inputId = id || name || `input-${Math.random().toString(36).substr(2, 9)}`;
@@ -37,7 +35,6 @@ export function Input({
     required,
     className:
       `w-full rounded border border-gray-300 px-4 py-2 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 ${className}`.trim(),
-    readonly,
     ...props,
   });
 

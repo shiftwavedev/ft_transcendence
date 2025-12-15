@@ -1,6 +1,8 @@
+import { profile } from 'console';
+
 import type { ProfilInfos } from '@ft-transcendence/shared';
 
-import { renderHTML, Card, Header, Navigation, Input } from '../components';
+import { renderHTML, Card, Header, Navigation, Input, Button } from '../components';
 import type { RouteParams } from '../router';
 import { translate } from '../translate';
 
@@ -14,7 +16,7 @@ export const ProfilPage = (_params: RouteParams): HTMLElement => {
   let myProfil = {} as ProfilInfos;
 
   const headerProps = {
-    title: translate('profil.title'),
+    title: translate('pages.profil.title'),
     level: 1,
     className: 'mb-8',
   };
@@ -26,7 +28,6 @@ export const ProfilPage = (_params: RouteParams): HTMLElement => {
 
         <Header title="${headerProps.title}" level="${headerProps.level}" className="${headerProps.className}" />
         <Card className="w-full max-w-md">
-            
          
             <form id="connect-form" method="POST" class="space-y-4"></form>
 
@@ -78,52 +79,62 @@ export const ProfilPage = (_params: RouteParams): HTMLElement => {
           type: 'text',
           name: 'firstname',
           id: 'firstname',
-          label: translate('profil.firstnameLabel'),
+          label: translate('pages.profil.firstnameLabel'),
           required: true,
+          value: myProfil.firstname,
           placeholder: myProfil.firstname,
           className: 'bg-gray-500/50',
-          readonly: 'readonly',
+          disabled: 'disabled',
         });
 
         const lastnameInfos = Input({
           type: 'text',
           name: 'lastname',
           id: 'lastname',
-          label: translate('profil.lastnameLabel'),
+          label: translate('pages.profil.lastnameLabel'),
           required: true,
+          value: myProfil.lastname,
           placeholder: myProfil.lastname,
           className: 'bg-gray-500/50',
-          readonly: 'readonly',
+          disabled: 'disabled',
         });
 
         const usernameInfos = Input({
           type: 'text',
           name: 'username',
           id: 'username',
-          label: translate('profil.usernameLabel'),
+          label: translate('pages.profil.usernameLabel'),
           required: true,
+          value: myProfil.username,
           placeholder: myProfil.username,
           className: 'bg-gray-500/50',
-          readonly: 'readonly',
+          disabled: 'disabled',
         });
 
         const emailInfos = Input({
           type: 'text',
           name: 'email',
           id: 'email',
-          label: translate('profil.emailLabel'),
+          label: translate('pages.profil.emailLabel'),
           required: true,
           placeholder: myProfil.email,
           className: 'bg-gray-500/50',
+        });
+
+        const submitButton = Button({
+          type: 'submit',
+          variant: 'primary',
+          className: 'w-full',
+          children: translate('pages.profil.submit'),
         });
 
         form.appendChild(firstnameInfos);
         form.appendChild(lastnameInfos);
         form.appendChild(usernameInfos);
         form.appendChild(emailInfos);
+        form.appendChild(submitButton);
       }
 
-      // TODO: Afficher les données dans l'UI ici
       return data;
     } catch (err) {
       console.error('Fetch error:', err);

@@ -8,16 +8,6 @@ export const en = {
     register: 'Sign up',
     login: 'Sign in',
   },
-  profil: {
-    title: 'Profile',
-    firstnameLabel: 'First name:',
-    lastnameLabel: 'Last name:',
-    usernameLabel: 'Username:',
-    passwordLabel: 'Password:',
-    emailLabel: 'Email:',
-    change: 'Edit',
-    error: 'Error: {message}',
-  },
   pages: {
     home: {
       title: 'ft_transcendence',
@@ -50,6 +40,16 @@ export const en = {
     notFound: {
       title: 'Page Not Found',
       description: 'The page you are looking for does not exist.',
+    },
+    profil: {
+      title: 'Profile',
+      firstnameLabel: 'First name:',
+      lastnameLabel: 'Last name:',
+      usernameLabel: 'Username:',
+      passwordLabel: 'Password:',
+      emailLabel: 'Email:',
+      change: 'Edit',
+      error: 'Error: {message}',
     },
   },
   common: {
