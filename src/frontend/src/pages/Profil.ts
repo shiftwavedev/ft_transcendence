@@ -3,6 +3,7 @@ import type { ProfilInfos } from '@ft-transcendence/shared';
 import { renderHTML, Card, Header, Navigation, Input, Button } from '../components';
 import type { RouteParams } from '../router';
 import { translate } from '../translate';
+import { apiFetch, apiRefresh } from '../utils/auth';
 
 export const ProfilPage = (_params: RouteParams): HTMLElement => {
   const navigationLinks = [
@@ -42,19 +43,90 @@ export const ProfilPage = (_params: RouteParams): HTMLElement => {
 
   const checkAuthToken = async () => {
     try {
-      const response = await fetch(url, {
+      const response = await apiFetch(url, {
         method: 'GET',
-        credentials: 'include', // Envoie le cookie authToken
-        headers: {
-          'Content-Type': 'application/json',
-        },
+        headers: { 'Content-Type': 'application/json' },
       });
 
       console.log('Response status:', response.status);
       console.log('Response headers:', response.headers);
 
-      // Si l'authentification échoue (401/403)
+      // If auth fails, try refresh once then retry profile
       if (response.status === 401 || response.status === 403) {
+        const refreshed = await apiRefresh().catch(() => false);
+        if (refreshed) {
+          const retry = await apiFetch(url, {
+            method: 'GET',
+            headers: { 'Content-Type': 'application/json' },
+          });
+          if (retry.ok) {
+            const data = await retry.json();
+            myProfil = data.profil;
+            const form = container.querySelector('#connect-form') as HTMLFormElement | null;
+            if (form) {
+              const firstnameInfos = Input({
+                type: 'text',
+                name: 'firstname',
+                id: 'firstname',
+                label: translate('pages.profil.firstnameLabel'),
+                required: true,
+                value: myProfil.firstname,
+                placeholder: myProfil.firstname,
+                className: 'bg-gray-500/50',
+                disabled: 'disabled',
+              });
+
+              const lastnameInfos = Input({
+                type: 'text',
+                name: 'lastname',
+                id: 'lastname',
+                label: translate('pages.profil.lastnameLabel'),
+                required: true,
+                value: myProfil.lastname,
+                placeholder: myProfil.lastname,
+                className: 'bg-gray-500/50',
+                disabled: 'disabled',
+              });
+
+              const usernameInfos = Input({
+                type: 'text',
+                name: 'username',
+                id: 'username',
+                label: translate('pages.profil.usernameLabel'),
+                required: true,
+                value: myProfil.username,
+                placeholder: myProfil.username,
+                className: 'bg-gray-500/50',
+                disabled: 'disabled',
+              });
+
+              const emailInfos = Input({
+                type: 'text',
+                name: 'email',
+                id: 'email',
+                label: translate('pages.profil.emailLabel'),
+                required: true,
+                placeholder: myProfil.email,
+                className: 'bg-gray-500/50',
+              });
+
+              const submitButton = Button({
+                type: 'submit',
+                variant: 'primary',
+                className: 'w-full',
+                children: translate('pages.profil.submit'),
+              });
+
+              form.appendChild(firstnameInfos);
+              form.appendChild(lastnameInfos);
+              form.appendChild(usernameInfos);
+              form.appendChild(emailInfos);
+              form.appendChild(submitButton);
+            }
+            return data;
+          }
+        }
+
         console.error('Authentication failed - no valid token');
         setTimeout(() => {
           window.history.pushState({}, '', '/connect?typeForm=0');

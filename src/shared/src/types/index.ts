@@ -26,6 +26,8 @@ export interface LoginInfos {
 export interface JwtPayload {
   id: number;
   username: string;
+  typ?: 'access' | 'refresh';
+  jti?: string;
   iat?: number;
   exp?: number;
 }
