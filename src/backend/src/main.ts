@@ -133,7 +133,7 @@ const buildServer = () => {
     // Le point crucial : dire à fastify-jwt de regarder dans les cookies
     cookie: {
       cookieName: 'authToken', // Le nom du cookie qui contiendra le JWT
-      signed: false, // Le JWT n'est pas "signé" par fastify-cookie (il l'est déjà par fastify-jwt)
+      signed: true, // Le cookie est signé par @fastify/cookie (en plus de la signature JWT)
     },
   });
 
@@ -205,12 +205,13 @@ const buildServer = () => {
 
         // Storing the JWT in a cookie for the client
         reply.setCookie('authToken', token, {
-          domain: 'localhost',
           path: '/',
           httpOnly: true, // ESSENTIEL : Protège contre XSS (le JS du navigateur ne peut pas lire ce cookie)
+          signed: true,
           // secure: process.env.NODE_ENV === 'production', // Vrai en production (HTTPS)
           // sameSite: 'strict',// Bonne pratique contre la CSRF
-          secure: false,
+          secure: process.env.NODE_ENV === 'production',
+          sameSite: 'lax',
           expires: dateExpiration,
         });
 
