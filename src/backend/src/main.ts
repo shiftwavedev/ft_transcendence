@@ -1,3 +1,5 @@
+import 'dotenv/config';
+
 import type { FastifyCookieOptions } from '@fastify/cookie';
 import fCookie from '@fastify/cookie';
 import cors from '@fastify/cors';
@@ -31,6 +33,24 @@ interface UserRecord {
 }
 
 const BCRYPT_SALT_ROUNDS = 12;
+
+function getRequiredEnv(name: string): string {
+  const v = process.env[name];
+  if (!v) {
+    throw new Error(
+      `Missing required env var: ${name}. Create src/backend/.env (copy from src/backend/env.example).`
+    );
+  }
+  return v;
+}
+
+function getCorsOrigins(): string[] {
+  const raw = process.env.CORS_ORIGINS ?? 'http://localhost:3000';
+  return raw
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
+}
 
 const buildServer = () => {
   const fastify = Fastify({
@@ -94,7 +114,7 @@ const buildServer = () => {
 
   // Enable CORS for frontend
   fastify.register(cors, {
-    origin: ['http://localhost:3000'],
+    origin: getCorsOrigins(),
     methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization'],
     credentials: true,
@@ -102,13 +122,13 @@ const buildServer = () => {
 
   // Enable cookie handling
   fastify.register(fCookie, {
-    secret: 'my-secret', // !!!! a déplacer dans le .env
+    secret: getRequiredEnv('COOKIE_SECRET'),
     hook: 'onRequest',
     parseOptions: {},
   } as FastifyCookieOptions);
 
   fastify.register(fjwt, {
-    secret: 'super-secret-jwt', // !!!! a déplacer dans le .env
+    secret: getRequiredEnv('JWT_SECRET'),
 
     // Le point crucial : dire à fastify-jwt de regarder dans les cookies
     cookie: {
