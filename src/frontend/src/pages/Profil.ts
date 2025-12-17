@@ -4,8 +4,6 @@ import { renderHTML, Card, Header, Navigation, Input, Button } from '../componen
 import type { RouteParams } from '../router';
 import { translate } from '../translate';
 
-import { HomePage } from './Home';
-
 export const ProfilPage = (_params: RouteParams): HTMLElement => {
   const navigationLinks = [
     { href: '/', text: translate('nav.home') },
@@ -35,6 +33,12 @@ export const ProfilPage = (_params: RouteParams): HTMLElement => {
       </div>
     </div>
   `;
+
+  const container = renderHTML(html, {
+    Navigation: Navigation as (props: Record<string, unknown>) => HTMLElement,
+    Header: Header as (props: Record<string, unknown>) => HTMLElement,
+    Card: Card as (props: Record<string, unknown>) => HTMLElement,
+  });
 
   const checkAuthToken = async () => {
     try {
@@ -150,12 +154,6 @@ export const ProfilPage = (_params: RouteParams): HTMLElement => {
   };
 
   checkAuthToken();
-
-  const container = renderHTML(html, {
-    Navigation: Navigation as (props: Record<string, unknown>) => HTMLElement,
-    Header: Header as (props: Record<string, unknown>) => HTMLElement,
-    Card: Card as (props: Record<string, unknown>) => HTMLElement,
-  });
 
   return container;
 };

@@ -1,9 +1,7 @@
-import { stat } from 'node:fs/promises';
-
 import type { FastifyCookieOptions } from '@fastify/cookie';
 import fCookie from '@fastify/cookie';
 import cors from '@fastify/cors';
-import fjwt, { FastifyJWT } from '@fastify/jwt';
+import fjwt from '@fastify/jwt';
 import type {
   RegisterInfos,
   JwtPayload,
@@ -15,7 +13,7 @@ import fastifyBetterSqlite3 from '@punkish/fastify-better-sqlite3';
 import bcrypt from 'bcrypt';
 import Database from 'better-sqlite3';
 import type { FastifyReply, FastifyRequest } from 'fastify';
-import Fastify, { FastifyInstance } from 'fastify';
+import Fastify from 'fastify';
 
 declare module 'fastify' {
   interface FastifyInstance {
@@ -53,8 +51,11 @@ const buildServer = () => {
   fastify.decorate('authenticate', async (request: FastifyRequest, reply: FastifyReply) => {
     try {
       await request.jwtVerify();
-    } catch (err) {
-      reply.send(err);
+    } catch {
+      return reply.code(401).send({
+        statusCode: 401,
+        error: 'Unauthorized',
+      });
     }
   });
 
@@ -116,32 +117,19 @@ const buildServer = () => {
     },
   });
 
-  // API endpoint
-  // fastify.get<{ Reply: HelloResponse }>('/api/hello', async (_, reply) => {
-  //   return reply.send({
-  //     statusCode: 200,
-  //     message: 'Hello, world !',
-  //   });
-  // });
-
-  // Endpoint pour définir un cookie
-  fastify.get('/api/hello', async (_, reply) => {
-    // Définir un cookie nommé 'myCookie' avec une valeur et des options
-    reply.setCookie('myCookie', 'maValeurDeCookie', {
-      path: '/', // Chemin où le cookie est disponible
-      httpOnly: true, // Le cookie n'est pas accessible via JavaScript côté client
-      maxAge: 60 * 60 * 24 * 7, // Durée de vie : 7 jours (en secondes)
-      secure: false, // Mettre à true si tu utilises HTTPS
+  fastify.get<{ Reply: HelloResponse }>('/api/hello', async (_, reply) => {
+    return reply.send({
+      statusCode: 200,
+      message: 'Hello, world !',
     });
-
-    return { message: 'Cookie défini avec succès !' };
   });
 
-  // Endpoint pour lire les cookies
-  fastify.get('/get-cookies', async (request, _) => {
-    const cookies = request.cookies;
-    return { cookies };
-  });
+  // Debug only: inspect cookies in development
+  if (process.env.NODE_ENV !== 'production') {
+    fastify.get('/get-cookies', async (request) => {
+      return { cookies: request.cookies };
+    });
+  }
 
   /**
    * @brief Login endpoint with bcrypt password verification
@@ -214,7 +202,7 @@ const buildServer = () => {
         const stmt2 = fastify.betterSqlite3.prepare(
           'INSERT INTO JWTTable (username, jwt, exp_date, idUser) VALUES (?, ?, ?, ?)'
         );
-        const resultJWT = stmt2.run(
+        stmt2.run(
           body.username,
           token,
           Number(dateExpiration),

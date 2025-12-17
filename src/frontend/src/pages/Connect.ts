@@ -204,7 +204,7 @@ export const ConnectPage = (params: RouteParams): HTMLElement => {
       dropdownMenu.style.maxHeight = '300px';
       dropdownMenu.style.overflowY = 'auto';
 
-      EXAMPLE_USERS.forEach((user, index) => {
+      EXAMPLE_USERS.forEach((user) => {
         const userButton = document.createElement('button');
         userButton.type = 'button';
         userButton.className =
