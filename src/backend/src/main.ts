@@ -226,7 +226,7 @@ const buildServer = () => {
 
         // Creation of the JWT payload
         const dateExpiration = new Date(Date.now() + 7 * 24 * 3600 * 1000);
-        const payload = { id: String(user.id), username: user.username };
+        const payload = { id: user.id, username: user.username };
         const token = await reply.jwtSign(payload, { expiresIn: '7d' });
 
         // Storing the JWT in a cookie for the client

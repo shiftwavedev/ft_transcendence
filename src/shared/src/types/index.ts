@@ -24,9 +24,10 @@ export interface LoginInfos {
 }
 
 export interface JwtPayload {
-  id: string;
+  id: number;
   username: string;
-  exp: number;
+  iat?: number;
+  exp?: number;
 }
 
 export interface ProfilInfos {
