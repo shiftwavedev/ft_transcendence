@@ -7,6 +7,8 @@ export const en = {
   connection: {
     register: 'Sign up',
     login: 'Sign in',
+    logout: 'Sign out',
+    profile: 'Profile',
   },
   pages: {
     home: {
@@ -48,6 +50,7 @@ export const en = {
       usernameLabel: 'Username:',
       passwordLabel: 'Password:',
       emailLabel: 'Email:',
+      submit: 'Save',
       change: 'Edit',
       error: 'Error: {message}',
     },

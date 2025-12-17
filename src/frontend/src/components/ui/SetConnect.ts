@@ -51,7 +51,7 @@ export function SetConnect({ className = '', ...props }: SetConnectProps): HTMLE
         className: SET_CONNECT_LINK_CSS,
         'data-link': true,
       },
-      translate('pages.profil.title')
+      translate('connection.profile')
     );
 
     const logoutBtn = createElement(

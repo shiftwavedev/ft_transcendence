@@ -7,7 +7,8 @@ export const fr = {
   connection: {
     register: 'Inscription',
     login: 'Connexion',
-    logout: 'Deconnexion',
+    logout: 'Déconnexion',
+    profile: 'Profil',
   },
   pages: {
     home: {
@@ -43,10 +44,10 @@ export const fr = {
       description: "La page que vous recherchez n'existe pas.",
     },
     profil: {
-      title: 'Profile',
+      title: 'Profil',
       firstnameLabel: 'Prénom :',
       lastnameLabel: 'Nom :',
-      usernameLabel: 'pseudo :',
+      usernameLabel: 'Pseudo :',
       passwordLabel: 'Mot de passe :',
       emailLabel: 'Email :',
       submit: 'Modifier',
