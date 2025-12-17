@@ -44,6 +44,7 @@ const EXAMPLE_USERS = [
 ];
 
 export const ConnectPage = (params: RouteParams): HTMLElement => {
+  const isDev = import.meta.env.DEV;
   const typeForm = params.typeForm === '1' ? 1 : 0;
   const isLogin = typeForm === 0;
   const isRegister = typeForm === 1;
@@ -101,7 +102,7 @@ export const ConnectPage = (params: RouteParams): HTMLElement => {
     form.appendChild(passwordInput);
 
     // Add example users dropdown for login
-    if (isLogin) {
+    if (isLogin && isDev) {
       const dropdownContainer = document.createElement('div');
       dropdownContainer.className = 'relative mb-4';
 
@@ -187,69 +188,71 @@ export const ConnectPage = (params: RouteParams): HTMLElement => {
       form.insertBefore(lastnameInput, usernameInput);
       form.insertBefore(emailInput, usernameInput);
 
-      // Add example users dropdown for testing
-      const dropdownContainer = document.createElement('div');
-      dropdownContainer.className = 'relative mb-4';
+      // Add example users dropdown for testing (dev only)
+      if (isDev) {
+        const dropdownContainer = document.createElement('div');
+        dropdownContainer.className = 'relative mb-4';
 
-      const dropdownButton = Button({
-        type: 'button',
-        variant: 'secondary',
-        className: 'w-full',
-        children: '👤 Load Test User',
-      });
-
-      const dropdownMenu = document.createElement('div');
-      dropdownMenu.className =
-        'absolute z-10 mt-2 w-full rounded-md bg-white shadow-lg border border-gray-200 hidden';
-      dropdownMenu.style.maxHeight = '300px';
-      dropdownMenu.style.overflowY = 'auto';
-
-      EXAMPLE_USERS.forEach((user) => {
-        const userButton = document.createElement('button');
-        userButton.type = 'button';
-        userButton.className =
-          'w-full text-left px-4 py-3 hover:bg-blue-50 transition-colors border-b border-gray-100 last:border-b-0';
-        userButton.innerHTML = `
-          <div class="font-semibold text-gray-900">${user.firstname} ${user.lastname}</div>
-          <div class="text-sm text-gray-600">${user.username} • ${user.email}</div>
-        `;
-
-        userButton.addEventListener('click', () => {
-          // Fill all inputs with selected user data
-          const firstnameInputEl = form.querySelector('#firstname') as HTMLInputElement;
-          const lastnameInputEl = form.querySelector('#lastname') as HTMLInputElement;
-          const usernameInputEl = form.querySelector('#username') as HTMLInputElement;
-          const emailInputEl = form.querySelector('#email') as HTMLInputElement;
-          const passwordInputEl = form.querySelector('#password') as HTMLInputElement;
-
-          if (firstnameInputEl) firstnameInputEl.value = user.firstname;
-          if (lastnameInputEl) lastnameInputEl.value = user.lastname;
-          if (usernameInputEl) usernameInputEl.value = user.username;
-          if (emailInputEl) emailInputEl.value = user.email;
-          if (passwordInputEl) passwordInputEl.value = user.password;
-
-          // Close dropdown
-          dropdownMenu.classList.add('hidden');
+        const dropdownButton = Button({
+          type: 'button',
+          variant: 'secondary',
+          className: 'w-full',
+          children: '👤 Load Test User',
         });
 
-        dropdownMenu.appendChild(userButton);
-      });
+        const dropdownMenu = document.createElement('div');
+        dropdownMenu.className =
+          'absolute z-10 mt-2 w-full rounded-md bg-white shadow-lg border border-gray-200 hidden';
+        dropdownMenu.style.maxHeight = '300px';
+        dropdownMenu.style.overflowY = 'auto';
 
-      dropdownButton.addEventListener('click', (e) => {
-        e.stopPropagation();
-        dropdownMenu.classList.toggle('hidden');
-      });
+        EXAMPLE_USERS.forEach((user) => {
+          const userButton = document.createElement('button');
+          userButton.type = 'button';
+          userButton.className =
+            'w-full text-left px-4 py-3 hover:bg-blue-50 transition-colors border-b border-gray-100 last:border-b-0';
+          userButton.innerHTML = `
+            <div class="font-semibold text-gray-900">${user.firstname} ${user.lastname}</div>
+            <div class="text-sm text-gray-600">${user.username} • ${user.email}</div>
+          `;
 
-      // Close dropdown when clicking outside
-      document.addEventListener('click', (e) => {
-        if (!dropdownContainer.contains(e.target as Node)) {
-          dropdownMenu.classList.add('hidden');
-        }
-      });
+          userButton.addEventListener('click', () => {
+            // Fill all inputs with selected user data
+            const firstnameInputEl = form.querySelector('#firstname') as HTMLInputElement;
+            const lastnameInputEl = form.querySelector('#lastname') as HTMLInputElement;
+            const usernameInputEl = form.querySelector('#username') as HTMLInputElement;
+            const emailInputEl = form.querySelector('#email') as HTMLInputElement;
+            const passwordInputEl = form.querySelector('#password') as HTMLInputElement;
 
-      dropdownContainer.appendChild(dropdownButton);
-      dropdownContainer.appendChild(dropdownMenu);
-      form.insertBefore(dropdownContainer, usernameInput);
+            if (firstnameInputEl) firstnameInputEl.value = user.firstname;
+            if (lastnameInputEl) lastnameInputEl.value = user.lastname;
+            if (usernameInputEl) usernameInputEl.value = user.username;
+            if (emailInputEl) emailInputEl.value = user.email;
+            if (passwordInputEl) passwordInputEl.value = user.password;
+
+            // Close dropdown
+            dropdownMenu.classList.add('hidden');
+          });
+
+          dropdownMenu.appendChild(userButton);
+        });
+
+        dropdownButton.addEventListener('click', (e) => {
+          e.stopPropagation();
+          dropdownMenu.classList.toggle('hidden');
+        });
+
+        // Close dropdown when clicking outside
+        document.addEventListener('click', (e) => {
+          if (!dropdownContainer.contains(e.target as Node)) {
+            dropdownMenu.classList.add('hidden');
+          }
+        });
+
+        dropdownContainer.appendChild(dropdownButton);
+        dropdownContainer.appendChild(dropdownMenu);
+        form.insertBefore(dropdownContainer, usernameInput);
+      }
     }
 
     const submitButton = Button({
