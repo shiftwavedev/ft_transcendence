@@ -107,21 +107,6 @@ const buildServer = () => {
         `
       )
       .run();
-
-    fastify.betterSqlite3
-      .prepare(
-        `
-            CREATE TABLE IF NOT EXISTS JWTtable (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                username TEXT NOT NULL,
-                jwt TEXT NOT NULL,
-                exp_date INTEGER NOT NULL,
-                idUser INTEGER,
-                FOREIGN KEY (idUser) REFERENCES Users(id)
-            );
-        `
-      )
-      .run();
   });
 
   // Enable CORS for frontend
@@ -261,16 +246,8 @@ const buildServer = () => {
         // );
         // const resultForeignKey = stmt1.run(body.username)
 
-        const stmt2 = fastify.betterSqlite3.prepare(
-          'INSERT INTO JWTTable (username, jwt, exp_date, idUser) VALUES (?, ?, ?, ?)'
-        );
-        stmt2.run(
-          body.username,
-          token,
-          Number(dateExpiration),
-          // resultForeignKey
-          user.id
-        );
+        // NOTE: I intentionally do NOT store JWTs in DB. If we need revocation/rotation,
+        // we'll store refresh sessions (hashed) instead of access tokens.
 
         return reply.send({
           statusCode: 200,

@@ -16,11 +16,3 @@ model Users {
   email     String @unique(map: "sqlite_autoindex_Users_2")
 }
 
-model JWTtable {
-  id       Int     @id @default(autoincrement())
-  username String?
-  jwt      String?
-  exp_date Int
-  idUser   Int
-}
-
