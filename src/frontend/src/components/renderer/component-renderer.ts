@@ -340,6 +340,55 @@ export function renderHTML(template: string, components: ComponentRegistry): HTM
   let processedHtml = template;
   let index = 0;
 
+  const BLOCKED_TAGS = new Set(['SCRIPT', 'IFRAME', 'OBJECT', 'EMBED', 'BASE', 'LINK', 'META']);
+  const URL_ATTRS = new Set(['href', 'src', 'xlink:href', 'formaction']);
+
+  const isSafeUrl = (raw: string): boolean => {
+    const v = raw.trim().toLowerCase();
+    if (
+      v === '' ||
+      v.startsWith('#') ||
+      v.startsWith('/') ||
+      v.startsWith('./') ||
+      v.startsWith('../')
+    )
+      return true;
+    if (v.startsWith('http://') || v.startsWith('https://')) return true;
+    if (v.startsWith('mailto:') || v.startsWith('tel:')) return true;
+    return false;
+  };
+
+  const sanitizeFragment = (root: ParentNode): void => {
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT);
+    const toRemove: Element[] = [];
+
+    while (walker.nextNode()) {
+      const el = walker.currentNode as Element;
+
+      if (BLOCKED_TAGS.has(el.tagName)) {
+        toRemove.push(el);
+        continue;
+      }
+
+      for (const attr of Array.from(el.attributes)) {
+        const name = attr.name.toLowerCase();
+        const value = attr.value;
+
+        if (name.startsWith('on') || name === 'srcdoc') {
+          el.removeAttribute(attr.name);
+          continue;
+        }
+
+        if (URL_ATTRS.has(name) && !isSafeUrl(value)) {
+          el.removeAttribute(attr.name);
+          continue;
+        }
+      }
+    }
+
+    for (const el of toRemove) el.remove();
+  };
+
   // Two passes: self-closing tags first, then paired tags
 
   const selfClosingMatches = collectSelfClosingComponents(template, components);
@@ -363,7 +412,10 @@ export function renderHTML(template: string, components: ComponentRegistry): HTM
   );
   processedHtml = pairedResult.processedHtml;
 
-  temp.innerHTML = processedHtml;
+  const tpl = document.createElement('template');
+  tpl.innerHTML = processedHtml;
+  sanitizeFragment(tpl.content);
+  temp.replaceChildren(tpl.content);
 
   replacePlaceholdersWithComponents(temp, componentInstances);
 
