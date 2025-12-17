@@ -43,6 +43,16 @@ const EXAMPLE_USERS = [
   },
 ];
 
+function getCookie(name: string): string | undefined {
+  const cookies = document.cookie ? document.cookie.split('; ') : [];
+  for (const c of cookies) {
+    const idx = c.indexOf('=');
+    const k = idx >= 0 ? c.slice(0, idx) : c;
+    if (k === name) return decodeURIComponent(idx >= 0 ? c.slice(idx + 1) : '');
+  }
+  return undefined;
+}
+
 export const ConnectPage = (params: RouteParams): HTMLElement => {
   const isDev = import.meta.env.DEV;
   const typeForm = params.typeForm === '1' ? 1 : 0;
@@ -81,6 +91,9 @@ export const ConnectPage = (params: RouteParams): HTMLElement => {
 
   const form = container.querySelector('#connect-form') as HTMLFormElement | null;
   const messageElement = container.querySelector('#form-message');
+
+  // Ensure CSRF cookie exists (needed for POST /api/login and /api/register)
+  void fetch('http://localhost:8000/api/csrf', { credentials: 'include' }).catch(() => {});
 
   if (form) {
     const usernameInput = Input({
@@ -268,6 +281,7 @@ export const ConnectPage = (params: RouteParams): HTMLElement => {
       event.preventDefault();
 
       const formData = new FormData(form);
+      const csrfToken = getCookie('csrfToken');
 
       if (isLogin) {
         const data: LoginInfos = {
@@ -280,6 +294,7 @@ export const ConnectPage = (params: RouteParams): HTMLElement => {
           credentials: 'include',
           headers: {
             'Content-Type': 'application/json',
+            ...(csrfToken ? { 'x-csrf-token': csrfToken } : {}),
           },
           body: JSON.stringify(data),
         })
@@ -326,8 +341,10 @@ export const ConnectPage = (params: RouteParams): HTMLElement => {
 
         fetch('http://localhost:8000/api/register', {
           method: 'POST',
+          credentials: 'include',
           headers: {
             'Content-Type': 'application/json',
+            ...(csrfToken ? { 'x-csrf-token': csrfToken } : {}),
           },
           body: JSON.stringify(data),
         })

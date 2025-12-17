@@ -1,5 +1,7 @@
 import 'dotenv/config';
 
+import { randomBytes } from 'node:crypto';
+
 import type { FastifyCookieOptions } from '@fastify/cookie';
 import fCookie from '@fastify/cookie';
 import cors from '@fastify/cors';
@@ -50,6 +52,16 @@ function getCorsOrigins(): string[] {
     .split(',')
     .map((s) => s.trim())
     .filter(Boolean);
+}
+
+function createCsrfToken(): string {
+  return randomBytes(32).toString('hex');
+}
+
+function getHeaderString(value: unknown): string | undefined {
+  if (typeof value === 'string') return value;
+  if (Array.isArray(value) && typeof value[0] === 'string') return value[0];
+  return undefined;
 }
 
 const buildServer = () => {
@@ -116,7 +128,7 @@ const buildServer = () => {
   fastify.register(cors, {
     origin: getCorsOrigins(),
     methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
-    allowedHeaders: ['Content-Type', 'Authorization'],
+    allowedHeaders: ['Content-Type', 'Authorization', 'X-CSRF-Token'],
     credentials: true,
   });
 
@@ -135,6 +147,36 @@ const buildServer = () => {
       cookieName: 'authToken', // Le nom du cookie qui contiendra le JWT
       signed: true, // Le cookie est signé par @fastify/cookie (en plus de la signature JWT)
     },
+  });
+
+  // CSRF: double-submit token (cookie + header) on all state-changing /api routes
+  fastify.get('/api/csrf', async (_request, reply) => {
+    const token = createCsrfToken();
+    reply.setCookie('csrfToken', token, {
+      path: '/',
+      httpOnly: false,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'lax',
+    });
+    return reply.send({ statusCode: 200 });
+  });
+
+  fastify.addHook('preHandler', async (request, reply) => {
+    const method = request.method.toUpperCase();
+    if (method === 'GET' || method === 'HEAD' || method === 'OPTIONS') return;
+    if (!request.url.startsWith('/api/')) return;
+    if (request.url === '/api/csrf') return;
+
+    const origin = getHeaderString(request.headers.origin);
+    if (origin && !getCorsOrigins().includes(origin)) {
+      return reply.code(403).send({ statusCode: 403, error: 'CSRF origin blocked' });
+    }
+
+    const csrfCookie = request.cookies.csrfToken as string | undefined;
+    const csrfHeader = getHeaderString(request.headers['x-csrf-token']);
+    if (!csrfCookie || !csrfHeader || csrfCookie !== csrfHeader) {
+      return reply.code(403).send({ statusCode: 403, error: 'CSRF token missing/invalid' });
+    }
   });
 
   fastify.get<{ Reply: HelloResponse }>('/api/hello', async (_, reply) => {
