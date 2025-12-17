@@ -125,10 +125,15 @@ export const ConnectPage = (params: RouteParams): HTMLElement => {
         userButton.type = 'button';
         userButton.className =
           'w-full text-left px-4 py-3 hover:bg-blue-50 transition-colors border-b border-gray-100 last:border-b-0';
-        userButton.innerHTML = `
-          <div class="font-semibold text-gray-900">${user.firstname} ${user.lastname}</div>
-          <div class="text-sm text-gray-600">${user.username}</div>
-        `;
+        const nameLine = document.createElement('div');
+        nameLine.className = 'font-semibold text-gray-900';
+        nameLine.textContent = `${user.firstname} ${user.lastname}`;
+
+        const usernameLine = document.createElement('div');
+        usernameLine.className = 'text-sm text-gray-600';
+        usernameLine.textContent = user.username;
+
+        userButton.replaceChildren(nameLine, usernameLine);
 
         userButton.addEventListener('click', () => {
           // Fill username and password for login
@@ -212,10 +217,15 @@ export const ConnectPage = (params: RouteParams): HTMLElement => {
           userButton.type = 'button';
           userButton.className =
             'w-full text-left px-4 py-3 hover:bg-blue-50 transition-colors border-b border-gray-100 last:border-b-0';
-          userButton.innerHTML = `
-            <div class="font-semibold text-gray-900">${user.firstname} ${user.lastname}</div>
-            <div class="text-sm text-gray-600">${user.username} • ${user.email}</div>
-          `;
+          const nameLine = document.createElement('div');
+          nameLine.className = 'font-semibold text-gray-900';
+          nameLine.textContent = `${user.firstname} ${user.lastname}`;
+
+          const usernameLine = document.createElement('div');
+          usernameLine.className = 'text-sm text-gray-600';
+          usernameLine.textContent = `${user.username} • ${user.email}`;
+
+          userButton.replaceChildren(nameLine, usernameLine);
 
           userButton.addEventListener('click', () => {
             // Fill all inputs with selected user data

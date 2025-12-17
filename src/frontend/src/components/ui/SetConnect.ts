@@ -22,7 +22,7 @@ export function SetConnect({ className = '', ...props }: SetConnectProps): HTMLE
   });
 
   const clear = () => {
-    container.innerHTML = '';
+    container.replaceChildren();
   };
 
   const renderLoggedOut = () => {
