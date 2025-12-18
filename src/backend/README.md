@@ -5,7 +5,7 @@
 Le backend charge automatiquement `src/backend/.env` au démarrage (via `dotenv`).
 
 ```bash
-cp src/backend/env.example src/backend/.env
+cp src/backend/.env.example src/backend/.env
 ```
 
 ### Variables d’environnement
