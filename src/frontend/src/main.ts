@@ -4,6 +4,7 @@ import { AboutPage } from './pages/About';
 import { ConnectPage } from './pages/Connect';
 import { HomePage } from './pages/Home';
 import { NotFoundPage } from './pages/NotFound';
+import { ProfilPage } from './pages/Profil';
 import { Router } from './router';
 
 const app = document.querySelector<HTMLDivElement>('#app');
@@ -26,6 +27,10 @@ router
   .addRoute({
     path: '/connect',
     handler: ConnectPage,
+  })
+  .addRoute({
+    path: '/profil',
+    handler: ProfilPage,
   });
 
 router.start();

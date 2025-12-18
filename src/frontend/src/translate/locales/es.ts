@@ -7,8 +7,9 @@ export const es = {
   connection: {
     register: 'Registro',
     login: 'Iniciar sesión',
+    logout: 'Cerrar sesión',
+    profile: 'Perfil',
   },
-
   pages: {
     home: {
       title: 'ft_transcendence',
@@ -41,6 +42,17 @@ export const es = {
     notFound: {
       title: 'Página no encontrada',
       description: 'La página que buscas no existe.',
+    },
+    profil: {
+      title: 'Perfil',
+      firstnameLabel: 'Nombre:',
+      lastnameLabel: 'Apellido:',
+      usernameLabel: 'Nombre de usuario:',
+      passwordLabel: 'Contraseña:',
+      emailLabel: 'Correo electrónico:',
+      submit: 'Guardar',
+      change: 'Modificar',
+      error: 'Error: {message}',
     },
   },
   common: {

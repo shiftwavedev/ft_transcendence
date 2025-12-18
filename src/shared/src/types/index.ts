@@ -22,3 +22,19 @@ export interface LoginInfos {
   username: string;
   password: string;
 }
+
+export interface JwtPayload {
+  id: number;
+  username: string;
+  typ?: 'access' | 'refresh';
+  jti?: string;
+  iat?: number;
+  exp?: number;
+}
+
+export interface ProfilInfos {
+  firstname: string;
+  lastname: string;
+  username: string;
+  email?: string;
+}

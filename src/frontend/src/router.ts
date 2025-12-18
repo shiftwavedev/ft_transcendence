@@ -28,7 +28,9 @@ export class Router {
       notFoundHandler ||
       (() => {
         const div = document.createElement('div');
-        div.innerHTML = '<h1>404 - Page Not Found</h1>';
+        const h1 = document.createElement('h1');
+        h1.textContent = '404 - Page Not Found';
+        div.appendChild(h1);
         return div;
       });
 
@@ -83,7 +85,7 @@ export class Router {
    * Render content to app container
    */
   private render(content: HTMLElement): void {
-    this.appContainer.innerHTML = '';
+    this.appContainer.replaceChildren();
     this.appContainer.appendChild(content);
   }
 
