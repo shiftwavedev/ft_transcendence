@@ -1,6 +1,6 @@
 import type { ProfilInfos } from '@ft-transcendence/shared';
 
-import { renderHTML, Card, Header, Navigation, Input, Button } from '../components';
+import { renderHTML, Card, Header, Navigation, Button } from '../components';
 import type { RouteParams } from '../router';
 import { translate } from '../translate';
 import { apiFetch, apiRefresh } from '../utils/auth';
@@ -12,7 +12,6 @@ export const ProfilPage = (_params: RouteParams): HTMLElement => {
   ];
 
   const url = 'http://localhost:8000/api/profile';
-  let myProfil = {} as ProfilInfos;
 
   const headerProps = {
     title: translate('pages.profil.title'),
@@ -28,7 +27,17 @@ export const ProfilPage = (_params: RouteParams): HTMLElement => {
         <Header title="${headerProps.title}" level="${headerProps.level}" className="${headerProps.className}" />
         <Card className="w-full max-w-md">
          
-            <form id="connect-form" method="POST" class="space-y-4"></form>
+            <form id="connect-form" method="POST" class="flex flex-col">
+              <label for="firstname">First name:</label>
+              <input type="text" name="firstname" id="firstname" class="bg-gray-200/50 p-1 cursor-not-allowed mb-2" disabled />
+              <label for="lastname">Last name:</label>
+              <input type="text" name="lastname" id="lastname" class="bg-gray-200/50 p-1 cursor-not-allowed mb-2" disabled />
+              <label for="username">Username:</label>
+              <input type="text" name="username" id="username" class="bg-gray-200/50 p-1 cursor-not-allowed mb-2" disabled />
+              <label for="email">Email:</label>
+              <input type="text" name="email" id="email" class="bg-gray-200/50 p-1 mb-5"/>
+              <Button type="submit" variant="primary" className="w-full" children="${translate('pages.profil.submit')}" />
+            </form>
 
         </Card>
       </div>
@@ -39,185 +48,52 @@ export const ProfilPage = (_params: RouteParams): HTMLElement => {
     Navigation: Navigation as (props: Record<string, unknown>) => HTMLElement,
     Header: Header as (props: Record<string, unknown>) => HTMLElement,
     Card: Card as (props: Record<string, unknown>) => HTMLElement,
+    Button: Button as (props: Record<string, unknown>) => HTMLElement,
   });
 
   const checkAuthToken = async () => {
     try {
-      const response = await apiFetch(url, {
-        method: 'GET',
-        headers: { 'Content-Type': 'application/json' },
-      });
+      const fillForm = (profil: ProfilInfos) => {
+        (container.querySelector('#firstname') as HTMLInputElement | null)!.value =
+          profil.firstname ?? '';
+        (container.querySelector('#lastname') as HTMLInputElement | null)!.value =
+          profil.lastname ?? '';
+        (container.querySelector('#username') as HTMLInputElement | null)!.value =
+          profil.username ?? '';
+        (container.querySelector('#email') as HTMLInputElement | null)!.value = profil.email ?? '';
+      };
 
-      console.log('Response status:', response.status);
-      console.log('Response headers:', response.headers);
+      const getProfileAndFill = async () => {
+        const response = await apiFetch(url, {
+          method: 'GET',
+          headers: { 'Content-Type': 'application/json' },
+        });
 
-      // If auth fails, try refresh once then retry profile
-      if (response.status === 401 || response.status === 403) {
-        const refreshed = await apiRefresh().catch(() => false);
-        if (refreshed) {
-          const retry = await apiFetch(url, {
-            method: 'GET',
-            headers: { 'Content-Type': 'application/json' },
-          });
-          if (retry.ok) {
-            const data = await retry.json();
-            myProfil = data.profil;
-            const form = container.querySelector('#connect-form') as HTMLFormElement | null;
-            if (form) {
-              const firstnameInfos = Input({
-                type: 'text',
-                name: 'firstname',
-                id: 'firstname',
-                label: translate('pages.profil.firstnameLabel'),
-                required: true,
-                value: myProfil.firstname,
-                placeholder: myProfil.firstname,
-                className: 'bg-gray-500/50',
-                disabled: 'disabled',
-              });
-
-              const lastnameInfos = Input({
-                type: 'text',
-                name: 'lastname',
-                id: 'lastname',
-                label: translate('pages.profil.lastnameLabel'),
-                required: true,
-                value: myProfil.lastname,
-                placeholder: myProfil.lastname,
-                className: 'bg-gray-500/50',
-                disabled: 'disabled',
-              });
-
-              const usernameInfos = Input({
-                type: 'text',
-                name: 'username',
-                id: 'username',
-                label: translate('pages.profil.usernameLabel'),
-                required: true,
-                value: myProfil.username,
-                placeholder: myProfil.username,
-                className: 'bg-gray-500/50',
-                disabled: 'disabled',
-              });
-
-              const emailInfos = Input({
-                type: 'text',
-                name: 'email',
-                id: 'email',
-                label: translate('pages.profil.emailLabel'),
-                required: true,
-                placeholder: myProfil.email,
-                className: 'bg-gray-500/50',
-              });
-
-              const submitButton = Button({
-                type: 'submit',
-                variant: 'primary',
-                className: 'w-full',
-                children: translate('pages.profil.submit'),
-              });
-
-              form.appendChild(firstnameInfos);
-              form.appendChild(lastnameInfos);
-              form.appendChild(usernameInfos);
-              form.appendChild(emailInfos);
-              form.appendChild(submitButton);
-            }
-            return data;
+        if (response.status === 401 || response.status === 403) {
+          const refreshed = await apiRefresh().catch(() => false);
+          if (refreshed) {
+            return await getProfileAndFill();
           }
+          console.error('[Error Authentication]: No valid token found');
+          setTimeout(() => {
+            window.history.pushState({}, '', '/connect?typeForm=0');
+            window.dispatchEvent(new PopStateEvent('popstate'));
+          }, 1000);
+          return;
         }
 
-        console.error('Authentication failed - no valid token');
-        setTimeout(() => {
-          window.history.pushState({}, '', '/connect?typeForm=0');
-          window.dispatchEvent(new PopStateEvent('popstate'));
-        }, 1000);
-        return;
-      }
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`);
+        }
 
-      // Si autre erreur HTTP
-      if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`);
-      }
+        const data = await response.json();
+        fillForm(data.profil);
+        return data;
+      };
 
-      // Parser le JSON - C'EST ICI QU'ÉTAIT LE PROBLÈME
-      const data = await response.json();
-      console.log('✅ Profile data:', data);
-      console.log('User info:', data.data);
-      console.log('Full profile:', data.profil);
-
-      myProfil = data.profil;
-
-      const form = container.querySelector('#connect-form') as HTMLFormElement | null;
-
-      if (form) {
-        const firstnameInfos = Input({
-          type: 'text',
-          name: 'firstname',
-          id: 'firstname',
-          label: translate('pages.profil.firstnameLabel'),
-          required: true,
-          value: myProfil.firstname,
-          placeholder: myProfil.firstname,
-          className: 'bg-gray-500/50',
-          disabled: 'disabled',
-        });
-
-        const lastnameInfos = Input({
-          type: 'text',
-          name: 'lastname',
-          id: 'lastname',
-          label: translate('pages.profil.lastnameLabel'),
-          required: true,
-          value: myProfil.lastname,
-          placeholder: myProfil.lastname,
-          className: 'bg-gray-500/50',
-          disabled: 'disabled',
-        });
-
-        const usernameInfos = Input({
-          type: 'text',
-          name: 'username',
-          id: 'username',
-          label: translate('pages.profil.usernameLabel'),
-          required: true,
-          value: myProfil.username,
-          placeholder: myProfil.username,
-          className: 'bg-gray-500/50',
-          disabled: 'disabled',
-        });
-
-        const emailInfos = Input({
-          type: 'text',
-          name: 'email',
-          id: 'email',
-          label: translate('pages.profil.emailLabel'),
-          required: true,
-          placeholder: myProfil.email,
-          className: 'bg-gray-500/50',
-        });
-
-        //TODO: ajouter un champs mdp ?
-
-        const submitButton = Button({
-          type: 'submit',
-          variant: 'primary',
-          className: 'w-full',
-          children: translate('pages.profil.submit'),
-        });
-
-        form.appendChild(firstnameInfos);
-        form.appendChild(lastnameInfos);
-        form.appendChild(usernameInfos);
-        form.appendChild(emailInfos);
-        form.appendChild(submitButton);
-
-        //TODO: ajouter l'envoie de mail pour confirmer le changement de mdp ou @mail
-      }
-
-      return data;
+      await getProfileAndFill();
     } catch (err) {
-      console.error('Fetch error:', err);
+      console.error('[Error Fetch]: ', err);
       setTimeout(() => {
         window.history.pushState({}, '', '/404');
         window.dispatchEvent(new PopStateEvent('popstate'));
