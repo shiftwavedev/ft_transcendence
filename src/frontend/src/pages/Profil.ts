@@ -12,6 +12,7 @@ export const ProfilPage = (_params: RouteParams): HTMLElement => {
   ];
 
   const url = 'http://localhost:8000/api/profile';
+  const urlEdit = 'http://localhost:8000/api/edit';
 
   const headerProps = {
     title: translate('pages.profil.title'),
@@ -152,16 +153,78 @@ export const ProfilPage = (_params: RouteParams): HTMLElement => {
 
         const data = await response.json();
         fillForm(data.profil);
+
         return data;
       };
 
       await getProfileAndFill();
+      editProfil();
     } catch (err) {
       console.error('[Error Fetch]: ', err);
       setTimeout(() => {
         window.history.pushState({}, '', '/404');
         window.dispatchEvent(new PopStateEvent('popstate'));
       }, 1000);
+    }
+  };
+
+  function getCookie(name: string): string | undefined {
+    // On ajoute "; " pour gérer le cas où le cookie est le premier de la liste
+    const value = `; ${document.cookie}`;
+
+    // On split pour isoler la partie après le nom du cookie
+    const parts: string[] = value.split(`; ${name}=`);
+
+    // On vérifie que le tableau a bien 2 éléments (le nom a été trouvé)
+    if (parts.length === 2) {
+      // parts.pop() peut théoriquement renvoyer undefined, donc on sécurise
+      const lastPart = parts.pop();
+      return lastPart?.split(';').shift();
+    }
+
+    return undefined;
+  }
+
+  const editProfil = async () => {
+    const form = document.getElementById('connect-form') as HTMLFormElement | null;
+    const token = getCookie('csrfToken');
+
+    if (form) {
+      form.addEventListener('submit', (event) => {
+        event.preventDefault();
+        const formData = new FormData(form);
+        const data = {
+          firstname: (formData.get('firstname') as string) || '',
+          lastname: (formData.get('lastname') as string) || '',
+          username: (formData.get('username') as string) || '',
+          email: (formData.get('email') as string) || '',
+        };
+
+        if (token) {
+          try {
+            fetch(urlEdit, {
+              method: 'PUT',
+              headers: {
+                'Content-Type': 'application/json',
+                'x-csrf-token': token,
+              },
+              credentials: 'include',
+              body: JSON.stringify(data),
+            }).then((res) => {
+              console.log(res);
+              console.log(res.body);
+            });
+          } catch (err) {
+            console.error('[Error Fetch]: ', err);
+            setTimeout(() => {
+              window.history.pushState({}, '', '/404');
+              window.dispatchEvent(new PopStateEvent('popstate'));
+            }, 1000);
+          }
+        } else {
+          console.error("CSRF Token introuvable. L'utilisateur n'est peut-être pas connecté.");
+        }
+      });
     }
   };
 

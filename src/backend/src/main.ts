@@ -121,7 +121,7 @@ const buildServer = () => {
     } catch {
       return reply.code(401).send({
         statusCode: 401,
-        error: 'Unauthorized',
+        error: 'Unauthorized: hook',
       });
     }
   });
@@ -417,6 +417,31 @@ const buildServer = () => {
     } catch (error) {
       fastify.log.error(error);
       return reply.code(401).send({ statusCode: 401, error: 'Unauthorized' });
+    }
+  });
+
+  fastify.put('/api/edit', { onRequest: [fastify.authenticate] }, async (request, reply) => {
+    const userId = (request.user as JwtPayload).id || null;
+
+    try {
+      if (userId && request.body) {
+        console.log(request.body);
+        return reply.send({
+          statusCode: 200,
+          message: 'editing done',
+          data: {
+            machin: 'test',
+          },
+        });
+      } else {
+        return reply.send({
+          statusCode: 404,
+          message: 'user unfound',
+        });
+      }
+    } catch (error) {
+      fastify.log.error(error);
+      return reply.code(401).send({ statusCode: 401, error: 'Unauthorized: edit' });
     }
   });
 
