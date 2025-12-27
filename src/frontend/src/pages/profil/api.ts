@@ -1,4 +1,4 @@
-import type { ProfilInfos } from '@ft-transcendence/shared';
+import type { ChangePasswordRequest, ProfilInfos } from '@ft-transcendence/shared';
 
 import { apiFetch, apiRefresh } from '../../utils/auth';
 
@@ -65,6 +65,41 @@ export const updateProfile = async (
     return { success: true, data: responseData.data };
   } catch (err) {
     console.error('[Error Update Profile]: ', err);
+    return { success: false, error: 'Network error occurred' };
+  }
+};
+
+export const changePassword = async (
+  data: ChangePasswordRequest
+): Promise<{ success: boolean; error?: string }> => {
+  try {
+    const response = await apiFetch('/api/change-password', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data),
+    });
+
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({ error: 'Unknown error' }));
+
+      if (response.status === 401 || response.status === 403) {
+        const errorMessage = errorData.error || '';
+        if (errorMessage.includes('Current password is incorrect')) {
+          return { success: false, error: errorMessage };
+        }
+        const refreshed = await apiRefresh().catch(() => false);
+        if (refreshed) {
+          return await changePassword(data);
+        }
+        return { success: false, error: 'Authentication failed' };
+      }
+
+      return { success: false, error: errorData.error || 'Password change failed' };
+    }
+
+    return { success: true };
+  } catch (err) {
+    console.error('[Error Change Password]: ', err);
     return { success: false, error: 'Network error occurred' };
   }
 };

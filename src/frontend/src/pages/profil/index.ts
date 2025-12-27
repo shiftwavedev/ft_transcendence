@@ -3,6 +3,7 @@ import type { RouteParams } from '../../router';
 import { translate } from '../../translate';
 
 import { getProfile } from './api';
+import { getChangePasswordHTML, setupChangePassword } from './change-password';
 import { getPersonalInformationHTML, setupPersonalInformation } from './personal-information';
 
 export const ProfilPage = (_params: RouteParams): HTMLElement => {
@@ -51,23 +52,7 @@ export const ProfilPage = (_params: RouteParams): HTMLElement => {
 
         ${getPersonalInformationHTML()}
 
-        <Card id="change-password-panel" class="tab-panel w-full max-w-md hidden">
-          <form id="change-password-form" method="POST" class="flex flex-col space-y-4">
-            <div>
-              <label for="old-password" class="block mb-1">${translate('pages.profil.changePassword.oldPasswordLabel')}</label>
-              <input type="password" name="old-password" id="old-password" class="w-full bg-gray-200/50 p-2 rounded" />
-            </div>
-            <div>
-              <label for="new-password" class="block mb-1">${translate('pages.profil.changePassword.newPasswordLabel')}</label>
-              <input type="password" name="new-password" id="new-password" class="w-full bg-gray-200/50 p-2 rounded" />
-            </div>
-            <div>
-              <label for="new-password-confirm" class="block mb-1">${translate('pages.profil.changePassword.newPasswordConfirmLabel')}</label>
-              <input type="password" name="new-password-confirm" id="new-password-confirm" class="w-full bg-gray-200/50 p-2 rounded" />
-            </div>
-            <Button type="submit" variant="primary" className="w-full mt-4" children="${translate('pages.profil.changePassword.submit')}" />
-          </form>
-        </Card>
+        ${getChangePasswordHTML()}
 
         <Card id="delete-account-panel" class="tab-panel w-full max-w-md hidden">
           <form id="delete-account-form" method="POST" class="flex flex-col space-y-4">
@@ -134,6 +119,7 @@ export const ProfilPage = (_params: RouteParams): HTMLElement => {
     if (profile) {
       setupPersonalInformation(container, profile);
     }
+    setupChangePassword(container);
     setupTabs();
   };
 

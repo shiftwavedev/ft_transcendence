@@ -64,6 +64,7 @@ export const es = {
         newPasswordLabel: 'Nueva contraseña',
         newPasswordConfirmLabel: 'Confirmar nueva contraseña',
         submit: 'Guardar',
+        success: 'Contraseña cambiada exitosamente',
         error: 'Error: {message}',
       },
       deleteAccount: {

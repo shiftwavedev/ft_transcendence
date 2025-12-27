@@ -64,6 +64,7 @@ export const en = {
         newPasswordLabel: 'New Password',
         newPasswordConfirmLabel: 'Confirm New Password',
         submit: 'Save',
+        success: 'Password changed successfully',
         error: 'Error: {message}',
       },
       deleteAccount: {
