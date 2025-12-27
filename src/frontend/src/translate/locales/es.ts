@@ -56,6 +56,7 @@ export const es = {
         usernameLabel: 'Nombre de usuario',
         emailLabel: 'Correo electrónico',
         submit: 'Guardar',
+        success: 'Perfil actualizado exitosamente',
         error: 'Error: {message}',
       },
       changePassword: {

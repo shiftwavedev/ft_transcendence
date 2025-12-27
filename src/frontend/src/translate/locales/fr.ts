@@ -56,6 +56,7 @@ export const fr = {
         usernameLabel: 'Pseudo',
         emailLabel: 'Email',
         submit: 'Enregistrer',
+        success: 'Profil mis à jour avec succès',
         error: 'Erreur : {message}',
       },
       changePassword: {
