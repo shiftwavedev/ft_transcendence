@@ -38,3 +38,10 @@ export interface ProfilInfos {
   username: string;
   email?: string;
 }
+
+export interface EditProfileRequest {
+  firstname?: string;
+  lastname?: string;
+  username?: string;
+  email?: string;
+}
