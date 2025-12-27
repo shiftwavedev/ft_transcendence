@@ -1,7 +1,14 @@
-import type { EditProfileRequest, JwtPayload, ProfilInfos } from '@ft-transcendence/shared';
+import type {
+  ChangePasswordRequest,
+  EditProfileRequest,
+  JwtPayload,
+  ProfilInfos,
+} from '@ft-transcendence/shared';
+import bcrypt from 'bcrypt';
 import type { FastifyInstance } from 'fastify';
 
-import { editProfileSchema } from '../schemas/profile.js';
+import { changePasswordSchema, editProfileSchema } from '../schemas/profile.js';
+import { getBcryptSaltRounds } from '../utils/env.js';
 
 interface UserRecord {
   id: number;
@@ -140,6 +147,67 @@ export async function registerProfileRoutes(fastify: FastifyInstance): Promise<v
             username: updatedUser.username,
             email: updatedUser.email,
           },
+        });
+      } catch (error) {
+        fastify.log.error(error);
+        return reply.code(500).send({
+          statusCode: 500,
+          error: 'Internal server error',
+        });
+      }
+    }
+  );
+
+  fastify.put<{ Body: ChangePasswordRequest }>(
+    '/api/change-password',
+    {
+      onRequest: [fastify.authenticate],
+      schema: changePasswordSchema,
+    },
+    async (request, reply) => {
+      const userId = (request.user as JwtPayload).id;
+
+      try {
+        const body = request.body;
+
+        if (body.newPassword !== body.newPasswordConfirm) {
+          return reply.code(400).send({
+            statusCode: 400,
+            error: 'New password and confirmation do not match',
+          });
+        }
+
+        const getUserStmt = fastify.betterSqlite3.prepare<[number], UserRecord>(
+          'SELECT * FROM Users WHERE id = ?'
+        );
+        const currentUser = getUserStmt.get(userId);
+
+        if (!currentUser) {
+          return reply.code(404).send({
+            statusCode: 404,
+            error: 'User not found',
+          });
+        }
+
+        const passwordMatch = await bcrypt.compare(body.oldPassword, currentUser.password);
+
+        if (!passwordMatch) {
+          return reply.code(400).send({
+            statusCode: 400,
+            error: 'Current password is incorrect',
+          });
+        }
+
+        const hashedPassword = await bcrypt.hash(body.newPassword, getBcryptSaltRounds());
+
+        const updateStmt = fastify.betterSqlite3.prepare(
+          'UPDATE Users SET password = ? WHERE id = ?'
+        );
+        updateStmt.run(hashedPassword, userId);
+
+        return reply.send({
+          statusCode: 200,
+          message: 'Password changed successfully',
         });
       } catch (error) {
         fastify.log.error(error);

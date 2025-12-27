@@ -10,3 +10,26 @@ export const editProfileSchema = {
     additionalProperties: false,
   },
 };
+
+export const changePasswordSchema = {
+  body: {
+    type: 'object',
+    required: ['oldPassword', 'newPassword', 'newPasswordConfirm'],
+    properties: {
+      oldPassword: { type: 'string', minLength: 1 },
+      newPassword: {
+        type: 'string',
+        minLength: 12,
+        maxLength: 128,
+        pattern: '^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[@$!%*?&]).+$',
+      },
+      newPasswordConfirm: {
+        type: 'string',
+        minLength: 12,
+        maxLength: 128,
+        pattern: '^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[@$!%*?&]).+$',
+      },
+    },
+    additionalProperties: false,
+  },
+};
