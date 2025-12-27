@@ -45,3 +45,9 @@ export interface EditProfileRequest {
   username?: string;
   email?: string;
 }
+
+export interface ChangePasswordRequest {
+  oldPassword: string;
+  newPassword: string;
+  newPasswordConfirm: string;
+}
