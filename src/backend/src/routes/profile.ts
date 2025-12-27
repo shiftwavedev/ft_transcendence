@@ -1,0 +1,153 @@
+import type { EditProfileRequest, JwtPayload, ProfilInfos } from '@ft-transcendence/shared';
+import type { FastifyInstance } from 'fastify';
+
+import { editProfileSchema } from '../schemas/profile.js';
+
+interface UserRecord {
+  id: number;
+  firstname: string;
+  lastname: string;
+  username: string;
+  password: string;
+  email: string;
+}
+
+export async function registerProfileRoutes(fastify: FastifyInstance): Promise<void> {
+  fastify.get('/api/profile', { onRequest: [fastify.authenticate] }, async (request, reply) => {
+    const userId = (request.user as JwtPayload).id;
+    try {
+      const stmt = fastify.betterSqlite3.prepare('SELECT * FROM Users WHERE id = ?');
+      const profil = stmt.get(userId) as ProfilInfos;
+
+      return reply.send({
+        statusCode: 200,
+        message: `Profil de l'utilisateur ${userId}`,
+        data: request.user,
+        profil: {
+          firstname: profil.firstname,
+          lastname: profil.lastname,
+          username: profil.username,
+          email: profil.email,
+        },
+      });
+    } catch (error) {
+      fastify.log.error(error);
+      return reply.code(500).send({
+        statusCode: 500,
+        error: 'Internal server error',
+      });
+    }
+  });
+
+  fastify.put<{ Body: EditProfileRequest }>(
+    '/api/edit',
+    {
+      onRequest: [fastify.authenticate],
+      schema: editProfileSchema,
+    },
+    async (request, reply) => {
+      const userId = (request.user as JwtPayload).id;
+
+      try {
+        const body = request.body;
+
+        const getUserStmt = fastify.betterSqlite3.prepare<[number], UserRecord>(
+          'SELECT * FROM Users WHERE id = ?'
+        );
+        const currentUser = getUserStmt.get(userId);
+
+        if (!currentUser) {
+          return reply.code(404).send({
+            statusCode: 404,
+            error: 'User not found',
+          });
+        }
+
+        if (body.username || body.email) {
+          const checkDuplicateStmt = fastify.betterSqlite3.prepare(
+            'SELECT id FROM Users WHERE (email = ? OR username = ?) AND id != ?'
+          );
+          const duplicateCheck = checkDuplicateStmt.get(
+            body.email ?? currentUser.email,
+            body.username ?? currentUser.username,
+            userId
+          );
+
+          if (duplicateCheck) {
+            return reply.code(409).send({
+              statusCode: 409,
+              error: 'Username or email already used',
+            });
+          }
+        }
+
+        const updateFields: string[] = [];
+        const updateValues: unknown[] = [];
+
+        if (body.firstname !== undefined) {
+          updateFields.push('firstname = ?');
+          updateValues.push(body.firstname);
+        }
+        if (body.lastname !== undefined) {
+          updateFields.push('lastname = ?');
+          updateValues.push(body.lastname);
+        }
+        if (body.username !== undefined) {
+          updateFields.push('username = ?');
+          updateValues.push(body.username);
+        }
+        if (body.email !== undefined) {
+          updateFields.push('email = ?');
+          updateValues.push(body.email);
+        }
+
+        if (updateFields.length === 0) {
+          return reply.send({
+            statusCode: 200,
+            message: 'No changes provided',
+            data: {
+              firstname: currentUser.firstname,
+              lastname: currentUser.lastname,
+              username: currentUser.username,
+              email: currentUser.email,
+            },
+          });
+        }
+
+        updateValues.push(userId);
+        const updateQuery = `UPDATE Users SET ${updateFields.join(', ')} WHERE id = ?`;
+        const updateStmt = fastify.betterSqlite3.prepare(updateQuery);
+        updateStmt.run(...updateValues);
+
+        const getUpdatedUserStmt = fastify.betterSqlite3.prepare<[number], UserRecord>(
+          'SELECT * FROM Users WHERE id = ?'
+        );
+        const updatedUser = getUpdatedUserStmt.get(userId);
+
+        if (!updatedUser) {
+          return reply.code(404).send({
+            statusCode: 404,
+            error: 'User not found after update',
+          });
+        }
+
+        return reply.send({
+          statusCode: 200,
+          message: 'Profile updated successfully',
+          data: {
+            firstname: updatedUser.firstname,
+            lastname: updatedUser.lastname,
+            username: updatedUser.username,
+            email: updatedUser.email,
+          },
+        });
+      } catch (error) {
+        fastify.log.error(error);
+        return reply.code(500).send({
+          statusCode: 500,
+          error: 'Internal server error',
+        });
+      }
+    }
+  );
+}

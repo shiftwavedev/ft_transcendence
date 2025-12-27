@@ -1,0 +1,265 @@
+import { randomUUID } from 'node:crypto';
+
+import type { LoginInfos, RegisterInfos, JwtPayload } from '@ft-transcendence/shared';
+import bcrypt from 'bcrypt';
+import type { FastifyInstance } from 'fastify';
+
+import { loginSchema, registerSchema } from '../schemas/auth.js';
+import { cookieBaseOptions } from '../utils/cookies.js';
+import { sha256Hex } from '../utils/crypto.js';
+import { durationToMs } from '../utils/time.js';
+
+interface UserRecord {
+  id: number;
+  firstname: string;
+  lastname: string;
+  username: string;
+  password: string;
+  email: string;
+}
+
+const BCRYPT_SALT_ROUNDS = 12;
+const ACCESS_TOKEN_TTL = process.env.ACCESS_TOKEN_TTL ?? '15m';
+const REFRESH_TOKEN_TTL = process.env.REFRESH_TOKEN_TTL ?? '7d';
+
+export async function registerAuthRoutes(fastify: FastifyInstance): Promise<void> {
+  fastify.post<{ Body: LoginInfos }>(
+    '/api/login',
+    { schema: loginSchema },
+    async (request, reply) => {
+      const body = request.body;
+
+      try {
+        const stmt = fastify.betterSqlite3.prepare<[string], UserRecord>(
+          'SELECT * FROM Users WHERE username = ?'
+        );
+        const user = stmt.get(body.username);
+
+        if (!user) {
+          return reply.code(401).send({
+            statusCode: 401,
+            error: 'Invalid username or password',
+          });
+        }
+
+        const passwordMatch = await bcrypt.compare(body.password, user.password);
+
+        if (!passwordMatch) {
+          return reply.code(401).send({
+            statusCode: 401,
+            error: 'Invalid username or password',
+          });
+        }
+
+        const now = Date.now();
+        const accessExpiresAtMs = now + (durationToMs(ACCESS_TOKEN_TTL) ?? 15 * 60 * 1000);
+        const refreshExpiresAtMs =
+          now + (durationToMs(REFRESH_TOKEN_TTL) ?? 7 * 24 * 60 * 60 * 1000);
+
+        const accessPayload = { id: user.id, username: user.username, typ: 'access' as const };
+        const authToken = await reply.jwtSign(accessPayload, { expiresIn: ACCESS_TOKEN_TTL });
+
+        const refreshJti = randomUUID();
+        const refreshPayload = {
+          id: user.id,
+          username: user.username,
+          typ: 'refresh' as const,
+          jti: refreshJti,
+        };
+        const refreshToken = await reply.jwtSign(refreshPayload, { expiresIn: REFRESH_TOKEN_TTL });
+
+        const refreshHash = sha256Hex(refreshToken);
+        fastify.betterSqlite3
+          .prepare(
+            'INSERT INTO RefreshSessions (userId, jti, tokenHash, expiresAtMs, createdAtMs) VALUES (?, ?, ?, ?, ?)'
+          )
+          .run(user.id, refreshJti, refreshHash, refreshExpiresAtMs, now);
+
+        reply.setCookie('authToken', authToken, {
+          ...cookieBaseOptions(),
+          signed: true,
+          expires: new Date(accessExpiresAtMs),
+        });
+
+        reply.setCookie('refreshToken', refreshToken, {
+          ...cookieBaseOptions(),
+          signed: false,
+          expires: new Date(refreshExpiresAtMs),
+        });
+
+        return reply.send({
+          statusCode: 200,
+          message: 'User has been logged in',
+          data: { username: user.username },
+        });
+      } catch (error) {
+        fastify.log.error(error);
+        return reply.code(500).send({
+          statusCode: 500,
+          error: 'Internal server error',
+        });
+      }
+    }
+  );
+
+  fastify.post('/api/refresh', async (request, reply) => {
+    try {
+      const rt = request.cookies.refreshToken as string | undefined;
+      if (!rt) return reply.code(401).send({ statusCode: 401, error: 'Unauthorized' });
+
+      const payload = (await fastify.jwt.verify(rt)) as JwtPayload & { typ?: string; jti?: string };
+      if (payload.typ !== 'refresh' || !payload.jti) {
+        return reply.code(401).send({ statusCode: 401, error: 'Unauthorized' });
+      }
+
+      const tokenHash = sha256Hex(rt);
+      const session = fastify.betterSqlite3
+        .prepare(
+          'SELECT userId, revokedAtMs, expiresAtMs FROM RefreshSessions WHERE tokenHash = ? LIMIT 1'
+        )
+        .get(tokenHash) as
+        | { userId: number; revokedAtMs: number | null; expiresAtMs: number }
+        | undefined;
+
+      if (!session || session.userId !== payload.id) {
+        return reply.code(401).send({ statusCode: 401, error: 'Unauthorized' });
+      }
+      if (session.revokedAtMs || session.expiresAtMs <= Date.now()) {
+        return reply.code(401).send({ statusCode: 401, error: 'Unauthorized' });
+      }
+
+      const now = Date.now();
+      const accessExpiresAtMs = now + (durationToMs(ACCESS_TOKEN_TTL) ?? 15 * 60 * 1000);
+      const refreshExpiresAtMs = now + (durationToMs(REFRESH_TOKEN_TTL) ?? 7 * 24 * 60 * 60 * 1000);
+
+      const newJti = randomUUID();
+      const newRefreshPayload = {
+        id: payload.id,
+        username: payload.username,
+        typ: 'refresh' as const,
+        jti: newJti,
+      };
+      const newRefreshToken = await reply.jwtSign(newRefreshPayload, {
+        expiresIn: REFRESH_TOKEN_TTL,
+      });
+      const newRefreshHash = sha256Hex(newRefreshToken);
+
+      const tx = fastify.betterSqlite3.transaction(() => {
+        fastify.betterSqlite3
+          .prepare(
+            'INSERT INTO RefreshSessions (userId, jti, tokenHash, expiresAtMs, createdAtMs) VALUES (?, ?, ?, ?, ?)'
+          )
+          .run(payload.id, newJti, newRefreshHash, refreshExpiresAtMs, now);
+        fastify.betterSqlite3
+          .prepare(
+            'UPDATE RefreshSessions SET revokedAtMs = ?, replacedByJti = ? WHERE tokenHash = ?'
+          )
+          .run(now, newJti, tokenHash);
+      });
+      tx();
+
+      const newAccessPayload = {
+        id: payload.id,
+        username: payload.username,
+        typ: 'access' as const,
+      };
+      const newAccessToken = await reply.jwtSign(newAccessPayload, { expiresIn: ACCESS_TOKEN_TTL });
+
+      reply.setCookie('authToken', newAccessToken, {
+        ...cookieBaseOptions(),
+        signed: true,
+        expires: new Date(accessExpiresAtMs),
+      });
+      reply.setCookie('refreshToken', newRefreshToken, {
+        ...cookieBaseOptions(),
+        signed: false,
+        expires: new Date(refreshExpiresAtMs),
+      });
+
+      return reply.send({ statusCode: 200, message: 'Refreshed' });
+    } catch (error) {
+      fastify.log.error(error);
+      return reply.code(401).send({ statusCode: 401, error: 'Unauthorized' });
+    }
+  });
+
+  fastify.post('/api/logout', async (request, reply) => {
+    try {
+      const rt = request.cookies.refreshToken as string | undefined;
+      if (rt) {
+        const tokenHash = sha256Hex(rt);
+        fastify.betterSqlite3
+          .prepare(
+            'UPDATE RefreshSessions SET revokedAtMs = ? WHERE tokenHash = ? AND revokedAtMs IS NULL'
+          )
+          .run(Date.now(), tokenHash);
+      }
+    } catch (error) {
+      fastify.log.error(error);
+    }
+
+    const base = cookieBaseOptions();
+    reply.clearCookie('authToken', { ...base, signed: true });
+    reply.clearCookie('refreshToken', { ...base, signed: false });
+    reply.clearCookie('csrfToken', {
+      path: '/',
+      httpOnly: false,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'lax',
+    });
+    return reply.send({ statusCode: 200, message: 'Logged out' });
+  });
+
+  fastify.post<{ Body: RegisterInfos }>(
+    '/api/register',
+    { schema: registerSchema },
+    async (request, reply) => {
+      const body = request.body;
+
+      try {
+        const stmtCopyCheck = fastify.betterSqlite3.prepare(
+          'SELECT * FROM Users WHERE email = ? OR username = ?'
+        );
+        const resultCopyCheck = stmtCopyCheck.all(body.email, body.username);
+
+        if (resultCopyCheck.length !== 0) {
+          return reply.code(409).send({
+            statusCode: 409,
+            error: 'Username or email already used',
+          });
+        }
+
+        const hashedPassword = await bcrypt.hash(body.password, BCRYPT_SALT_ROUNDS);
+
+        const stmt = fastify.betterSqlite3.prepare(
+          'INSERT INTO Users (firstname, lastname, username, password, email) VALUES (?, ?, ?, ?, ?)'
+        );
+        const result = stmt.run(
+          body.firstname,
+          body.lastname,
+          body.username,
+          hashedPassword,
+          body.email
+        );
+
+        return reply.send({
+          statusCode: 200,
+          message: 'User has been registered',
+          data: {
+            firstname: body.firstname,
+            lastname: body.lastname,
+            username: body.username,
+            email: body.email,
+          },
+          saveId: result.lastInsertRowid,
+        });
+      } catch (error) {
+        fastify.log.error(error);
+        return reply.code(500).send({
+          statusCode: 500,
+          error: 'Internal server error',
+        });
+      }
+    }
+  );
+}
