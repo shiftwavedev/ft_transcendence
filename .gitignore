@@ -446,3 +446,7 @@ poetry.toml
 
 # LSP config files
 pyrightconfig.json
+
+# Documentation (school)
+!docs/
+docs/en.subject.pdf
