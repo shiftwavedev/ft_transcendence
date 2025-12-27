@@ -1,6 +1,7 @@
 import { renderHTML, Card, Header, Navigation } from '../components';
 import type { RouteParams } from '../router';
 import { translate } from '../translate';
+import { apiFetch } from '../utils/auth';
 
 export const HomePage = (_params: RouteParams): HTMLElement => {
   const navigationLinks = [
@@ -39,7 +40,7 @@ export const HomePage = (_params: RouteParams): HTMLElement => {
     Card: Card as (props: Record<string, unknown>) => HTMLElement,
   });
 
-  fetch('http://localhost:8000/api/hello', { credentials: 'include' })
+  apiFetch('/api/hello', { method: 'GET' })
     .then((response) => {
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`);
