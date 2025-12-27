@@ -33,3 +33,14 @@ export const changePasswordSchema = {
     additionalProperties: false,
   },
 };
+
+export const deleteAccountSchema = {
+  body: {
+    type: 'object',
+    required: ['password'],
+    properties: {
+      password: { type: 'string', minLength: 1 },
+    },
+    additionalProperties: false,
+  },
+};

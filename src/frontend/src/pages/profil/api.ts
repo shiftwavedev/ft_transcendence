@@ -1,4 +1,8 @@
-import type { ChangePasswordRequest, ProfilInfos } from '@ft-transcendence/shared';
+import type {
+  ChangePasswordRequest,
+  DeleteAccountRequest,
+  ProfilInfos,
+} from '@ft-transcendence/shared';
 
 import { apiFetch, apiRefresh } from '../../utils/auth';
 
@@ -100,6 +104,41 @@ export const changePassword = async (
     return { success: true };
   } catch (err) {
     console.error('[Error Change Password]: ', err);
+    return { success: false, error: 'Network error occurred' };
+  }
+};
+
+export const deleteAccount = async (
+  data: DeleteAccountRequest
+): Promise<{ success: boolean; error?: string }> => {
+  try {
+    const response = await apiFetch('/api/delete-account', {
+      method: 'DELETE',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data),
+    });
+
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({ error: 'Unknown error' }));
+
+      if (response.status === 401 || response.status === 403) {
+        const errorMessage = errorData.error || '';
+        if (errorMessage.includes('Password is incorrect')) {
+          return { success: false, error: errorMessage };
+        }
+        const refreshed = await apiRefresh().catch(() => false);
+        if (refreshed) {
+          return await deleteAccount(data);
+        }
+        return { success: false, error: 'Authentication failed' };
+      }
+
+      return { success: false, error: errorData.error || 'Account deletion failed' };
+    }
+
+    return { success: true };
+  } catch (err) {
+    console.error('[Error Delete Account]: ', err);
     return { success: false, error: 'Network error occurred' };
   }
 };

@@ -1,5 +1,6 @@
 import type {
   ChangePasswordRequest,
+  DeleteAccountRequest,
   EditProfileRequest,
   JwtPayload,
   ProfilInfos,
@@ -7,7 +8,12 @@ import type {
 import bcrypt from 'bcrypt';
 import type { FastifyInstance } from 'fastify';
 
-import { changePasswordSchema, editProfileSchema } from '../schemas/profile.js';
+import {
+  changePasswordSchema,
+  deleteAccountSchema,
+  editProfileSchema,
+} from '../schemas/profile.js';
+import { cookieBaseOptions } from '../utils/cookies.js';
 import { getBcryptSaltRounds } from '../utils/env.js';
 
 interface UserRecord {
@@ -208,6 +214,66 @@ export async function registerProfileRoutes(fastify: FastifyInstance): Promise<v
         return reply.send({
           statusCode: 200,
           message: 'Password changed successfully',
+        });
+      } catch (error) {
+        fastify.log.error(error);
+        return reply.code(500).send({
+          statusCode: 500,
+          error: 'Internal server error',
+        });
+      }
+    }
+  );
+
+  fastify.delete<{ Body: DeleteAccountRequest }>(
+    '/api/delete-account',
+    {
+      onRequest: [fastify.authenticate],
+      schema: deleteAccountSchema,
+    },
+    async (request, reply) => {
+      const userId = (request.user as JwtPayload).id;
+
+      try {
+        const body = request.body;
+
+        const getUserStmt = fastify.betterSqlite3.prepare<[number], UserRecord>(
+          'SELECT * FROM Users WHERE id = ?'
+        );
+        const currentUser = getUserStmt.get(userId);
+
+        if (!currentUser) {
+          return reply.code(404).send({
+            statusCode: 404,
+            error: 'User not found',
+          });
+        }
+
+        const passwordMatch = await bcrypt.compare(body.password, currentUser.password);
+
+        if (!passwordMatch) {
+          return reply.code(400).send({
+            statusCode: 400,
+            error: 'Password is incorrect',
+          });
+        }
+
+        fastify.betterSqlite3.prepare('DELETE FROM RefreshSessions WHERE userId = ?').run(userId);
+        fastify.betterSqlite3.prepare('DELETE FROM Users WHERE id = ?').run(userId);
+
+        const base = cookieBaseOptions();
+        reply.clearCookie('authToken', { ...base, signed: true });
+        reply.clearCookie('refreshToken', { ...base, signed: true });
+        reply.clearCookie('csrfToken', {
+          path: '/',
+          httpOnly: false,
+          secure: process.env.NODE_ENV === 'production',
+          sameSite: 'lax',
+        });
+
+        return reply.send({
+          statusCode: 200,
+          message: 'Account deleted successfully',
         });
       } catch (error) {
         fastify.log.error(error);

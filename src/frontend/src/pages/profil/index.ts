@@ -4,6 +4,7 @@ import { translate } from '../../translate';
 
 import { getProfile } from './api';
 import { getChangePasswordHTML, setupChangePassword } from './change-password';
+import { getDeleteAccountHTML, setupDeleteAccount } from './delete-account';
 import { getPersonalInformationHTML, setupPersonalInformation } from './personal-information';
 
 export const ProfilPage = (_params: RouteParams): HTMLElement => {
@@ -54,19 +55,7 @@ export const ProfilPage = (_params: RouteParams): HTMLElement => {
 
         ${getChangePasswordHTML()}
 
-        <Card id="delete-account-panel" class="tab-panel w-full max-w-md hidden">
-          <form id="delete-account-form" method="POST" class="flex flex-col space-y-4">
-            <div class="mb-4">
-              <p class="text-gray-600 font-semibold mb-2">${translate('pages.profil.deleteAccount.warning')}</p>
-              <p class="text-sm text-gray-600">${translate('pages.profil.deleteAccount.confirmation')}</p>
-            </div>
-            <div>
-              <label for="password" class="block mb-1">${translate('pages.profil.deleteAccount.passwordLabel')}</label>
-              <input type="password" name="password" id="password" class="w-full bg-gray-200/50 p-2 rounded" />
-            </div>
-            <Button type="submit" variant="danger" className="w-full mt-4" children="${translate('pages.profil.deleteAccount.submit')}" />
-          </form>
-        </Card>
+        ${getDeleteAccountHTML()}
       </div>
     </div>
   `;
@@ -120,6 +109,7 @@ export const ProfilPage = (_params: RouteParams): HTMLElement => {
       setupPersonalInformation(container, profile);
     }
     setupChangePassword(container);
+    setupDeleteAccount(container);
     setupTabs();
   };
 

@@ -51,3 +51,7 @@ export interface ChangePasswordRequest {
   newPassword: string;
   newPasswordConfirm: string;
 }
+
+export interface DeleteAccountRequest {
+  password: string;
+}
