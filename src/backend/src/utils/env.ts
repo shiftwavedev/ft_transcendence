@@ -15,3 +15,12 @@ export function getCorsOrigins(): string[] {
     .map((s) => s.trim())
     .filter(Boolean);
 }
+
+export function getBcryptSaltRounds(): number {
+  const raw = process.env.BCRYPT_SALT_ROUNDS ?? '12';
+  const parsed = Number.parseInt(raw, 10);
+  if (Number.isNaN(parsed) || parsed < 1 || parsed > 31) {
+    throw new Error(`Invalid BCRYPT_SALT_ROUNDS: must be a number between 1 and 31. Got: ${raw}`);
+  }
+  return parsed;
+}

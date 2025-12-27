@@ -7,6 +7,7 @@ import type { FastifyInstance } from 'fastify';
 import { loginSchema, registerSchema } from '../schemas/auth.js';
 import { cookieBaseOptions } from '../utils/cookies.js';
 import { sha256Hex } from '../utils/crypto.js';
+import { getBcryptSaltRounds } from '../utils/env.js';
 import { durationToMs } from '../utils/time.js';
 
 interface UserRecord {
@@ -18,7 +19,6 @@ interface UserRecord {
   email: string;
 }
 
-const BCRYPT_SALT_ROUNDS = 12;
 const ACCESS_TOKEN_TTL = process.env.ACCESS_TOKEN_TTL ?? '15m';
 const REFRESH_TOKEN_TTL = process.env.REFRESH_TOKEN_TTL ?? '7d';
 
@@ -229,7 +229,7 @@ export async function registerAuthRoutes(fastify: FastifyInstance): Promise<void
           });
         }
 
-        const hashedPassword = await bcrypt.hash(body.password, BCRYPT_SALT_ROUNDS);
+        const hashedPassword = await bcrypt.hash(body.password, getBcryptSaltRounds());
 
         const stmt = fastify.betterSqlite3.prepare(
           'INSERT INTO Users (firstname, lastname, username, password, email) VALUES (?, ?, ?, ?, ?)'
