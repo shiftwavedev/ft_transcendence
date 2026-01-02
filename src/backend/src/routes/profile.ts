@@ -4,6 +4,7 @@ import type {
   EditProfileRequest,
   JwtPayload,
   ProfilInfos,
+  RefreshSessionInfo,
 } from '@ft-transcendence/shared';
 import bcrypt from 'bcrypt';
 import type { FastifyInstance } from 'fastify';
@@ -274,6 +275,171 @@ export async function registerProfileRoutes(fastify: FastifyInstance): Promise<v
         return reply.send({
           statusCode: 200,
           message: 'Account deleted successfully',
+        });
+      } catch (error) {
+        fastify.log.error(error);
+        return reply.code(500).send({
+          statusCode: 500,
+          error: 'Internal server error',
+        });
+      }
+    }
+  );
+
+  fastify.get('/api/sessions', { onRequest: [fastify.authenticate] }, async (request, reply) => {
+    const userId = (request.user as JwtPayload).id;
+
+    try {
+      const refreshToken = request.cookies.refreshToken as string | undefined;
+      let currentJti: string | null = null;
+
+      if (refreshToken) {
+        try {
+          const payload = (await fastify.jwt.verify(refreshToken)) as JwtPayload & {
+            typ?: string;
+            jti?: string;
+          };
+          if (payload.typ === 'refresh' && payload.jti) {
+            currentJti = payload.jti;
+          }
+        } catch {
+          currentJti = null;
+        }
+      }
+
+      const now = Date.now();
+      const sessions = fastify.betterSqlite3
+        .prepare(
+          'SELECT id, jti, createdAtMs, expiresAtMs, revokedAtMs, replacedByJti FROM RefreshSessions WHERE userId = ? AND revokedAtMs IS NULL AND expiresAtMs > ? ORDER BY createdAtMs DESC'
+        )
+        .all(userId, now) as RefreshSessionInfo[];
+
+      const sessionsWithCurrent = sessions.map((session) => ({
+        ...session,
+        isCurrent: session.jti === currentJti,
+      }));
+
+      return reply.send({
+        statusCode: 200,
+        message: 'Sessions retrieved successfully',
+        data: {
+          sessions: sessionsWithCurrent,
+          currentJti,
+        },
+      });
+    } catch (error) {
+      fastify.log.error(error);
+      return reply.code(500).send({
+        statusCode: 500,
+        error: 'Internal server error',
+      });
+    }
+  });
+
+  fastify.delete(
+    '/api/sessions/others',
+    { onRequest: [fastify.authenticate] },
+    async (request, reply) => {
+      const userId = (request.user as JwtPayload).id;
+
+      try {
+        const refreshToken = request.cookies.refreshToken as string | undefined;
+        let currentJti: string | null = null;
+
+        if (refreshToken) {
+          try {
+            const payload = (await fastify.jwt.verify(refreshToken)) as JwtPayload & {
+              typ?: string;
+              jti?: string;
+            };
+            if (payload.typ === 'refresh' && payload.jti) {
+              currentJti = payload.jti;
+            }
+          } catch {
+            currentJti = null;
+          }
+        }
+
+        if (!currentJti) {
+          return reply.code(400).send({
+            statusCode: 400,
+            error: 'Current session not found',
+          });
+        }
+
+        const result = fastify.betterSqlite3
+          .prepare(
+            'UPDATE RefreshSessions SET revokedAtMs = ? WHERE userId = ? AND jti != ? AND revokedAtMs IS NULL'
+          )
+          .run(Date.now(), userId, currentJti);
+
+        return reply.send({
+          statusCode: 200,
+          message: 'Other sessions revoked successfully',
+          data: {
+            revokedCount: result.changes,
+          },
+        });
+      } catch (error) {
+        fastify.log.error(error);
+        return reply.code(500).send({
+          statusCode: 500,
+          error: 'Internal server error',
+        });
+      }
+    }
+  );
+
+  fastify.delete<{ Params: { jti: string } }>(
+    '/api/sessions/:jti',
+    { onRequest: [fastify.authenticate] },
+    async (request, reply) => {
+      const userId = (request.user as JwtPayload).id;
+      const { jti } = request.params;
+
+      try {
+        const refreshToken = request.cookies.refreshToken as string | undefined;
+        let currentJti: string | null = null;
+
+        if (refreshToken) {
+          try {
+            const payload = (await fastify.jwt.verify(refreshToken)) as JwtPayload & {
+              typ?: string;
+              jti?: string;
+            };
+            if (payload.typ === 'refresh' && payload.jti) {
+              currentJti = payload.jti;
+            }
+          } catch {
+            currentJti = null;
+          }
+        }
+
+        if (jti === currentJti) {
+          return reply.code(400).send({
+            statusCode: 400,
+            error: 'Cannot revoke current session',
+          });
+        }
+
+        const sessionCheck = fastify.betterSqlite3
+          .prepare('SELECT id FROM RefreshSessions WHERE jti = ? AND userId = ? LIMIT 1')
+          .get(jti, userId) as { id: number } | undefined;
+
+        if (!sessionCheck) {
+          return reply.code(404).send({
+            statusCode: 404,
+            error: 'Session not found',
+          });
+        }
+
+        fastify.betterSqlite3
+          .prepare('UPDATE RefreshSessions SET revokedAtMs = ? WHERE jti = ? AND userId = ?')
+          .run(Date.now(), jti, userId);
+
+        return reply.send({
+          statusCode: 200,
+          message: 'Session revoked successfully',
         });
       } catch (error) {
         fastify.log.error(error);
