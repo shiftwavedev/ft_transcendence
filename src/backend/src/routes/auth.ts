@@ -56,10 +56,14 @@ export async function registerAuthRoutes(fastify: FastifyInstance): Promise<void
         const refreshExpiresAtMs =
           now + (durationToMs(REFRESH_TOKEN_TTL) ?? 7 * 24 * 60 * 60 * 1000);
 
-        const accessPayload = { id: user.id, username: user.username, typ: 'access' as const };
+        const refreshJti = randomUUID();
+        const accessPayload = {
+          id: user.id,
+          username: user.username,
+          typ: 'access' as const,
+        };
         const authToken = await reply.jwtSign(accessPayload, { expiresIn: ACCESS_TOKEN_TTL });
 
-        const refreshJti = randomUUID();
         const refreshPayload = {
           id: user.id,
           username: user.username,
@@ -83,7 +87,7 @@ export async function registerAuthRoutes(fastify: FastifyInstance): Promise<void
 
         reply.setCookie('refreshToken', refreshToken, {
           ...cookieBaseOptions(),
-          signed: true,
+          signed: false,
           expires: new Date(refreshExpiresAtMs),
         });
 
@@ -133,6 +137,13 @@ export async function registerAuthRoutes(fastify: FastifyInstance): Promise<void
       const refreshExpiresAtMs = now + (durationToMs(REFRESH_TOKEN_TTL) ?? 7 * 24 * 60 * 60 * 1000);
 
       const newJti = randomUUID();
+      const newAccessPayload = {
+        id: payload.id,
+        username: payload.username,
+        typ: 'access' as const,
+      };
+      const newAuthToken = await reply.jwtSign(newAccessPayload, { expiresIn: ACCESS_TOKEN_TTL });
+
       const newRefreshPayload = {
         id: payload.id,
         username: payload.username,
@@ -158,21 +169,14 @@ export async function registerAuthRoutes(fastify: FastifyInstance): Promise<void
       });
       tx();
 
-      const newAccessPayload = {
-        id: payload.id,
-        username: payload.username,
-        typ: 'access' as const,
-      };
-      const newAccessToken = await reply.jwtSign(newAccessPayload, { expiresIn: ACCESS_TOKEN_TTL });
-
-      reply.setCookie('authToken', newAccessToken, {
+      reply.setCookie('authToken', newAuthToken, {
         ...cookieBaseOptions(),
         signed: true,
         expires: new Date(accessExpiresAtMs),
       });
       reply.setCookie('refreshToken', newRefreshToken, {
         ...cookieBaseOptions(),
-        signed: true,
+        signed: false,
         expires: new Date(refreshExpiresAtMs),
       });
 

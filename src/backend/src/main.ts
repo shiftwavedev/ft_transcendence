@@ -34,7 +34,30 @@ const buildServer = () => {
 
   fastify.decorate('authenticate', async (request: FastifyRequest, reply: FastifyReply) => {
     try {
-      await request.jwtVerify();
+      const payload = await request.jwtVerify();
+
+      const accessPayload = payload as { typ?: string; id?: number };
+
+      if (accessPayload.typ !== 'access' || !accessPayload.id) {
+        return reply.code(401).send({
+          statusCode: 401,
+          error: 'Invalid access token',
+        });
+      }
+
+      const now = Date.now();
+      const activeSession = fastify.betterSqlite3
+        .prepare(
+          'SELECT id FROM RefreshSessions WHERE userId = ? AND revokedAtMs IS NULL AND expiresAtMs > ? LIMIT 1'
+        )
+        .get(accessPayload.id, now) as { id: number } | undefined;
+
+      if (!activeSession) {
+        return reply.code(401).send({
+          statusCode: 401,
+          error: 'No active session',
+        });
+      }
     } catch {
       return reply.code(401).send({
         statusCode: 401,
