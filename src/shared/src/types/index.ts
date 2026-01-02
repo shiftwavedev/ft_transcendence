@@ -55,3 +55,38 @@ export interface ChangePasswordRequest {
 export interface DeleteAccountRequest {
   password: string;
 }
+
+export interface AnonymizeRequest {
+  confirm: boolean;
+}
+
+export interface RefreshSessionInfo {
+  id: number;
+  jti: string;
+  createdAtMs: number;
+  expiresAtMs: number;
+  revokedAtMs: number | null;
+  replacedByJti: string | null;
+  isCurrent?: boolean;
+}
+
+export interface ViewDataResponse {
+  user: {
+    id: number;
+    firstname: string;
+    lastname: string;
+    username: string;
+    email: string;
+  };
+  refreshSessions: RefreshSessionInfo[];
+}
+
+export interface SessionsResponse {
+  statusCode: number;
+  message?: string;
+  data?: {
+    sessions: RefreshSessionInfo[];
+    currentJti: string | null;
+  };
+  error?: string;
+}
