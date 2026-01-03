@@ -2,6 +2,8 @@ import type {
   ChangePasswordRequest,
   DeleteAccountRequest,
   ProfilInfos,
+  RefreshSessionInfo,
+  SessionsResponse,
 } from '@ft-transcendence/shared';
 
 import { apiFetch, apiRefresh } from '../../utils/auth';
@@ -139,6 +141,92 @@ export const deleteAccount = async (
     return { success: true };
   } catch (err) {
     console.error('[Error Delete Account]: ', err);
+    return { success: false, error: 'Network error occurred' };
+  }
+};
+
+export const getSessions = async (): Promise<{
+  success: boolean;
+  data?: { sessions: RefreshSessionInfo[]; currentJti: string | null };
+  error?: string;
+}> => {
+  try {
+    const response = await apiFetch('/api/sessions', {
+      method: 'GET',
+    });
+
+    if (response.status === 401 || response.status === 403) {
+      const refreshed = await apiRefresh().catch(() => false);
+      if (refreshed) {
+        return await getSessions();
+      }
+      return { success: false, error: 'Authentication failed' };
+    }
+
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({ error: 'Unknown error' }));
+      return { success: false, error: errorData.error || 'Failed to fetch sessions' };
+    }
+
+    const data = (await response.json()) as SessionsResponse;
+    return { success: true, data: data.data };
+  } catch (err) {
+    console.error('[Error Fetch Sessions]: ', err);
+    return { success: false, error: 'Network error occurred' };
+  }
+};
+
+export const revokeSession = async (jti: string): Promise<{ success: boolean; error?: string }> => {
+  try {
+    const response = await apiFetch(`/api/sessions/${jti}`, {
+      method: 'DELETE',
+    });
+
+    if (response.status === 401 || response.status === 403) {
+      const refreshed = await apiRefresh().catch(() => false);
+      if (refreshed) {
+        return await revokeSession(jti);
+      }
+      return { success: false, error: 'Authentication failed' };
+    }
+
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({ error: 'Unknown error' }));
+      return { success: false, error: errorData.error || 'Failed to revoke session' };
+    }
+
+    return { success: true };
+  } catch (err) {
+    console.error('[Error Revoke Session]: ', err);
+    return { success: false, error: 'Network error occurred' };
+  }
+};
+
+export const revokeOtherSessions = async (): Promise<{
+  success: boolean;
+  error?: string;
+}> => {
+  try {
+    const response = await apiFetch('/api/sessions/others', {
+      method: 'DELETE',
+    });
+
+    if (response.status === 401 || response.status === 403) {
+      const refreshed = await apiRefresh().catch(() => false);
+      if (refreshed) {
+        return await revokeOtherSessions();
+      }
+      return { success: false, error: 'Authentication failed' };
+    }
+
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({ error: 'Unknown error' }));
+      return { success: false, error: errorData.error || 'Failed to revoke other sessions' };
+    }
+
+    return { success: true };
+  } catch (err) {
+    console.error('[Error Revoke Other Sessions]: ', err);
     return { success: false, error: 'Network error occurred' };
   }
 };
