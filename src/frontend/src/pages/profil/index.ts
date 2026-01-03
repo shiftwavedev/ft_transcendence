@@ -6,6 +6,7 @@ import { getProfile } from './api';
 import { getChangePasswordHTML, setupChangePassword } from './change-password';
 import { getDeleteAccountHTML, setupDeleteAccount } from './delete-account';
 import { getPersonalInformationHTML, setupPersonalInformation } from './personal-information';
+import { getSessionsHTML, setupSessions } from './sessions';
 
 export const ProfilPage = (_params: RouteParams): HTMLElement => {
   const navigationLinks = [
@@ -48,6 +49,13 @@ export const ProfilPage = (_params: RouteParams): HTMLElement => {
               className="tab-button flex-1 px-4 py-2 text-sm font-medium text-center border-b-2 border-transparent text-gray-500! hover:text-gray-700! hover:border-gray-300 rounded-none rounded-t-md bg-transparent! hover:bg-gray-50!"
               children="${translate('pages.profil.tabs.deleteAccount')}"
             />
+            <Button
+              type="button"
+              variant="secondary"
+              data-tab="sessions"
+              className="tab-button flex-1 px-4 py-2 text-sm font-medium text-center border-b-2 border-transparent text-gray-500! hover:text-gray-700! hover:border-gray-300 rounded-none rounded-t-md bg-transparent! hover:bg-gray-50!"
+              children="${translate('pages.profil.tabs.sessions')}"
+            />
           </div>
         </div>
 
@@ -56,6 +64,8 @@ export const ProfilPage = (_params: RouteParams): HTMLElement => {
         ${getChangePasswordHTML()}
 
         ${getDeleteAccountHTML()}
+
+        ${getSessionsHTML()}
       </div>
     </div>
   `;
@@ -110,6 +120,7 @@ export const ProfilPage = (_params: RouteParams): HTMLElement => {
     }
     setupChangePassword(container);
     setupDeleteAccount(container);
+    setupSessions(container);
     setupTabs();
   };
 
