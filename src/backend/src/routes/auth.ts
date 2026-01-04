@@ -204,7 +204,7 @@ export async function registerAuthRoutes(fastify: FastifyInstance): Promise<void
 
     const base = cookieBaseOptions();
     reply.clearCookie('authToken', { ...base, signed: true });
-    reply.clearCookie('refreshToken', { ...base, signed: true });
+    reply.clearCookie('refreshToken', { ...base, signed: false });
     reply.clearCookie('csrfToken', {
       path: '/',
       httpOnly: false,
