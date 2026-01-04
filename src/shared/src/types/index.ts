@@ -90,3 +90,34 @@ export interface SessionsResponse {
   };
   error?: string;
 }
+
+export interface UserProfileExport {
+  id: number;
+  firstname: string;
+  lastname: string;
+  username: string;
+  email: string;
+  createdAt?: number;
+}
+
+export interface SessionExport {
+  id: number;
+  createdAtMs: number;
+  expiresAtMs: number;
+  revokedAtMs: number | null;
+  isActive: boolean;
+}
+
+export interface GdprExportData {
+  exportedAt: string;
+  userId: number;
+  profile: UserProfileExport;
+  sessions: SessionExport[];
+}
+
+export interface GdprExportResponse {
+  statusCode: number;
+  message?: string;
+  data?: GdprExportData;
+  error?: string;
+}

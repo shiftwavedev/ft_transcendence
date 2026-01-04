@@ -11,6 +11,7 @@ import Fastify from 'fastify';
 
 import { registerAuthRoutes } from './routes/auth.js';
 import { registerCsrfRoutes } from './routes/csrf.js';
+import { registerGdprRoutes } from './routes/gdpr.js';
 import { registerHelloRoutes } from './routes/hello.js';
 import { registerProfileRoutes } from './routes/profile.js';
 import { getCorsOrigins, getRequiredEnv } from './utils/env.js';
@@ -145,6 +146,7 @@ const buildServer = () => {
   fastify.register(registerCsrfRoutes);
   fastify.register(registerAuthRoutes);
   fastify.register(registerProfileRoutes);
+  fastify.register(registerGdprRoutes);
 
   if (process.env.NODE_ENV !== 'production') {
     fastify.get('/get-cookies', async (request) => {
