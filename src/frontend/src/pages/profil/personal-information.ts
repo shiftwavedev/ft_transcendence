@@ -7,7 +7,8 @@ import { fillProfileForm, showMessage } from './utils';
 
 export const getPersonalInformationHTML = (): string => {
   return `
-    <Card id="personal-information-panel" class="tab-panel w-full max-w-md">
+    <Card id="personal-information-panel" class="tab-panel w-full">
+      <h2 class="text-xl font-semibold mb-4">${translate('pages.profil.tabs.personalInformation')}</h2>
       <form id="edit-profile-form" method="PUT" class="flex flex-col space-y-4">
         <div id="edit-profile-message" class="hidden"></div>
         <div>

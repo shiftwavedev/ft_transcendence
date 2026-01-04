@@ -50,6 +50,7 @@ export const en = {
         changePassword: 'Change Password',
         deleteAccount: 'Delete Account',
         sessions: 'Sessions',
+        dataExport: 'Data Export',
       },
       personalInformation: {
         firstnameLabel: 'First name',
@@ -86,6 +87,14 @@ export const en = {
         revokedSuccess: 'Session revoked successfully',
         createdAt: 'Created on',
         expiresAt: 'Expires on',
+      },
+      dataExport: {
+        title: 'Export My Data',
+        description: 'Download all your personal data in JSON format',
+        exportButton: 'Export Data',
+        exporting: 'Exporting...',
+        exportSuccess: 'Data exported successfully',
+        exportError: 'Error: {message}',
       },
     },
   },

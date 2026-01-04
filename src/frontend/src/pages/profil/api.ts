@@ -1,6 +1,8 @@
 import type {
   ChangePasswordRequest,
   DeleteAccountRequest,
+  GdprExportData,
+  GdprExportResponse,
   ProfilInfos,
   RefreshSessionInfo,
   SessionsResponse,
@@ -227,6 +229,37 @@ export const revokeOtherSessions = async (): Promise<{
     return { success: true };
   } catch (err) {
     console.error('[Error Revoke Other Sessions]: ', err);
+    return { success: false, error: 'Network error occurred' };
+  }
+};
+
+export const exportUserData = async (): Promise<{
+  success: boolean;
+  data?: GdprExportData;
+  error?: string;
+}> => {
+  try {
+    const response = await apiFetch('/api/gdpr/export', {
+      method: 'GET',
+    });
+
+    if (response.status === 401 || response.status === 403) {
+      const refreshed = await apiRefresh().catch(() => false);
+      if (refreshed) {
+        return await exportUserData();
+      }
+      return { success: false, error: 'Authentication failed' };
+    }
+
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({ error: 'Unknown error' }));
+      return { success: false, error: errorData.error || 'Failed to export data' };
+    }
+
+    const data = (await response.json()) as GdprExportResponse;
+    return { success: true, data: data.data };
+  } catch (err) {
+    console.error('[Error Export Data]: ', err);
     return { success: false, error: 'Network error occurred' };
   }
 };

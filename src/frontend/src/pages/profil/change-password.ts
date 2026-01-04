@@ -5,7 +5,8 @@ import { showMessage } from './utils';
 
 export const getChangePasswordHTML = (): string => {
   return `
-    <Card id="change-password-panel" class="tab-panel w-full max-w-md hidden">
+    <Card id="change-password-panel" class="tab-panel w-full hidden">
+      <h2 class="text-xl font-semibold mb-4">${translate('pages.profil.tabs.changePassword')}</h2>
       <form id="change-password-form" method="PUT" class="flex flex-col space-y-4">
         <div id="change-password-message" class="hidden"></div>
         <div>

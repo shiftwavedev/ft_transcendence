@@ -7,8 +7,9 @@ import { showMessage } from './utils';
 
 export const getSessionsHTML = (): string => {
   return `
-    <Card id="sessions-panel" class="tab-panel w-full max-w-md hidden">
+    <Card id="sessions-panel" class="tab-panel w-full hidden">
       <div id="sessions-message" class="hidden"></div>
+      <h2 class="text-xl font-semibold mb-4">${translate('pages.profil.sessions.title')}</h2>
       <div id="sessions-list" class="space-y-3">
         <div class="text-center text-gray-500">${translate('pages.profil.sessions.loading')}</div>
       </div>
