@@ -46,6 +46,41 @@ const buildServer = () => {
         });
       }
 
+      const refreshToken = request.cookies.refreshToken as string | undefined;
+      if (refreshToken) {
+        try {
+          const refreshPayload = (await fastify.jwt.verify(refreshToken)) as {
+            typ?: string;
+            jti?: string;
+            id?: number;
+          };
+
+          if (
+            refreshPayload.typ === 'refresh' &&
+            refreshPayload.jti &&
+            refreshPayload.id === accessPayload.id
+          ) {
+            const now = Date.now();
+            const sessionCheck = fastify.betterSqlite3
+              .prepare(
+                'SELECT id FROM RefreshSessions WHERE jti = ? AND userId = ? AND revokedAtMs IS NULL AND expiresAtMs > ? LIMIT 1'
+              )
+              .get(refreshPayload.jti, accessPayload.id, now) as { id: number } | undefined;
+
+            if (!sessionCheck) {
+              return reply.code(401).send({
+                statusCode: 401,
+                error: 'Session revoked or expired',
+              });
+            }
+            return;
+          }
+        } catch {
+          // If refresh token verification fails, fall through to check for any active session
+        }
+      }
+
+      // Fallback!!: check if user has at least one active session
       const now = Date.now();
       const activeSession = fastify.betterSqlite3
         .prepare(
