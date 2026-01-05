@@ -5,11 +5,11 @@ import { createElement } from '../utils';
 import type { NavLink } from './Navigation';
 
 const MOBILE_MENU_BUTTON_CSS =
-  'lg:hidden p-2 rounded-md text-gray-500 hover:text-gray-700 hover:bg-gray-100 transition-colors';
+  'lg:hidden p-2 rounded-md text-gray-600 hover:text-gray-900 hover:bg-gray-100 transition-colors';
 const MOBILE_MENU_DROPDOWN_CSS =
-  'lg:hidden absolute right-0 top-full mt-2 w-48 bg-white border border-gray-200 rounded-md shadow-lg z-50 hidden';
+  'lg:hidden absolute right-0 top-full mt-2 w-48 bg-gray-50 border border-gray-200 rounded-lg shadow-sm z-50 hidden';
 const MOBILE_DROPDOWN_ITEM_CSS =
-  'block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 transition-colors border-b border-gray-100 last:border-b-0';
+  'block px-4 py-2 text-sm font-medium text-gray-600 hover:text-gray-900 hover:bg-gray-100 transition-colors border-b border-gray-200 last:border-b-0';
 
 export interface MobileMenuElements {
   button: HTMLElement;

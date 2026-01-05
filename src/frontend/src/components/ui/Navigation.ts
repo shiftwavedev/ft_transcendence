@@ -15,16 +15,17 @@ export interface NavigationProps extends ComponentProps {
   className?: string;
 }
 
-const NAVBAR_BASE_CSS =
-  'flex items-center px-4 sm:px-6 py-3 sm:py-4 border-b border-gray-200 bg-white relative';
+const NAVBAR_BASE_CSS = 'bg-gray-50 rounded-lg shadow-sm border border-gray-200 m-4 relative';
+const NAVBAR_CONTAINER_CSS =
+  'w-full mx-auto max-w-screen-xl flex items-center px-4 sm:px-6 py-3 sm:py-4';
 const LOGO_CSS =
-  'flex items-center text-xl font-bold text-blue-600 hover:text-blue-700 transition-colors';
+  'flex items-center text-xl font-bold text-gray-700 hover:text-gray-900 transition-colors';
 const LEFT_SECTION_CSS = 'flex-1';
 const CENTER_SECTION_CSS = 'hidden lg:flex flex-1 justify-center';
 const RIGHT_SECTION_CSS = 'flex-1 flex justify-end items-center gap-2 sm:gap-4';
 const MAIN_NAV_CSS = 'flex gap-4';
 const MAIN_NAV_LINK_CSS =
-  'rounded px-3 sm:px-4 py-2 text-sm sm:text-base text-gray-500 hover:text-gray-700 transition-colors whitespace-nowrap';
+  'px-3 sm:px-4 py-2 text-sm font-medium text-gray-600 hover:text-gray-900 hover:underline transition-colors whitespace-nowrap';
 
 function createNavLinks(links: NavLink[], className?: string): HTMLElement {
   const nav = createElement('nav', {
@@ -55,6 +56,10 @@ export function Navigation({ mainLinks, className = '', ...props }: NavigationPr
     className: [NAVBAR_BASE_CSS, className].filter(Boolean).join(' ').trim(),
   });
 
+  const container = createElement('div', {
+    className: NAVBAR_CONTAINER_CSS,
+  });
+
   // Left section :: Logo
   const leftSection = createElement('div', {
     className: LEFT_SECTION_CSS,
@@ -69,7 +74,7 @@ export function Navigation({ mainLinks, className = '', ...props }: NavigationPr
     '🏓'
   );
   leftSection.appendChild(logoLink);
-  navbar.appendChild(leftSection);
+  container.appendChild(leftSection);
 
   // Center section :: Main navigation (desktop only)
   const centerSection = createElement('div', {
@@ -77,7 +82,7 @@ export function Navigation({ mainLinks, className = '', ...props }: NavigationPr
   });
   const mainNav = createNavLinks(mainLinks);
   centerSection.appendChild(mainNav);
-  navbar.appendChild(centerSection);
+  container.appendChild(centerSection);
 
   // Right section :: Desktop: Auth links and language switcher | Mobile: Dropdown button
   const rightSection = createElement('div', {
@@ -97,7 +102,8 @@ export function Navigation({ mainLinks, className = '', ...props }: NavigationPr
   // Mobile: Create menu button and dropdown
   const mobileMenu = createMobileMenuDropdown(mainLinks);
   rightSection.appendChild(mobileMenu.button);
-  navbar.appendChild(rightSection);
+  container.appendChild(rightSection);
+  navbar.appendChild(container);
   navbar.appendChild(mobileMenu.dropdown);
 
   return navbar;
