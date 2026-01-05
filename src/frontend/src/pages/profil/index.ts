@@ -83,20 +83,20 @@ export const ProfilPage = (_params: RouteParams): HTMLElement => {
             <!-- Desktop Sidebar -->
             <nav class="hidden lg:block bg-white rounded-lg border border-gray-200 p-2 shadow-sm sticky top-4">
               <div class="flex flex-col gap-1">
-                <Button
-                  type="button"
-                  variant="secondary"
-                  data-tab="personal-information"
+            <Button
+              type="button"
+              variant="secondary"
+              data-tab="personal-information"
                   className="tab-button w-full text-left border-l-4 border-blue-600 text-blue-600 hover:text-blue-700"
-                  children="${translate('pages.profil.tabs.personalInformation')}"
-                />
-                <Button
-                  type="button"
-                  variant="secondary"
-                  data-tab="change-password"
+              children="${translate('pages.profil.tabs.personalInformation')}"
+            />
+            <Button
+              type="button"
+              variant="secondary"
+              data-tab="change-password"
                   className="tab-button w-full text-left border-l-4 border-transparent hover:text-gray-900"
-                  children="${translate('pages.profil.tabs.changePassword')}"
-                />
+              children="${translate('pages.profil.tabs.changePassword')}"
+            />
                 <Button
                   type="button"
                   variant="secondary"
@@ -111,27 +111,27 @@ export const ProfilPage = (_params: RouteParams): HTMLElement => {
                   className="tab-button w-full text-left border-l-4 border-transparent hover:text-gray-900"
                   children="${translate('pages.profil.tabs.dataExport')}"
                 />
-                <Button
-                  type="button"
-                  variant="secondary"
-                  data-tab="delete-account"
+            <Button
+              type="button"
+              variant="secondary"
+              data-tab="delete-account"
                   className="tab-button w-full text-left border-l-4 border-transparent text-red-600 hover:text-red-700"
-                  children="${translate('pages.profil.tabs.deleteAccount')}"
-                />
-              </div>
-            </nav>
+              children="${translate('pages.profil.tabs.deleteAccount')}"
+            />
           </div>
+            </nav>
+        </div>
 
           <div class="flex-1 min-w-0">
-            ${getPersonalInformationHTML()}
+        ${getPersonalInformationHTML()}
 
-            ${getChangePasswordHTML()}
+        ${getChangePasswordHTML()}
 
             ${getSessionsHTML()}
 
             ${getDataExportHTML()}
 
-            ${getDeleteAccountHTML()}
+        ${getDeleteAccountHTML()}
           </div>
         </div>
       </div>
@@ -317,6 +317,8 @@ export const ProfilPage = (_params: RouteParams): HTMLElement => {
     switchTab('personal-information');
   };
 
+  setupTabs();
+
   const initialize = async () => {
     const profile = await getProfile();
     if (profile) {
@@ -326,7 +328,6 @@ export const ProfilPage = (_params: RouteParams): HTMLElement => {
     setupSessions(container);
     setupDataExport(container);
     setupDeleteAccount(container);
-    setupTabs();
   };
 
   initialize();
