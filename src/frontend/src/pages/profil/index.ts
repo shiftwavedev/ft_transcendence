@@ -1,4 +1,4 @@
-import { renderHTML, Card, Header, Navigation, Button } from '../../components';
+import { renderHTML, Card, Header, Navigation, Button, Footer } from '../../components';
 import type { RouteParams } from '../../router';
 import { translate } from '../../translate';
 
@@ -135,6 +135,7 @@ export const ProfilPage = (_params: RouteParams): HTMLElement => {
           </div>
         </div>
       </div>
+      <Footer />
     </div>
   `;
 
@@ -143,6 +144,7 @@ export const ProfilPage = (_params: RouteParams): HTMLElement => {
     Header: Header as (props: Record<string, unknown>) => HTMLElement,
     Card: Card as (props: Record<string, unknown>) => HTMLElement,
     Button: Button as (props: Record<string, unknown>) => HTMLElement,
+    Footer: Footer as (props: Record<string, unknown>) => HTMLElement,
   });
 
   const setupTabs = (): void => {

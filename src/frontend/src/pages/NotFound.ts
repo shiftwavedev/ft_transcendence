@@ -1,4 +1,4 @@
-import { renderHTML, Navigation } from '../components';
+import { renderHTML, Navigation, Footer } from '../components';
 import type { RouteParams } from '../router';
 import { translate } from '../translate';
 
@@ -16,10 +16,12 @@ export const NotFoundPage = (_params: RouteParams): HTMLElement => {
         <h2 class="mb-8 text-3xl font-semibold text-gray-700">${translate('pages.notFound.title')}</h2>
         <p class="mb-8 text-lg text-gray-600">${translate('pages.notFound.description')}</p>
       </div>
+      <Footer />
     </div>
   `;
 
   return renderHTML(html, {
     Navigation: Navigation as (props: Record<string, unknown>) => HTMLElement,
+    Footer: Footer as (props: Record<string, unknown>) => HTMLElement,
   });
 };

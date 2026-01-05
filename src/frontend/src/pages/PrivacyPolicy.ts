@@ -1,4 +1,4 @@
-import { renderHTML, Navigation } from '../components';
+import { renderHTML, Navigation, Footer } from '../components';
 import type { RouteParams } from '../router';
 import { translate, getLanguage } from '../translate';
 import { escapeHtml, buildListHTML } from '../utils/html';
@@ -76,10 +76,12 @@ export const PrivacyPolicyPage = (_params: RouteParams): HTMLElement => {
           </div>
         </div>
       </div>
+      <Footer />
     </div>
   `;
 
   return renderHTML(html, {
     Navigation: Navigation as (props: Record<string, unknown>) => HTMLElement,
+    Footer: Footer as (props: Record<string, unknown>) => HTMLElement,
   });
 };

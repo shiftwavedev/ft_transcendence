@@ -1,4 +1,4 @@
-import { renderHTML, Card, Header, Navigation } from '../components';
+import { renderHTML, Card, Header, Navigation, Footer } from '../components';
 import type { RouteParams } from '../router';
 import { translate } from '../translate';
 import { apiFetch } from '../utils/auth';
@@ -31,6 +31,7 @@ export const HomePage = (_params: RouteParams): HTMLElement => {
           <p id="api-message" class="text-center text-lg text-gray-700">${translate('pages.home.loading')}</p>
         </Card>
       </div>
+      <Footer />
     </div>
   `;
 
@@ -38,6 +39,7 @@ export const HomePage = (_params: RouteParams): HTMLElement => {
     Navigation: Navigation as (props: Record<string, unknown>) => HTMLElement,
     Header: Header as (props: Record<string, unknown>) => HTMLElement,
     Card: Card as (props: Record<string, unknown>) => HTMLElement,
+    Footer: Footer as (props: Record<string, unknown>) => HTMLElement,
   });
 
   apiFetch('/api/hello', { method: 'GET' })

@@ -1,6 +1,6 @@
 import type { LoginInfos, RegisterInfos } from '@ft-transcendence/shared';
 
-import { renderHTML, Card, Header, Navigation, Input, Button } from '../components';
+import { renderHTML, Card, Header, Navigation, Input, Button, Footer } from '../components';
 import type { RouteParams } from '../router';
 import { translate } from '../translate';
 import { apiFetch } from '../utils/auth';
@@ -71,6 +71,7 @@ export const ConnectPage = (params: RouteParams): HTMLElement => {
 					<div id="form-message" class="mt-4 text-center"></div>
 				</Card>
 			</div>
+			<Footer />
 		</div>
 	`;
 
@@ -78,6 +79,7 @@ export const ConnectPage = (params: RouteParams): HTMLElement => {
     Navigation: Navigation as (props: Record<string, unknown>) => HTMLElement,
     Header: Header as (props: Record<string, unknown>) => HTMLElement,
     Card: Card as (props: Record<string, unknown>) => HTMLElement,
+    Footer: Footer as (props: Record<string, unknown>) => HTMLElement,
   });
 
   const form = container.querySelector('#connect-form') as HTMLFormElement | null;

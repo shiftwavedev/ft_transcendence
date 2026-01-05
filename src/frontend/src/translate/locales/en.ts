@@ -163,4 +163,9 @@ export const en = {
   common: {
     error: 'Error: {message}',
   },
+  footer: {
+    about: 'About',
+    privacyPolicy: 'Privacy Policy',
+    licensing: 'Licensing',
+  },
 };

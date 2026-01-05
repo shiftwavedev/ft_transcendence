@@ -1,4 +1,4 @@
-import { renderHTML, Card, Header, Navigation } from '../components';
+import { renderHTML, Card, Header, Navigation, Footer } from '../components';
 import type { RouteParams } from '../router';
 import { translate } from '../translate';
 
@@ -28,6 +28,7 @@ export const AboutPage = (_params: RouteParams): HTMLElement => {
           <p class="text-center text-lg text-gray-700">${translate('pages.about.description')}</p>
         </Card>
       </div>
+      <Footer />
     </div>
   `;
 
@@ -35,5 +36,6 @@ export const AboutPage = (_params: RouteParams): HTMLElement => {
     Navigation: Navigation as (props: Record<string, unknown>) => HTMLElement,
     Header: Header as (props: Record<string, unknown>) => HTMLElement,
     Card: Card as (props: Record<string, unknown>) => HTMLElement,
+    Footer: Footer as (props: Record<string, unknown>) => HTMLElement,
   });
 };

@@ -162,4 +162,9 @@ export const fr = {
   common: {
     error: 'Erreur : {message}',
   },
+  footer: {
+    about: 'À propos',
+    privacyPolicy: 'Politique de Confidentialité',
+    licensing: 'Licence',
+  },
 };
