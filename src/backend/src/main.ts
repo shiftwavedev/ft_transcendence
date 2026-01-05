@@ -130,7 +130,6 @@ const buildServer = () => {
             expiresAtMs INTEGER NOT NULL,
             createdAtMs INTEGER NOT NULL,
             revokedAtMs INTEGER,
-            replacedByJti TEXT,
             FOREIGN KEY (userId) REFERENCES Users(id)
           );
         `

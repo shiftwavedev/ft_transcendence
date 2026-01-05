@@ -66,7 +66,6 @@ export interface RefreshSessionInfo {
   createdAtMs: number;
   expiresAtMs: number;
   revokedAtMs: number | null;
-  replacedByJti: string | null;
   isCurrent?: boolean;
 }
 

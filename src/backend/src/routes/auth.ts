@@ -162,10 +162,8 @@ export async function registerAuthRoutes(fastify: FastifyInstance): Promise<void
           )
           .run(payload.id, newJti, newRefreshHash, refreshExpiresAtMs, now);
         fastify.betterSqlite3
-          .prepare(
-            'UPDATE RefreshSessions SET revokedAtMs = ?, replacedByJti = ? WHERE tokenHash = ?'
-          )
-          .run(now, newJti, tokenHash);
+          .prepare('UPDATE RefreshSessions SET revokedAtMs = ? WHERE tokenHash = ?')
+          .run(now, tokenHash);
       });
       tx();
 
