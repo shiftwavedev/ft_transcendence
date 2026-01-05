@@ -13,12 +13,13 @@ A modern, full-stack web application featuring a classic Pong game with real-tim
 
 ### Backend
 
-- **Node.js** with **Express.js** :: Robust server framework
+- **Node.js** with **Fastify** :: Fast and low overhead web framework
 - **TypeScript** :: End-to-end type safety
 - **Prisma** :: Modern ORM for database management
-- **SQLite** :: Lightweight, serverless database
-- **JWT** :: Secure token-based authentication
+- **SQLite** (better-sqlite3) :: Lightweight, serverless database
+- **JWT** :: Secure token-based authentication with access/refresh tokens
 - **bcrypt** :: Password hashing
+- **GDPR Compliance** :: Data export and account deletion features
 
 ### DevOps & Tools
 
@@ -33,28 +34,28 @@ A modern, full-stack web application featuring a classic Pong game with real-tim
 ```
 ft_transcendence/
 ├── src/
-│   ├── backend/        # Express.js API server
+│   ├── backend/            # Fastify API server
 │   │   ├── src/
-│   │   ├── prisma/     # Database schema and migrations
+│   │   ├── prisma/         # Database schema and migrations
 │   │   └── README.md
-│   ├── frontend/       # Vite + TypeScript SPA
+│   ├── frontend/           # Vite + TypeScript SPA
 │   │   ├── src/
 │   │   │   ├── pages/      # Application pages
 │   │   │   ├── components/ # Reusable UI components
 │   │   │   ├── translate/  # i18n locales (en, es, fr)
 │   │   │   └── utils/      # Utilities and API client
 │   │   └── tests/
-│   └── shared/         # Shared types and interfaces
+│   └── shared/             # Shared types and interfaces
 │       └── src/
-└── package.json       # Monorepo root
+└── package.json            # Monorepo root
 ```
 
 ## Quick Start
 
 ### Prerequisites
 
-- **Node.js** >= 20.x
-- **pnpm** >= 10.x (install via `npm install -g pnpm`)
+- **Node.js** >= 20.x (includes npm)
+- **pnpm** >= 10.x (install via `npm install -g pnpm` after installing Node.js)
 
 ### Installation
 
