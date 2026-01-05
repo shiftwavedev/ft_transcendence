@@ -22,7 +22,9 @@ export function SetConnect({ className = '', ...props }: SetConnectProps): HTMLE
   });
 
   const clear = () => {
-    container.replaceChildren();
+    while (container.firstChild) {
+      container.removeChild(container.firstChild);
+    }
   };
 
   const renderLoggedOut = () => {
@@ -51,7 +53,7 @@ export function SetConnect({ className = '', ...props }: SetConnectProps): HTMLE
         className: SET_CONNECT_LINK_CSS,
         'data-link': true,
       },
-      translate('connection.profile')
+      translate('pages.profil.title')
     );
 
     const logoutBtn = createElement(
