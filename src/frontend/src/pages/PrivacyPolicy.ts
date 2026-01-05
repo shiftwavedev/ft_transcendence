@@ -17,7 +17,7 @@ export const PrivacyPolicyPage = (_params: RouteParams): HTMLElement => {
     <div class="flex min-h-screen flex-col">
       <Navigation mainLinks='${JSON.stringify(navigationLinks)}' />
       <div class="flex flex-1 flex-col items-center p-8">
-        <h1 class="text-6xl font-bold text-gray-700 mb-8">${escapeHtml(translate('pages.privacy.title'))}</h1>
+        <h1 class="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold text-gray-700 mb-8 text-center">${escapeHtml(translate('pages.privacy.title'))}</h1>
         ${
           showDisclaimer && disclaimerText.trim() !== ''
             ? `
@@ -35,7 +35,7 @@ export const PrivacyPolicyPage = (_params: RouteParams): HTMLElement => {
           </div>
           
           <div class="rounded-lg border border-gray-200 bg-white p-6 shadow-md w-full">
-            <h2 class="mb-4 text-xl font-semibold text-gray-800">${escapeHtml(translate('pages.privacy.sections.dataCollection.title'))}</h2>
+            <h2 class="mb-4 text-lg sm:text-xl md:text-2xl font-semibold text-gray-800">${escapeHtml(translate('pages.privacy.sections.dataCollection.title'))}</h2>
             <div class="prose prose-sm max-w-none">
               <p class="text-gray-700">${escapeHtml(translate('pages.privacy.sections.dataCollection.intro'))}</p>
               ${buildListHTML('pages.privacy.sections.dataCollection.items')}
