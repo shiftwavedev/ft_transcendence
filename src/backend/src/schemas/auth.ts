@@ -13,7 +13,7 @@ export const loginSchema = {
 export const registerSchema = {
   body: {
     type: 'object',
-    required: ['firstname', 'lastname', 'username', 'password', 'email'],
+    required: ['firstname', 'lastname', 'username', 'password', 'email', 'consentPrivacyPolicy'],
     properties: {
       firstname: { type: 'string', minLength: 1, maxLength: 50 },
       lastname: { type: 'string', minLength: 1, maxLength: 50 },
@@ -25,6 +25,7 @@ export const registerSchema = {
         pattern: '^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[@$!%*?&]).+$',
       },
       email: { type: 'string', format: 'email', maxLength: 255 },
+      consentPrivacyPolicy: { type: 'boolean', const: true },
     },
     additionalProperties: false,
   },

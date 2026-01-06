@@ -1,4 +1,9 @@
-import type { GdprExportData, SessionExport, UserProfileExport } from '@ft-transcendence/shared';
+import type {
+  ConsentExport,
+  GdprExportData,
+  SessionExport,
+  UserProfileExport,
+} from '@ft-transcendence/shared';
 import { type Database } from 'better-sqlite3';
 
 interface UserRecord {
@@ -12,11 +17,9 @@ interface UserRecord {
 
 interface SessionRecord {
   id: number;
-  jti: string;
   createdAtMs: number;
   expiresAtMs: number;
   revokedAtMs: number | null;
-  replacedByJti: string | null;
 }
 
 export function exportUserProfile(userId: number, db: Database): UserProfileExport {
@@ -52,14 +55,35 @@ export function exportSessions(userId: number, db: Database): SessionExport[] {
   }));
 }
 
+interface ConsentRecord {
+  id: number;
+  consentGiven: number;
+  consentDate: number;
+}
+
+export function exportConsents(userId: number, db: Database): ConsentExport[] {
+  const stmt = db.prepare<[number], ConsentRecord>(
+    'SELECT id, consentGiven, consentDate FROM UserConsents WHERE userId = ? ORDER BY consentDate DESC'
+  );
+  const consents = stmt.all(userId) as ConsentRecord[];
+
+  return consents.map((consent) => ({
+    id: consent.id,
+    consentGiven: consent.consentGiven === 1,
+    consentDate: consent.consentDate,
+  }));
+}
+
 export function exportAllUserData(userId: number, db: Database): GdprExportData {
   const profile = exportUserProfile(userId, db);
   const sessions = exportSessions(userId, db);
+  const consents = exportConsents(userId, db);
 
   return {
     exportedAt: new Date().toISOString(),
     userId,
     profile,
     sessions,
+    consents,
   };
 }

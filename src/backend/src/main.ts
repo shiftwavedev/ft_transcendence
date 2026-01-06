@@ -135,6 +135,20 @@ const buildServer = () => {
         `
       )
       .run();
+
+    fastify.betterSqlite3
+      .prepare(
+        `
+          CREATE TABLE IF NOT EXISTS UserConsents (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            userId INTEGER NOT NULL,
+            consentGiven INTEGER NOT NULL,
+            consentDate INTEGER NOT NULL,
+            FOREIGN KEY (userId) REFERENCES Users(id)
+          );
+        `
+      )
+      .run();
   });
 
   fastify.register(cors, {

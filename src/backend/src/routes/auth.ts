@@ -231,18 +231,40 @@ export async function registerAuthRoutes(fastify: FastifyInstance): Promise<void
           });
         }
 
+        if (body.consentPrivacyPolicy !== true) {
+          return reply.code(400).send({
+            statusCode: 400,
+            error: 'Privacy policy consent is required',
+          });
+        }
+
         const hashedPassword = await bcrypt.hash(body.password, getBcryptSaltRounds());
 
-        const stmt = fastify.betterSqlite3.prepare(
-          'INSERT INTO Users (firstname, lastname, username, password, email) VALUES (?, ?, ?, ?, ?)'
-        );
-        const result = stmt.run(
-          body.firstname,
-          body.lastname,
-          body.username,
-          hashedPassword,
-          body.email
-        );
+        const consentDate = Date.now();
+
+        const tx = fastify.betterSqlite3.transaction(() => {
+          const stmt = fastify.betterSqlite3.prepare(
+            'INSERT INTO Users (firstname, lastname, username, password, email) VALUES (?, ?, ?, ?, ?)'
+          );
+          const result = stmt.run(
+            body.firstname,
+            body.lastname,
+            body.username,
+            hashedPassword,
+            body.email
+          );
+
+          const userId = Number(result.lastInsertRowid);
+
+          const consentStmt = fastify.betterSqlite3.prepare(
+            'INSERT INTO UserConsents (userId, consentGiven, consentDate) VALUES (?, ?, ?)'
+          );
+          consentStmt.run(userId, 1, consentDate);
+
+          return userId;
+        });
+
+        const userId = tx();
 
         return reply.send({
           statusCode: 200,
@@ -253,7 +275,7 @@ export async function registerAuthRoutes(fastify: FastifyInstance): Promise<void
             username: body.username,
             email: body.email,
           },
-          saveId: result.lastInsertRowid,
+          saveId: userId,
         });
       } catch (error) {
         fastify.log.error(error);

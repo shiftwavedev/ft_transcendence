@@ -16,6 +16,14 @@ export interface RegisterInfos {
   username: string;
   password: string;
   email?: string;
+  consentPrivacyPolicy: boolean;
+}
+
+export interface UserConsent {
+  id: number;
+  userId: number;
+  consentGiven: boolean;
+  consentDate: number;
 }
 
 export interface LoginInfos {
@@ -107,11 +115,18 @@ export interface SessionExport {
   isActive: boolean;
 }
 
+export interface ConsentExport {
+  id: number;
+  consentGiven: boolean;
+  consentDate: number;
+}
+
 export interface GdprExportData {
   exportedAt: string;
   userId: number;
   profile: UserProfileExport;
   sessions: SessionExport[];
+  consents: ConsentExport[];
 }
 
 export interface GdprExportResponse {

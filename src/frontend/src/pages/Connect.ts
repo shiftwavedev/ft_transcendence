@@ -1,6 +1,16 @@
 import type { LoginInfos, RegisterInfos } from '@ft-transcendence/shared';
 
-import { renderHTML, Card, Header, Navigation, Input, Button, Footer } from '../components';
+import {
+  renderHTML,
+  Card,
+  Header,
+  Navigation,
+  Input,
+  Button,
+  Footer,
+  Checkbox,
+} from '../components';
+import { createElement } from '../components/utils';
 import type { RouteParams } from '../router';
 import { translate } from '../translate';
 import { apiFetch } from '../utils/auth';
@@ -268,6 +278,40 @@ export const ConnectPage = (params: RouteParams): HTMLElement => {
       }
     }
 
+    if (isRegister) {
+      const privacyLinkText = translate('footer.privacyPolicy') || 'privacy policy';
+      const consentLabelText =
+        translate('pages.register.consentLabel') || 'I accept the {privacyLink}';
+      const privacyLink = createElement('a', {
+        href: '/privacy',
+        className: 'text-blue-600 hover:text-blue-700 underline',
+        'data-link': true,
+      });
+      privacyLink.textContent = privacyLinkText;
+
+      const labelContainer = createElement('span');
+      const labelParts = consentLabelText.split('{privacyLink}');
+      if (labelParts.length === 2) {
+        if (labelParts[0]) {
+          labelContainer.appendChild(document.createTextNode(labelParts[0]));
+        }
+        labelContainer.appendChild(privacyLink);
+        if (labelParts[1]) {
+          labelContainer.appendChild(document.createTextNode(labelParts[1]));
+        }
+      } else {
+        labelContainer.textContent = consentLabelText;
+      }
+
+      const consentCheckboxElement = Checkbox({
+        id: 'consent-privacy-policy',
+        name: 'consentPrivacyPolicy',
+        required: true,
+        labelHtml: labelContainer.innerHTML,
+      });
+      form.appendChild(consentCheckboxElement);
+    }
+
     const submitButton = Button({
       type: 'submit',
       variant: 'primary',
@@ -326,12 +370,24 @@ export const ConnectPage = (params: RouteParams): HTMLElement => {
             console.error('Erreur:', err);
           });
       } else {
+        const consentValue = formData.get('consentPrivacyPolicy');
+        const consentChecked = consentValue === 'on' || consentValue === 'true';
+
+        if (!consentChecked) {
+          if (messageElement) {
+            messageElement.textContent = translate('pages.register.consentRequired');
+            messageElement.className = 'mt-4 text-center text-red-600 font-semibold';
+          }
+          return;
+        }
+
         const data: RegisterInfos = {
           firstname: (formData.get('firstname') as string) || '',
           lastname: (formData.get('lastname') as string) || '',
           username: (formData.get('username') as string) || '',
           password: (formData.get('password') as string) || '',
           email: (formData.get('email') as string) || '',
+          consentPrivacyPolicy: true,
         };
 
         apiFetch('/api/register', {
