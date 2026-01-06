@@ -74,6 +74,7 @@ export interface RefreshSessionInfo {
   createdAtMs: number;
   expiresAtMs: number;
   revokedAtMs: number | null;
+  userAgent?: string | null;
   isCurrent?: boolean;
 }
 

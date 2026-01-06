@@ -90,6 +90,7 @@ export const es = {
         revokedSuccess: 'Sesión revocada exitosamente',
         createdAt: 'Creada el',
         expiresAt: 'Expira el',
+        userAgent: 'Dispositivo',
       },
       dataExport: {
         title: 'Exportar mis datos',

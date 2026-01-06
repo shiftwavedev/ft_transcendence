@@ -310,7 +310,7 @@ export async function registerProfileRoutes(fastify: FastifyInstance): Promise<v
       const now = Date.now();
       const sessions = fastify.betterSqlite3
         .prepare(
-          'SELECT id, jti, createdAtMs, expiresAtMs, revokedAtMs FROM RefreshSessions WHERE userId = ? AND revokedAtMs IS NULL AND expiresAtMs > ? ORDER BY createdAtMs DESC'
+          'SELECT id, jti, createdAtMs, expiresAtMs, revokedAtMs, userAgent FROM RefreshSessions WHERE userId = ? AND revokedAtMs IS NULL AND expiresAtMs > ? ORDER BY createdAtMs DESC'
         )
         .all(userId, now) as RefreshSessionInfo[];
 

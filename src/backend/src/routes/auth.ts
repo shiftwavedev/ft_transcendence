@@ -8,6 +8,7 @@ import { loginSchema, registerSchema } from '../schemas/auth.js';
 import { cookieBaseOptions } from '../utils/cookies.js';
 import { sha256Hex } from '../utils/crypto.js';
 import { getBcryptSaltRounds } from '../utils/env.js';
+import { getHeaderString } from '../utils/headers.js';
 import { durationToMs } from '../utils/time.js';
 
 interface UserRecord {
@@ -73,11 +74,12 @@ export async function registerAuthRoutes(fastify: FastifyInstance): Promise<void
         const refreshToken = await reply.jwtSign(refreshPayload, { expiresIn: REFRESH_TOKEN_TTL });
 
         const refreshHash = sha256Hex(refreshToken);
+        const userAgent = getHeaderString(request.headers['user-agent']) || null;
         fastify.betterSqlite3
           .prepare(
-            'INSERT INTO RefreshSessions (userId, jti, tokenHash, expiresAtMs, createdAtMs) VALUES (?, ?, ?, ?, ?)'
+            'INSERT INTO RefreshSessions (userId, jti, tokenHash, expiresAtMs, createdAtMs, userAgent) VALUES (?, ?, ?, ?, ?, ?)'
           )
-          .run(user.id, refreshJti, refreshHash, refreshExpiresAtMs, now);
+          .run(user.id, refreshJti, refreshHash, refreshExpiresAtMs, now, userAgent);
 
         reply.setCookie('authToken', authToken, {
           ...cookieBaseOptions(),
@@ -154,13 +156,14 @@ export async function registerAuthRoutes(fastify: FastifyInstance): Promise<void
         expiresIn: REFRESH_TOKEN_TTL,
       });
       const newRefreshHash = sha256Hex(newRefreshToken);
+      const userAgent = getHeaderString(request.headers['user-agent']) || null;
 
       const tx = fastify.betterSqlite3.transaction(() => {
         fastify.betterSqlite3
           .prepare(
-            'INSERT INTO RefreshSessions (userId, jti, tokenHash, expiresAtMs, createdAtMs) VALUES (?, ?, ?, ?, ?)'
+            'INSERT INTO RefreshSessions (userId, jti, tokenHash, expiresAtMs, createdAtMs, userAgent) VALUES (?, ?, ?, ?, ?, ?)'
           )
-          .run(payload.id, newJti, newRefreshHash, refreshExpiresAtMs, now);
+          .run(payload.id, newJti, newRefreshHash, refreshExpiresAtMs, now, userAgent);
         fastify.betterSqlite3
           .prepare('UPDATE RefreshSessions SET revokedAtMs = ? WHERE tokenHash = ?')
           .run(now, tokenHash);

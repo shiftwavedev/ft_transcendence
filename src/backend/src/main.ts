@@ -130,6 +130,7 @@ const buildServer = () => {
             expiresAtMs INTEGER NOT NULL,
             createdAtMs INTEGER NOT NULL,
             revokedAtMs INTEGER,
+            userAgent TEXT,
             FOREIGN KEY (userId) REFERENCES Users(id)
           );
         `

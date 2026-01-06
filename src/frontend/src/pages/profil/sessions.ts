@@ -60,6 +60,7 @@ const renderSessionItem = (session: RefreshSessionInfo): string => {
       <div class="text-sm text-gray-600 space-y-1">
         <div><strong>${translate('pages.profil.sessions.createdAt')}:</strong> ${formatDate(session.createdAtMs)}</div>
         <div><strong>${translate('pages.profil.sessions.expiresAt')}:</strong> ${formatDate(session.expiresAtMs)}</div>
+        ${session.userAgent ? `<div><strong>${translate('pages.profil.sessions.userAgent')}:</strong> ${session.userAgent}</div>` : ''}
       </div>
     </div>
   `;
