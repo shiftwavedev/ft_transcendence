@@ -260,6 +260,7 @@ export async function registerProfileRoutes(fastify: FastifyInstance): Promise<v
         }
 
         fastify.betterSqlite3.prepare('DELETE FROM RefreshSessions WHERE userId = ?').run(userId);
+        fastify.betterSqlite3.prepare('DELETE FROM UserConsents WHERE userId = ?').run(userId);
         fastify.betterSqlite3.prepare('DELETE FROM Users WHERE id = ?').run(userId);
 
         const base = cookieBaseOptions();
