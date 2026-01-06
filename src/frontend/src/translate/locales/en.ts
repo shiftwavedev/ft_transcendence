@@ -3,6 +3,7 @@ export const en = {
     home: 'Home',
     formulaire: 'Form',
     about: 'About',
+    play: 'Play',
   },
   connection: {
     register: 'Sign up',
@@ -158,6 +159,9 @@ export const en = {
           ]),
         },
       },
+    },
+    play: {
+      title: 'PONG',
     },
   },
   common: {

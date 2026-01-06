@@ -1,8 +1,11 @@
+import { PlayPage } from '../../pages/play';
+
 export const fr = {
   nav: {
     home: 'Accueil',
     formulaire: 'Formulaire',
     about: 'À propos',
+    play: 'Jouer',
   },
   connection: {
     register: 'Inscription',
@@ -157,6 +160,9 @@ export const fr = {
           ]),
         },
       },
+    },
+    play: {
+      title: 'PONG',
     },
   },
   common: {

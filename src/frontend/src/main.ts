@@ -4,6 +4,7 @@ import { AboutPage } from './pages/About';
 import { ConnectPage } from './pages/Connect';
 import { HomePage } from './pages/Home';
 import { NotFoundPage } from './pages/NotFound';
+import { PlayPage } from './pages/play';
 import { PrivacyPolicyPage } from './pages/PrivacyPolicy';
 import { ProfilPage } from './pages/profil';
 import { Router } from './router';
@@ -32,6 +33,10 @@ router
   .addRoute({
     path: '/profil',
     handler: ProfilPage,
+  })
+  .addRoute({
+    path: '/play',
+    handler: PlayPage,
   })
   .addRoute({
     path: '/privacy',

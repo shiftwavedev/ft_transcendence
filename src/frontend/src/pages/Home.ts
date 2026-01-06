@@ -7,6 +7,7 @@ export const HomePage = (_params: RouteParams): HTMLElement => {
   const navigationLinks = [
     { href: '/', text: translate('nav.home') },
     { href: '/about', text: translate('nav.about') },
+    { href: '/play', text: translate('nav.play') },
   ];
 
   const headerProps = {
