@@ -178,6 +178,7 @@ const buildServer = () => {
     if (method === 'GET' || method === 'HEAD' || method === 'OPTIONS') return;
     if (!request.url.startsWith('/api/')) return;
     if (request.url === '/api/csrf') return;
+    if (request.url === '/api/refresh') return;
 
     const origin = getHeaderString(request.headers.origin);
     if (origin && !getCorsOrigins().includes(origin)) {
