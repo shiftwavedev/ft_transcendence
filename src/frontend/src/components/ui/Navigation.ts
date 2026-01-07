@@ -1,6 +1,7 @@
 import { createElement, type ComponentProps } from '../utils';
 
 import { LanguageSwitcher } from './LanguageSwitcher';
+import { createMobileMenuDropdown } from './NavigationMobileMenu';
 import { SetConnect } from './SetConnect';
 
 export interface NavLink {
@@ -14,12 +15,17 @@ export interface NavigationProps extends ComponentProps {
   className?: string;
 }
 
-const NAVBAR_BASE_CSS = 'flex items-center px-6 py-4 border-b border-gray-200 bg-white';
+const NAVBAR_BASE_CSS = 'bg-gray-50 rounded-lg shadow-sm border border-gray-200 m-4 relative';
+const NAVBAR_CONTAINER_CSS =
+  'w-full mx-auto max-w-screen-xl flex items-center px-4 sm:px-6 py-3 sm:py-4';
+const LOGO_CSS =
+  'flex items-center text-xl font-bold text-gray-700 hover:text-gray-900 transition-colors';
 const LEFT_SECTION_CSS = 'flex-1';
-const CENTER_SECTION_CSS = 'flex-1 flex justify-center';
-const RIGHT_SECTION_CSS = 'flex-1 flex justify-end items-center gap-4';
+const CENTER_SECTION_CSS = 'hidden lg:flex flex-1 justify-center';
+const RIGHT_SECTION_CSS = 'flex-1 flex justify-end items-center gap-2 sm:gap-4';
 const MAIN_NAV_CSS = 'flex gap-4';
-const MAIN_NAV_LINK_CSS = 'rounded px-4 py-2 text-gray-500 hover:text-gray-700 transition-colors';
+const MAIN_NAV_LINK_CSS =
+  'px-3 sm:px-4 py-2 text-sm font-medium text-gray-600 hover:text-gray-900 hover:underline transition-colors whitespace-nowrap';
 
 function createNavLinks(links: NavLink[], className?: string): HTMLElement {
   const nav = createElement('nav', {
@@ -50,32 +56,55 @@ export function Navigation({ mainLinks, className = '', ...props }: NavigationPr
     className: [NAVBAR_BASE_CSS, className].filter(Boolean).join(' ').trim(),
   });
 
-  // Left section (empty, used for layout balance)
+  const container = createElement('div', {
+    className: NAVBAR_CONTAINER_CSS,
+  });
+
+  // Left section :: Logo
   const leftSection = createElement('div', {
     className: LEFT_SECTION_CSS,
   });
-  navbar.appendChild(leftSection);
+  const logoLink = createElement(
+    'a',
+    {
+      href: '/',
+      className: LOGO_CSS,
+      'data-link': true,
+    },
+    '🏓'
+  );
+  leftSection.appendChild(logoLink);
+  container.appendChild(leftSection);
 
-  // Center section :: Main navigation
+  // Center section :: Main navigation (desktop only)
   const centerSection = createElement('div', {
     className: CENTER_SECTION_CSS,
   });
   const mainNav = createNavLinks(mainLinks);
   centerSection.appendChild(mainNav);
-  navbar.appendChild(centerSection);
+  container.appendChild(centerSection);
 
-  // Right section :: Auth links and language switcher
+  // Right section :: Desktop: Auth links and language switcher | Mobile: Dropdown button
   const rightSection = createElement('div', {
     className: RIGHT_SECTION_CSS,
   });
 
+  // Desktop: Show auth and language switcher directly
+  const desktopAuth = createElement('div', {
+    className: 'hidden lg:flex items-center gap-4',
+  });
   const setConnect = SetConnect({});
-  rightSection.appendChild(setConnect);
-
+  desktopAuth.appendChild(setConnect);
   const languageSwitcher = LanguageSwitcher({});
-  rightSection.appendChild(languageSwitcher);
+  desktopAuth.appendChild(languageSwitcher);
+  rightSection.appendChild(desktopAuth);
 
-  navbar.appendChild(rightSection);
+  // Mobile: Create menu button and dropdown
+  const mobileMenu = createMobileMenuDropdown(mainLinks);
+  rightSection.appendChild(mobileMenu.button);
+  container.appendChild(rightSection);
+  navbar.appendChild(container);
+  navbar.appendChild(mobileMenu.dropdown);
 
   return navbar;
 }

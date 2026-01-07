@@ -4,7 +4,8 @@ import { AboutPage } from './pages/About';
 import { ConnectPage } from './pages/Connect';
 import { HomePage } from './pages/Home';
 import { NotFoundPage } from './pages/NotFound';
-import { ProfilPage } from './pages/Profil';
+import { PrivacyPolicyPage } from './pages/PrivacyPolicy';
+import { ProfilPage } from './pages/profil';
 import { Router } from './router';
 
 const app = document.querySelector<HTMLDivElement>('#app');
@@ -31,6 +32,10 @@ router
   .addRoute({
     path: '/profil',
     handler: ProfilPage,
+  })
+  .addRoute({
+    path: '/privacy',
+    handler: PrivacyPolicyPage,
   });
 
 router.start();

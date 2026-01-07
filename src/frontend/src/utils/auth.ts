@@ -1,4 +1,4 @@
-export const API_BASE = 'http://localhost:8000';
+import { API_BASE } from '../config';
 
 export function getCookie(name: string): string | undefined {
   const cookies = document.cookie ? document.cookie.split('; ') : [];

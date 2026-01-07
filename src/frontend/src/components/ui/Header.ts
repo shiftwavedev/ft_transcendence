@@ -15,12 +15,12 @@ export function Header({
   ...props
 }: HeaderProps): HTMLElement {
   const sizeClasses = {
-    1: 'text-6xl font-bold',
-    2: 'text-5xl font-bold',
-    3: 'text-4xl font-semibold',
-    4: 'text-3xl font-semibold',
-    5: 'text-2xl font-semibold',
-    6: 'text-xl font-semibold',
+    1: 'text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold',
+    2: 'text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold',
+    3: 'text-xl sm:text-2xl md:text-3xl lg:text-4xl font-semibold',
+    4: 'text-lg sm:text-xl md:text-2xl lg:text-3xl font-semibold',
+    5: 'text-base sm:text-lg md:text-xl lg:text-2xl font-semibold',
+    6: 'text-sm sm:text-base md:text-lg lg:text-xl font-semibold',
   };
 
   const header = createElement(
@@ -40,7 +40,7 @@ export function Header({
     const subtitleElement = createElement(
       'p',
       {
-        className: 'mt-2 text-lg text-gray-500',
+        className: 'mt-2 text-sm sm:text-base md:text-lg text-gray-500',
       },
       subtitle
     );
