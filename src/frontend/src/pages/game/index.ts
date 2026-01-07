@@ -1,6 +1,6 @@
-import { renderHTML, Card, Header, Navigation, Button, Footer } from '../../components';
-import type { RouteParams } from '../../router';
-import { translate } from '../../translate';
+import { renderHTML, Card, Header, Navigation, Button, Footer } from '../../components/index.js';
+import type { RouteParams } from '../../router.js';
+import { translate } from '../../translate/index.js';
 
 export const PlayPage = (_params: RouteParams): HTMLElement => {
   const navigationLinks = [
@@ -20,7 +20,7 @@ export const PlayPage = (_params: RouteParams): HTMLElement => {
       <Navigation mainLinks='${JSON.stringify(navigationLinks)}' />
       <div class="flex flex-1 flex-col items-center p-4 sm:p-8 w-full overflow-x-hidden">
         <Header title="${headerProps.title}" level="${headerProps.level}" className="${headerProps.className} mb-8" />
-        
+        <canvas id="myCanvas" width="400" height="300" style="border:1px solid #000000;"></canvas>
       </div>
     </div>
 	`;

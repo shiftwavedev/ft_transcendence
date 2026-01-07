@@ -120,3 +120,15 @@ export interface GdprExportResponse {
   data?: GdprExportData;
   error?: string;
 }
+
+export type Player = {
+  id: string;
+  score: number;
+};
+
+export type GameState = {
+  players: Player[];
+  status: 'waiting' | 'running' | 'finished';
+  startedAt?: number;
+  endedAt?: number;
+};

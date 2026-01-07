@@ -1,4 +1,4 @@
-import { PlayPage } from '../../pages/play';
+import { PlayPage } from '../../pages/game';
 
 export const fr = {
   nav: {
