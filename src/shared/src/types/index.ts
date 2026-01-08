@@ -121,14 +121,30 @@ export interface GdprExportResponse {
   error?: string;
 }
 
-export type Player = {
-  id: string;
-  score: number;
-};
-
-export type GameState = {
-  players: Player[];
+export interface GameState {
+  ball: Ball;
+  paddle1: Paddle;
+  paddle2: Paddle;
+  score: Score;
   status: 'waiting' | 'running' | 'finished';
-  startedAt?: number;
-  endedAt?: number;
-};
+}
+
+export interface Ball {
+  x: number;
+  y: number;
+  radius: number;
+  vx: number; // velocity X
+  vy: number; // velocity Y
+}
+
+export interface Paddle {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+export interface Score {
+  player1: number;
+  player2: number;
+}
