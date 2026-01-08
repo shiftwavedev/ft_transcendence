@@ -91,7 +91,7 @@ export const PlayPage = (_params: RouteParams): HTMLElement => {
   let gameCanvas: GameCanvas | null = null;
 
   // Mode selection handlers
-  const startGame = (mode: 'solo' | 'local' | 'multiplayer') => {
+  const startGame = (mode: 'local' | 'multiplayer') => {
     if (gameCanvas) {
       gameCanvas.destroy();
     }
@@ -99,7 +99,6 @@ export const PlayPage = (_params: RouteParams): HTMLElement => {
     gameCanvas.start();
   };
 
-  container.querySelector('#mode-solo')?.addEventListener('click', () => startGame('solo'));
   container.querySelector('#mode-local')?.addEventListener('click', () => startGame('local'));
   container
     .querySelector('#mode-multiplayer')

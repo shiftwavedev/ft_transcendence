@@ -138,6 +138,7 @@ export interface Ball {
 }
 
 export interface Paddle {
+  id: number;
   x: number;
   y: number;
   width: number;
@@ -145,6 +146,23 @@ export interface Paddle {
 }
 
 export interface Score {
-  player1: number;
-  player2: number;
+  paddle1: number;
+  paddle2: number;
+}
+
+export interface Vector2D {
+  x: number;
+  y: number;
+}
+
+export interface CollisionInfo {
+  collided: boolean;
+  normal: {
+    x: number;
+    y: number;
+  };
+  point: {
+    x: number;
+    y: number;
+  };
 }
