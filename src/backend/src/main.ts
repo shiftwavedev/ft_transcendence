@@ -11,6 +11,7 @@ import Fastify from 'fastify';
 
 import { registerAuthRoutes } from './routes/auth.js';
 import { registerCsrfRoutes } from './routes/csrf.js';
+import { registerGameRoutes } from './routes/game.js';
 import { registerGdprRoutes } from './routes/gdpr.js';
 import { registerHelloRoutes } from './routes/hello.js';
 import { registerProfileRoutes } from './routes/profile.js';
@@ -135,6 +136,43 @@ const buildServer = () => {
         `
       )
       .run();
+
+    // Table Games
+    fastify.betterSqlite3
+      .prepare(
+        `CREATE TABLE IF NOT EXISTS Games (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          gameId TEXT NOT NULL UNIQUE,
+          player1Id INTEGER NOT NULL,
+          player2Id INTEGER NOT NULL,
+          winnerId INTEGER,
+          player1Score INTEGER DEFAULT 0,
+          player2Score INTEGER DEFAULT 0,
+          status TEXT NOT NULL CHECK(status IN ('ongoing', 'finished', 'aborted')),
+          createdAtMs INTEGER NOT NULL,
+          finishedAtMs INTEGER,
+          FOREIGN KEY (player1Id) REFERENCES Users(id),
+          FOREIGN KEY (player2Id) REFERENCES Users(id),
+          FOREIGN KEY (winnerId) REFERENCES Users(id)
+        )`
+      )
+      .run();
+
+    // Table PlayerStats
+    fastify.betterSqlite3
+      .prepare(
+        `CREATE TABLE IF NOT EXISTS PlayerStats (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          userId INTEGER NOT NULL UNIQUE,
+          wins INTEGER DEFAULT 0,
+          losses INTEGER DEFAULT 0,
+          winrate REAL DEFAULT 0.0,
+          createdAtMs INTEGER NOT NULL,
+          updatedAtMs INTEGER NOT NULL,
+          FOREIGN KEY (userId) REFERENCES Users(id)
+        )`
+      )
+      .run();
   });
 
   fastify.register(cors, {
@@ -181,6 +219,7 @@ const buildServer = () => {
   fastify.register(registerAuthRoutes);
   fastify.register(registerProfileRoutes);
   fastify.register(registerGdprRoutes);
+  fastify.register(registerGameRoutes);
 
   if (process.env.NODE_ENV !== 'production') {
     fastify.get('/get-cookies', async (request) => {

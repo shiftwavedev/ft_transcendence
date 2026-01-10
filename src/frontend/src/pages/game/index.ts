@@ -63,8 +63,8 @@ export const PlayPage = (_params: RouteParams): HTMLElement => {
         
         <!-- Game mode selector -->
         <div id="mode-selector" class="mb-4 flex gap-4">
-          <!-- button id="mode-solo" class="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700">Solo (vs AI)</button -->
           <button id="mode-local" class="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700">Local (2 players)</button>
+          <button id="mode-remote" class="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700">Remote (2 players)</button>
           <button id="mode-multiplayer" class="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700">Multiplayer</button>
         </div>
 
@@ -91,7 +91,7 @@ export const PlayPage = (_params: RouteParams): HTMLElement => {
   let gameCanvas: GameCanvas | null = null;
 
   // Mode selection handlers
-  const startGame = (mode: 'local' | 'multiplayer') => {
+  const startGame = (mode: 'local' | 'remote' | 'multiplayer') => {
     if (gameCanvas) {
       gameCanvas.destroy();
     }
@@ -100,6 +100,7 @@ export const PlayPage = (_params: RouteParams): HTMLElement => {
   };
 
   container.querySelector('#mode-local')?.addEventListener('click', () => startGame('local'));
+  container.querySelector('#mode-remote')?.addEventListener('click', () => startGame('remote'));
   container
     .querySelector('#mode-multiplayer')
     ?.addEventListener('click', () => startGame('multiplayer'));

@@ -15,6 +15,7 @@
     "@fastify/cookie": "11.0.2",
     "@fastify/cors": "11.1.0",
     "@fastify/jwt": "10.0.0",
+    "@fastify/websocket": "11.2.0",
     "@ft-transcendence/shared": "workspace:*",
     "@prisma/client": "7.1.0",
     "@punkish/fastify-better-sqlite3": "2.0.0",
@@ -27,6 +28,7 @@
     "@types/bcrypt": "6.0.0",
     "@types/better-sqlite3": "7.6.13",
     "@types/node": "*",
+    "@types/ws": "8.18.1",
     "prisma": "7.1.0",
     "tsx": "*",
     "typescript": "*"

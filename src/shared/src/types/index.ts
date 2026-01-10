@@ -126,7 +126,7 @@ export interface GameState {
   paddle1: Paddle;
   paddle2: Paddle;
   score: Score;
-  status: 'waiting' | 'running' | 'finished';
+  status: 'waiting' | 'running' | 'paused' | 'finished';
 }
 
 export interface Ball {
@@ -166,3 +166,35 @@ export interface CollisionInfo {
     y: number;
   };
 }
+
+export enum GameEvent {
+  // Client → Server
+  PLAYER_MOVE = 'player:move',
+  PLAYER_READY = 'player:ready',
+  GAME_START = 'game:start',
+  PLAYER_QUEUE = 'player:queue',
+
+  // Server → Client
+  GAME_STATE = 'game:state',
+  GAME_OVER = 'game:over',
+  GAME_STARTED = 'game:started',
+  PLAYER_JOINED = 'player:joined',
+  PLAYER_LEFT = 'player:left',
+  QUEUE_JOINED = 'queue:joined',
+  MATCH_FOUND = 'match:found',
+  ERROR = 'error',
+}
+
+export interface PlayerMovePayload {
+  paddleId: number;
+  direction: -1 | 0 | 1;
+}
+
+// Map des événements (pour validation runtime)
+export const EventSchema = {
+  [GameEvent.PLAYER_MOVE]: {
+    paddleId: 'number',
+    direction: 'number',
+  },
+  [GameEvent.PLAYER_READY]: {},
+} as const;
