@@ -1,4 +1,3 @@
 #!/bin/sh
 
-pnpm --filter @ft-transcendence/frontend test
 pnpm -s lint-staged

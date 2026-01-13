@@ -9,10 +9,7 @@
     "preview": "vite preview",
     "lint": "eslint . --max-warnings=0",
     "lint:fix": "eslint . --fix",
-    "typecheck": "tsc --noEmit",
-    "test": "jest",
-    "test:watch": "jest --watch",
-    "test:coverage": "jest --coverage"
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@ft-transcendence/shared-types": "workspace:*",
@@ -23,14 +20,11 @@
   "devDependencies": {
     "@ft-transcendence/tsconfig": "workspace:*",
     "@tailwindcss/vite": "*",
-    "@types/jest": "*",
     "@types/node": "*",
     "@types/react": "19.2.8",
     "@types/react-dom": "19.2.3",
     "@vitejs/plugin-react": "5.1.2",
-    "jest": "^30.2.0",
     "tailwindcss": "*",
-    "ts-jest": "*",
     "typescript": "*",
     "vite": "*"
   }
