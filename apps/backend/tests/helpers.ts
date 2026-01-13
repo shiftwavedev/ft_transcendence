@@ -6,6 +6,11 @@ import Database from 'better-sqlite3';
 import type { Database as DatabaseType } from 'better-sqlite3';
 import type { FastifyInstance, FastifyRequest, FastifyReply } from 'fastify';
 import Fastify from 'fastify';
+import {
+  serializerCompiler,
+  validatorCompiler,
+  type ZodTypeProvider,
+} from 'fastify-type-provider-zod';
 
 import { registerAuthRoutes } from '../src/routes/auth.js';
 import { registerGdprRoutes } from '../src/routes/gdpr.js';
@@ -24,7 +29,10 @@ declare module 'fastify' {
 export async function buildTestServer(): Promise<FastifyInstance> {
   const fastify = Fastify({
     logger: false,
-  });
+  }).withTypeProvider<ZodTypeProvider>();
+
+  fastify.setValidatorCompiler(validatorCompiler);
+  fastify.setSerializerCompiler(serializerCompiler);
 
   // Create in-memory SQLite database for isolated testing
   const db = new Database(':memory:');

@@ -2,7 +2,7 @@
   "$schema": "https://json.schemastore.org/tsconfig",
   "extends": "../../packages/config/typescript/backend.json",
   "compilerOptions": {
-    "types": ["node", "better-sqlite3", "jest"]
+    "types": ["node", "better-sqlite3", "vitest/globals"]
   },
   "include": ["src/**/*", "tests/**/*"],
   "exclude": ["node_modules", "dist"]

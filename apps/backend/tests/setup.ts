@@ -1,5 +1,3 @@
-// Setup file for Jest tests with all environment variables set for testing
-
 process.env.JWT_SECRET = 'test-jwt-secret';
 process.env.COOKIE_SECRET = 'test-cookie-secret';
 process.env.CORS_ORIGINS = 'http://localhost:3000';
