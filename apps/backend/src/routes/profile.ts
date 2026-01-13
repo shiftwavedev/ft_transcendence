@@ -1,19 +1,13 @@
-import type {
-  ChangePasswordRequest,
-  DeleteAccountRequest,
-  EditProfileRequest,
-  JwtPayload,
-  ProfilInfos,
-  RefreshSessionInfo,
-} from '@ft-transcendence/shared-types';
-import bcrypt from 'bcrypt';
-import type { FastifyInstance } from 'fastify';
-
+import type { JwtPayload, ProfilInfos, RefreshSessionInfo } from '@ft-transcendence/shared-types';
 import {
   changePasswordSchema,
   deleteAccountSchema,
   editProfileSchema,
-} from '../schemas/profile.js';
+} from '@ft-transcendence/shared-types';
+import bcrypt from 'bcrypt';
+import type { FastifyInstance } from 'fastify';
+import type { ZodTypeProvider } from 'fastify-type-provider-zod';
+
 import { cookieBaseOptions } from '../utils/cookies.js';
 import { getBcryptSaltRounds } from '../utils/env.js';
 
@@ -53,11 +47,13 @@ export async function registerProfileRoutes(fastify: FastifyInstance): Promise<v
     }
   });
 
-  fastify.put<{ Body: EditProfileRequest }>(
+  fastify.withTypeProvider<ZodTypeProvider>().put(
     '/api/edit',
     {
       onRequest: [fastify.authenticate],
-      schema: editProfileSchema,
+      schema: {
+        body: editProfileSchema,
+      },
     },
     async (request, reply) => {
       const userId = (request.user as JwtPayload).id;
@@ -165,11 +161,13 @@ export async function registerProfileRoutes(fastify: FastifyInstance): Promise<v
     }
   );
 
-  fastify.put<{ Body: ChangePasswordRequest }>(
+  fastify.withTypeProvider<ZodTypeProvider>().put(
     '/api/change-password',
     {
       onRequest: [fastify.authenticate],
-      schema: changePasswordSchema,
+      schema: {
+        body: changePasswordSchema,
+      },
     },
     async (request, reply) => {
       const userId = (request.user as JwtPayload).id;
@@ -177,12 +175,7 @@ export async function registerProfileRoutes(fastify: FastifyInstance): Promise<v
       try {
         const body = request.body;
 
-        if (body.newPassword !== body.newPasswordConfirm) {
-          return reply.code(400).send({
-            statusCode: 400,
-            error: 'New password and confirmation do not match',
-          });
-        }
+        // Password matching validation is now handled by Zod schema's .refine() method
 
         const getUserStmt = fastify.betterSqlite3.prepare<[number], UserRecord>(
           'SELECT * FROM Users WHERE id = ?'
@@ -226,11 +219,13 @@ export async function registerProfileRoutes(fastify: FastifyInstance): Promise<v
     }
   );
 
-  fastify.delete<{ Body: DeleteAccountRequest }>(
+  fastify.withTypeProvider<ZodTypeProvider>().delete(
     '/api/delete-account',
     {
       onRequest: [fastify.authenticate],
-      schema: deleteAccountSchema,
+      schema: {
+        body: deleteAccountSchema,
+      },
     },
     async (request, reply) => {
       const userId = (request.user as JwtPayload).id;

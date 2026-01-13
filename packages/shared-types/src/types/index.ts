@@ -10,25 +10,13 @@ export interface HelloResponse {
   message: string;
 }
 
-export interface RegisterInfos {
-  firstname: string;
-  lastname: string;
-  username: string;
-  password: string;
-  email?: string;
-  consentPrivacyPolicy: boolean;
-}
+// RegisterInfos and LoginInfos moved to schemas/auth.ts (Zod schemas)
 
 export interface UserConsent {
   id: number;
   userId: number;
   consentGiven: boolean;
   consentDate: number;
-}
-
-export interface LoginInfos {
-  username: string;
-  password: string;
 }
 
 export interface JwtPayload {
@@ -47,22 +35,7 @@ export interface ProfilInfos {
   email?: string;
 }
 
-export interface EditProfileRequest {
-  firstname?: string;
-  lastname?: string;
-  username?: string;
-  email?: string;
-}
-
-export interface ChangePasswordRequest {
-  oldPassword: string;
-  newPassword: string;
-  newPasswordConfirm: string;
-}
-
-export interface DeleteAccountRequest {
-  password: string;
-}
+// EditProfileRequest, ChangePasswordRequest, DeleteAccountRequest moved to schemas/profile.ts (Zod schemas)
 
 export interface AnonymizeRequest {
   confirm: boolean;

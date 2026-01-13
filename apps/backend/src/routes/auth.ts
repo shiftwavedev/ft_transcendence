@@ -1,10 +1,11 @@
 import { randomUUID } from 'node:crypto';
 
-import type { LoginInfos, RegisterInfos, JwtPayload } from '@ft-transcendence/shared-types';
+import type { JwtPayload } from '@ft-transcendence/shared-types';
+import { loginSchema, registerSchema } from '@ft-transcendence/shared-types';
 import bcrypt from 'bcrypt';
 import type { FastifyInstance } from 'fastify';
+import type { ZodTypeProvider } from 'fastify-type-provider-zod';
 
-import { loginSchema, registerSchema } from '../schemas/auth.js';
 import { cookieBaseOptions } from '../utils/cookies.js';
 import { sha256Hex } from '../utils/crypto.js';
 import { getBcryptSaltRounds } from '../utils/env.js';
@@ -24,9 +25,13 @@ const ACCESS_TOKEN_TTL = process.env.ACCESS_TOKEN_TTL ?? '15m';
 const REFRESH_TOKEN_TTL = process.env.REFRESH_TOKEN_TTL ?? '7d';
 
 export async function registerAuthRoutes(fastify: FastifyInstance): Promise<void> {
-  fastify.post<{ Body: LoginInfos }>(
+  fastify.withTypeProvider<ZodTypeProvider>().post(
     '/api/login',
-    { schema: loginSchema },
+    {
+      schema: {
+        body: loginSchema,
+      },
+    },
     async (request, reply) => {
       const body = request.body;
 
@@ -215,9 +220,13 @@ export async function registerAuthRoutes(fastify: FastifyInstance): Promise<void
     return reply.send({ statusCode: 200, message: 'Logged out' });
   });
 
-  fastify.post<{ Body: RegisterInfos }>(
+  fastify.withTypeProvider<ZodTypeProvider>().post(
     '/api/register',
-    { schema: registerSchema },
+    {
+      schema: {
+        body: registerSchema,
+      },
+    },
     async (request, reply) => {
       const body = request.body;
 

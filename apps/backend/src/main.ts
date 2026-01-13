@@ -8,6 +8,11 @@ import fastifyBetterSqlite3 from '@punkish/fastify-better-sqlite3';
 import Database from 'better-sqlite3';
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import Fastify from 'fastify';
+import {
+  serializerCompiler,
+  validatorCompiler,
+  type ZodTypeProvider,
+} from 'fastify-type-provider-zod';
 
 import { registerAuthRoutes } from './routes/auth.js';
 import { registerCsrfRoutes } from './routes/csrf.js';
@@ -26,7 +31,11 @@ declare module 'fastify' {
 const buildServer = () => {
   const fastify = Fastify({
     logger: true,
-  });
+  }).withTypeProvider<ZodTypeProvider>();
+
+  // Set Zod as the validator and serializer
+  fastify.setValidatorCompiler(validatorCompiler);
+  fastify.setSerializerCompiler(serializerCompiler);
 
   // Register CORS FIRST - before any routes or other plugins
   const corsOrigins = getCorsOrigins();
