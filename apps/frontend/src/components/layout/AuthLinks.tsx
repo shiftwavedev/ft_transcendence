@@ -1,6 +1,7 @@
 import { Link, useNavigate } from 'react-router-dom';
 
 import { useAuth } from '../../hooks/useAuth';
+import { useTranslation } from '../../hooks/useTranslation';
 
 const LINK_CSS = 'rounded px-4 py-2 text-gray-500 hover:text-gray-700 transition-colors';
 
@@ -9,6 +10,7 @@ const LINK_CSS = 'rounded px-4 py-2 text-gray-500 hover:text-gray-700 transition
  */
 export function AuthLinks({ className = '' }: { className?: string }) {
   const { user, isAuthenticated, isLoading, logout, isLoggingOut } = useAuth();
+  const { t } = useTranslation();
   const navigate = useNavigate();
 
   const handleLogout = async () => {
@@ -19,7 +21,7 @@ export function AuthLinks({ className = '' }: { className?: string }) {
   if (isLoading) {
     return (
       <div className={`flex gap-4 ${className}`.trim()}>
-        <span className={LINK_CSS}>...</span>
+        <span className={LINK_CSS}>{t('pages.home.loading')}</span>
       </div>
     );
   }
@@ -28,10 +30,10 @@ export function AuthLinks({ className = '' }: { className?: string }) {
     return (
       <div className={`flex gap-4 ${className}`.trim()}>
         <Link to="/profile" className={LINK_CSS}>
-          Profile
+          {t('connection.profile')}
         </Link>
         <button type="button" onClick={handleLogout} disabled={isLoggingOut} className={LINK_CSS}>
-          {isLoggingOut ? 'Logging out...' : 'Logout'}
+          {isLoggingOut ? `${t('connection.logout')}...` : t('connection.logout')}
         </button>
       </div>
     );
@@ -40,10 +42,10 @@ export function AuthLinks({ className = '' }: { className?: string }) {
   return (
     <div className={`flex gap-4 ${className}`.trim()}>
       <Link to="/login" className={LINK_CSS}>
-        Login
+        {t('connection.login')}
       </Link>
       <Link to="/register" className={LINK_CSS}>
-        Register
+        {t('connection.register')}
       </Link>
     </div>
   );

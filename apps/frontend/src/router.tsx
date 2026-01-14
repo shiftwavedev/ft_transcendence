@@ -1,5 +1,6 @@
 import { createBrowserRouter, RouterProvider } from 'react-router-dom';
 
+import { ProtectedRoute, RootLayout } from './components/layout';
 import { AboutPage } from './pages/AboutPage';
 import { HomePage } from './pages/HomePage.tsx';
 import { LoginPage } from './pages/LoginPage';
@@ -9,36 +10,48 @@ import { ProfilePage } from './pages/ProfilePage';
 import { RegisterPage } from './pages/RegisterPage';
 
 /**
- * Application router configuration
+ * Application router configuration with layouts
  */
 export const router = createBrowserRouter([
   {
     path: '/',
-    element: <HomePage />,
-  },
-  {
-    path: '/login',
-    element: <LoginPage />,
-  },
-  {
-    path: '/register',
-    element: <RegisterPage />,
-  },
-  {
-    path: '/about',
-    element: <AboutPage />,
-  },
-  {
-    path: '/privacy',
-    element: <PrivacyPolicyPage />,
-  },
-  {
-    path: '/profile',
-    element: <ProfilePage />,
-  },
-  {
-    path: '*',
-    element: <NotFoundPage />,
+    element: <RootLayout />,
+    children: [
+      {
+        index: true,
+        element: <HomePage />,
+      },
+      {
+        path: 'login',
+        element: <LoginPage />,
+      },
+      {
+        path: 'register',
+        element: <RegisterPage />,
+      },
+      {
+        path: 'about',
+        element: <AboutPage />,
+      },
+      {
+        path: 'privacy',
+        element: <PrivacyPolicyPage />,
+      },
+      {
+        path: 'profile',
+        element: <ProtectedRoute />,
+        children: [
+          {
+            index: true,
+            element: <ProfilePage />,
+          },
+        ],
+      },
+      {
+        path: '*',
+        element: <NotFoundPage />,
+      },
+    ],
   },
 ]);
 

@@ -1,17 +1,19 @@
 import { Link } from 'react-router-dom';
 
+import { useTranslation } from '../../hooks/useTranslation';
+
 import { AuthLinks } from './AuthLinks';
 import { LanguageSwitcher } from './LanguageSwitcher';
 import { MobileMenu } from './MobileMenu';
 
 interface NavLink {
   href: string;
-  text: string;
+  translationKey: string;
 }
 
 const NAV_LINKS: NavLink[] = [
-  { href: '/', text: 'Home' },
-  { href: '/about', text: 'About' },
+  { href: '/', translationKey: 'nav.home' },
+  { href: '/about', translationKey: 'nav.about' },
 ];
 
 const NAV_LINK_CSS =
@@ -21,6 +23,7 @@ const NAV_LINK_CSS =
  * Main navigation bar with logo, links, auth, and language switcher
  */
 export function Navigation({ className = '' }: { className?: string }) {
+  const { t } = useTranslation();
   return (
     <nav
       className={`bg-gray-50 rounded-lg shadow-sm border border-gray-200 m-4 relative ${className}`.trim()}
@@ -41,7 +44,7 @@ export function Navigation({ className = '' }: { className?: string }) {
           <nav className="flex gap-4">
             {NAV_LINKS.map((link) => (
               <Link key={link.href} to={link.href} className={NAV_LINK_CSS}>
-                {link.text}
+                {t(link.translationKey)}
               </Link>
             ))}
           </nav>

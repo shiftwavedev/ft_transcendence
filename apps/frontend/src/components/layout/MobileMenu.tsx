@@ -7,7 +7,7 @@ import { useTranslation } from '../../hooks/useTranslation';
 
 interface NavLink {
   href: string;
-  text: string;
+  translationKey: string;
 }
 
 interface MobileMenuProps {
@@ -31,7 +31,7 @@ export function MobileMenu({ navLinks, className = '' }: MobileMenuProps) {
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const { user, isAuthenticated, isLoading, logout, isLoggingOut } = useAuth();
-  const { language, setLanguage } = useTranslation();
+  const { language, setLanguage, t } = useTranslation();
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -78,17 +78,17 @@ export function MobileMenu({ navLinks, className = '' }: MobileMenuProps) {
         <div className="absolute right-4 top-full mt-2 w-48 bg-gray-50 border border-gray-200 rounded-lg shadow-sm z-50">
           {navLinks.map((link) => (
             <Link key={link.href} to={link.href} onClick={closeMenu} className={ITEM_CSS}>
-              {link.text}
+              {t(link.translationKey)}
             </Link>
           ))}
 
           <div className="border-t border-gray-200">
             {isLoading ? (
-              <span className={ITEM_CSS}>...</span>
+              <span className={ITEM_CSS}>{t('pages.home.loading')}</span>
             ) : isAuthenticated && user ? (
               <>
                 <Link to="/profile" onClick={closeMenu} className={ITEM_CSS}>
-                  Profile
+                  {t('connection.profile')}
                 </Link>
                 <button
                   type="button"
@@ -96,16 +96,16 @@ export function MobileMenu({ navLinks, className = '' }: MobileMenuProps) {
                   disabled={isLoggingOut}
                   className={`w-full text-left ${ITEM_CSS}`}
                 >
-                  {isLoggingOut ? 'Logging out...' : 'Logout'}
+                  {isLoggingOut ? `${t('connection.logout')}...` : t('connection.logout')}
                 </button>
               </>
             ) : (
               <>
                 <Link to="/login" onClick={closeMenu} className={ITEM_CSS}>
-                  Login
+                  {t('connection.login')}
                 </Link>
                 <Link to="/register" onClick={closeMenu} className={ITEM_CSS}>
-                  Register
+                  {t('connection.register')}
                 </Link>
               </>
             )}
