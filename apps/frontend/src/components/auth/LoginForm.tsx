@@ -3,6 +3,7 @@ import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 import { useAuth } from '../../hooks/useAuth';
+import { DevUserSelector } from '../dev/DevUserSelector';
 import { Button } from '../ui/Button';
 import { Input } from '../ui/Input';
 
@@ -57,6 +58,16 @@ export function LoginForm() {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
+      <DevUserSelector
+        onSelectUser={(user) =>
+          setFormData({
+            username: user.username,
+            password: user.password,
+          })
+        }
+        disabled={isLoggingIn}
+      />
+
       {apiError && (
         <div className="p-3 rounded-md bg-red-50 border border-red-200 text-red-800 text-sm">
           {apiError}
