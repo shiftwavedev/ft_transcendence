@@ -1,21 +1,28 @@
 import { Link } from 'react-router-dom';
 
+import { useTranslation } from '../../hooks/useTranslation';
+
 interface FooterLink {
   href: string;
-  text: string;
+  key: string;
   external?: boolean;
 }
 
 const FOOTER_LINKS: FooterLink[] = [
-  { href: '/about', text: 'About' },
-  { href: '/privacy', text: 'Privacy Policy' },
-  { href: 'https://www.gnu.org/licenses/agpl-3.0.en.html', text: 'Licensing', external: true },
+  { href: '/about', key: 'footer.about' },
+  { href: '/privacy', key: 'footer.privacyPolicy' },
+  {
+    href: 'https://www.gnu.org/licenses/agpl-3.0.en.html',
+    key: 'footer.licensing',
+    external: true,
+  },
 ];
 
 /**
  * Application footer with copyright and navigation links
  */
 export function Footer({ className = '' }: { className?: string }) {
+  const { t } = useTranslation();
   const currentYear = new Date().getFullYear();
 
   return (
@@ -45,7 +52,7 @@ export function Footer({ className = '' }: { className?: string }) {
                       : 'hover:underline me-4 md:me-6'
                   }
                 >
-                  {link.text}
+                  {t(link.key)}
                 </a>
               ) : (
                 <Link
@@ -56,7 +63,7 @@ export function Footer({ className = '' }: { className?: string }) {
                       : 'hover:underline me-4 md:me-6'
                   }
                 >
-                  {link.text}
+                  {t(link.key)}
                 </Link>
               )}
             </li>

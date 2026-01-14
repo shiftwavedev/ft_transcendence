@@ -32,7 +32,10 @@ function getInitialLanguage(): Language {
 /**
  * Get a nested value from a translation object using dot notation
  */
-function getNestedValue(translationObj: Record<string, unknown>, keyPath: string[]): string | null {
+function getNestedValue(
+  translationObj: Record<string, unknown>,
+  keyPath: string[]
+): string | string[] | null {
   let value: unknown = translationObj;
 
   for (const key of keyPath) {
@@ -43,13 +46,19 @@ function getNestedValue(translationObj: Record<string, unknown>, keyPath: string
     }
   }
 
-  return typeof value === 'string' ? value : null;
+  if (typeof value === 'string') {
+    return value;
+  }
+  if (Array.isArray(value) && value.every((item) => typeof item === 'string')) {
+    return value as string[];
+  }
+  return null;
 }
 
 interface LanguageContextValue {
   language: Language;
   setLanguage: (lang: Language) => void;
-  t: (key: string, params?: Record<string, string>) => string;
+  t: (key: string, params?: Record<string, string>) => string | string[];
 }
 
 export const LanguageContext = createContext<LanguageContextValue | null>(null);
@@ -72,7 +81,7 @@ export function LanguageProvider({ children }: LanguageProviderProps) {
   }, []);
 
   const t = useCallback(
-    (key: string, params?: Record<string, string>): string => {
+    (key: string, params?: Record<string, string>): string | string[] => {
       const keyPath = key.split('.');
 
       let translation = getNestedValue(translations[language] as Record<string, unknown>, keyPath);
@@ -84,6 +93,11 @@ export function LanguageProvider({ children }: LanguageProviderProps) {
       if (translation === null) {
         console.warn(`Translation key not found: "${key}"`);
         return key;
+      }
+
+      // If it's an array, return it directly
+      if (Array.isArray(translation)) {
+        return translation;
       }
 
       if (params) {

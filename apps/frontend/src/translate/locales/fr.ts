@@ -120,44 +120,44 @@ export const fr = {
         dataCollection: {
           title: 'Données Collectées',
           intro: 'Nous collectons les données suivantes lorsque vous utilisez notre service :',
-          items: JSON.stringify([
+          items: [
             'Données de profil : prénom, nom, pseudonyme, adresse e-mail',
             'Données de session : informations sur vos sessions de connexion (dates de création, expiration, révocation)',
             'Données de jeu : historique des matchs, statistiques (à venir)',
             'Données de communication : messages dans le chat (à venir)',
-          ]),
+          ],
         },
         dataUsage: {
           title: 'Utilisation des Données',
           intro: 'Vos données personnelles sont utilisées pour :',
-          items: JSON.stringify([
+          items: [
             'Fournir et améliorer nos services',
             'Gérer votre compte et vos sessions',
             'Assurer la sécurité et prévenir les fraudes',
             'Vous permettre de participer aux jeux et au chat',
             'Respecter nos obligations légales',
-          ]),
+          ],
         },
         userRights: {
           title: 'Vos Droits (RGPD)',
           intro: 'Conformément au RGPD, vous disposez des droits suivants :',
-          items: JSON.stringify([
+          items: [
             "Droit d'accès : Vous pouvez accéder à toutes vos données personnelles",
             'Droit à la portabilité : Vous pouvez exporter vos données au format JSON via votre profil',
             "Droit à l'effacement : Vous pouvez supprimer votre compte et toutes vos données à tout moment",
             'Droit de rectification : Vous pouvez modifier vos informations personnelles dans votre profil',
             "Droit d'opposition : Vous pouvez vous opposer au traitement de vos données",
             'Gestion des consentements : Vous pouvez gérer vos consentements pour le traitement des données (fonctionnalité à venir)',
-          ]),
+          ],
         },
         dataRetention: {
           title: 'Conservation des Données',
           intro: 'Vos données sont conservées :',
-          items: JSON.stringify([
+          items: [
             'Pendant la durée de votre compte actif',
             "Jusqu'à ce que vous demandiez leur suppression",
             'Conformément aux obligations légales applicables',
-          ]),
+          ],
           outro:
             'Lors de la suppression de votre compte, toutes vos données personnelles sont supprimées de manière permanente, sauf si la loi exige leur conservation.',
         },
@@ -165,10 +165,10 @@ export const fr = {
           title: 'Contact',
           intro:
             'Pour exercer vos droits ou pour toute question concernant cette politique de confidentialité, vous pouvez :',
-          items: JSON.stringify([
+          items: [
             'Utiliser les fonctionnalités disponibles dans votre profil (export de données, suppression de compte)',
             'Nous contacter directement via les canaux de support disponibles',
-          ]),
+          ],
         },
       },
     },

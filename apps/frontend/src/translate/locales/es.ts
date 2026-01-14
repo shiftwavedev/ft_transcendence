@@ -121,44 +121,44 @@ export const es = {
         dataCollection: {
           title: 'Datos Recopilados',
           intro: 'Recopilamos los siguientes datos cuando utiliza nuestro servicio:',
-          items: JSON.stringify([
+          items: [
             'Datos de perfil: nombre, apellido, nombre de usuario, dirección de correo electrónico',
             'Datos de sesión: información sobre sus sesiones de inicio de sesión (fechas de creación, expiración, revocación)',
             'Datos de juego: historial de partidas, estadísticas (próximamente)',
             'Datos de comunicación: mensajes de chat (próximamente)',
-          ]),
+          ],
         },
         dataUsage: {
           title: 'Uso de los Datos',
           intro: 'Sus datos personales se utilizan para:',
-          items: JSON.stringify([
+          items: [
             'Proporcionar y mejorar nuestros servicios',
             'Gestionar su cuenta y sesiones',
             'Garantizar la seguridad y prevenir fraudes',
             'Permitirle participar en juegos y chat',
             'Cumplir con nuestras obligaciones legales',
-          ]),
+          ],
         },
         userRights: {
           title: 'Sus Derechos (RGPD)',
           intro: 'De acuerdo con el RGPD, usted tiene los siguientes derechos:',
-          items: JSON.stringify([
+          items: [
             'Derecho de acceso: Puede acceder a todos sus datos personales',
             'Derecho a la portabilidad de datos: Puede exportar sus datos en formato JSON a través de su perfil',
             'Derecho al olvido: Puede eliminar su cuenta y todos sus datos en cualquier momento',
             'Derecho de rectificación: Puede modificar su información personal en su perfil',
             'Derecho de oposición: Puede oponerse al procesamiento de sus datos',
             'Gestión de consentimientos: Puede gestionar sus consentimientos para el procesamiento de datos (función próximamente)',
-          ]),
+          ],
         },
         dataRetention: {
           title: 'Conservación de Datos',
           intro: 'Sus datos se conservan:',
-          items: JSON.stringify([
+          items: [
             'Durante la duración de su cuenta activa',
             'Hasta que solicite su eliminación',
             'De acuerdo con las obligaciones legales aplicables',
-          ]),
+          ],
           outro:
             'Cuando se elimina su cuenta, todos sus datos personales se eliminan permanentemente, a menos que la ley requiera su conservación.',
         },
@@ -166,10 +166,10 @@ export const es = {
           title: 'Contacto',
           intro:
             'Para ejercer sus derechos o para cualquier pregunta sobre esta política de privacidad, puede:',
-          items: JSON.stringify([
+          items: [
             'Utilizar las funciones disponibles en su perfil (exportación de datos, eliminación de cuenta)',
             'Contactarnos directamente a través de los canales de soporte disponibles',
-          ]),
+          ],
         },
       },
     },
