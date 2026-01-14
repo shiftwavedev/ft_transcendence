@@ -13,6 +13,7 @@
   },
   "dependencies": {
     "@ft-transcendence/shared-types": "workspace:*",
+    "@tanstack/react-query": "5.90.17",
     "react": "19.2.3",
     "react-dom": "19.2.3",
     "react-router-dom": "7.12.0"
@@ -20,6 +21,7 @@
   "devDependencies": {
     "@ft-transcendence/tsconfig": "workspace:*",
     "@tailwindcss/vite": "*",
+    "@tanstack/react-query-devtools": "5.91.2",
     "@types/node": "*",
     "@types/react": "19.2.8",
     "@types/react-dom": "19.2.3",
