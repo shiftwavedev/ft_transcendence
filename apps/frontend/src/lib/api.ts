@@ -127,6 +127,68 @@ export const api = {
    * Update user profile
    */
   updateProfile: async (data: Partial<User>): Promise<User> => {
-    return fetchApi<User>(`${API_BASE}/api/users/me`, 'POST', data);
+    return fetchApi<User>(`${API_BASE}/api/edit`, 'POST', data);
+  },
+
+  /**
+   * Change user password
+   */
+  changePassword: async (data: {
+    oldPassword: string;
+    newPassword: string;
+    newPasswordConfirm: string;
+  }): Promise<void> => {
+    return fetchApi<void>(`${API_BASE}/api/change-password`, 'POST', data);
+  },
+
+  /**
+   * Get active sessions
+   */
+  getSessions: async (): Promise<{
+    sessions: Array<{
+      jti: string;
+      createdAtMs: number;
+      expiresAtMs: number;
+      userAgent?: string;
+      isCurrent?: boolean;
+    }>;
+  }> => {
+    return fetchApi<{
+      sessions: Array<{
+        jti: string;
+        createdAtMs: number;
+        expiresAtMs: number;
+        userAgent?: string;
+        isCurrent?: boolean;
+      }>;
+    }>(`${API_BASE}/api/sessions`, 'GET');
+  },
+
+  /**
+   * Revoke a specific session
+   */
+  revokeSession: async (jti: string): Promise<void> => {
+    return fetchApi<void>(`${API_BASE}/api/sessions/${jti}`, 'POST', { action: 'revoke' });
+  },
+
+  /**
+   * Revoke all other sessions except current
+   */
+  revokeOtherSessions: async (): Promise<void> => {
+    return fetchApi<void>(`${API_BASE}/api/sessions/revoke-all-others`, 'POST');
+  },
+
+  /**
+   * Export user data (GDPR)
+   */
+  exportUserData: async (): Promise<unknown> => {
+    return fetchApi<unknown>(`${API_BASE}/api/gdpr/export`, 'GET');
+  },
+
+  /**
+   * Delete user account
+   */
+  deleteAccount: async (data: { password: string }): Promise<void> => {
+    return fetchApi<void>(`${API_BASE}/api/gdpr/delete`, 'POST', data);
   },
 };
