@@ -35,6 +35,18 @@ export interface ProfilInfos {
   email?: string;
 }
 
+/**
+ * User type for authenticated user data
+ * Combines JwtPayload and ProfilInfos
+ */
+export interface User {
+  id: number;
+  username: string;
+  firstname: string;
+  lastname: string;
+  email: string;
+}
+
 // EditProfileRequest, ChangePasswordRequest, DeleteAccountRequest moved to schemas/profile.ts (Zod schemas)
 
 export interface AnonymizeRequest {
