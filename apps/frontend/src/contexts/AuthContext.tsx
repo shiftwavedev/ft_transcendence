@@ -1,4 +1,4 @@
-import type { User } from '@ft-transcendence/shared-types';
+import type { RegisterInfos, User } from '@ft-transcendence/shared-types';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { createContext, type ReactNode } from 'react';
 
@@ -9,9 +9,9 @@ interface AuthContextType {
   user: User | null | undefined;
   isLoading: boolean;
   isAuthenticated: boolean;
-  login: (credentials: { username: string; password: string }) => void;
+  login: (credentials: { username: string; password: string }) => Promise<void>;
   logout: () => void;
-  register: (data: { username: string; email: string; password: string }) => void;
+  register: (data: RegisterInfos) => Promise<void>;
   isLoggingIn: boolean;
   isLoggingOut: boolean;
   isRegistering: boolean;
@@ -73,9 +73,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     user,
     isLoading,
     isAuthenticated: !!user,
-    login: loginMutation.mutate,
+    login: async (credentials) => {
+      await loginMutation.mutateAsync(credentials);
+    },
     logout: logoutMutation.mutate,
-    register: registerMutation.mutate,
+    register: async (data) => {
+      await registerMutation.mutateAsync(data);
+    },
     isLoggingIn: loginMutation.isPending,
     isLoggingOut: logoutMutation.isPending,
     isRegistering: registerMutation.isPending,

@@ -1,4 +1,4 @@
-import type { User } from '@ft-transcendence/shared-types';
+import type { RegisterInfos, User } from '@ft-transcendence/shared-types';
 
 const API_BASE = import.meta.env.VITE_API_BASE || 'http://localhost:8000';
 
@@ -45,7 +45,7 @@ async function getOrFetchCsrfToken(): Promise<string | undefined> {
  */
 async function fetchApi<T>(
   url: string,
-  method: 'GET' | 'POST' = 'GET',
+  method: 'GET' | 'POST' | 'PUT' | 'DELETE' = 'GET',
   body?: unknown
 ): Promise<T> {
   const init: RequestInit = {
@@ -55,7 +55,7 @@ async function fetchApi<T>(
 
   const headers: Record<string, string> = {};
 
-  if (method === 'POST') {
+  if (method === 'POST' || method === 'PUT' || method === 'DELETE') {
     const csrfToken = await getOrFetchCsrfToken();
     if (csrfToken) {
       headers['X-CSRF-Token'] = csrfToken;
@@ -93,7 +93,20 @@ export const api = {
    */
   getCurrentUser: async (): Promise<User | null> => {
     try {
-      return await fetchApi<User>(`${API_BASE}/api/auth/me`);
+      const response = await fetchApi<{
+        statusCode: number;
+        message: string;
+        data: { id: number; username: string };
+        profil: { firstname: string; lastname: string; username: string; email: string };
+      }>(`${API_BASE}/api/profile`);
+
+      return {
+        id: response.data.id,
+        username: response.profil.username,
+        email: response.profil.email,
+        firstname: response.profil.firstname,
+        lastname: response.profil.lastname,
+      };
     } catch (error) {
       if (error instanceof ApiError && error.status === 401) {
         return null;
@@ -106,28 +119,51 @@ export const api = {
    * Login with credentials
    */
   login: async (credentials: { username: string; password: string }): Promise<User> => {
-    return fetchApi<User>(`${API_BASE}/api/auth/login`, 'POST', credentials);
+    const response = await fetchApi<{
+      statusCode: number;
+      message: string;
+      data: { username: string };
+    }>(`${API_BASE}/api/login`, 'POST', credentials);
+
+    // After login, fetch full profile
+    return api.getCurrentUser().then((user) => {
+      if (!user) throw new Error('Failed to fetch user after login');
+      return user;
+    });
   },
 
   /**
    * Register new user
    */
-  register: async (data: { username: string; email: string; password: string }): Promise<User> => {
-    return fetchApi<User>(`${API_BASE}/api/auth/register`, 'POST', data);
+  register: async (data: RegisterInfos): Promise<User> => {
+    const response = await fetchApi<{
+      statusCode: number;
+      message: string;
+      data: { firstname: string; lastname: string; username: string; email: string };
+      saveId: number;
+    }>(`${API_BASE}/api/register`, 'POST', data);
+
+    return {
+      id: response.saveId,
+      username: response.data.username,
+      email: response.data.email,
+      firstname: response.data.firstname,
+      lastname: response.data.lastname,
+    };
   },
 
   /**
    * Logout current user
    */
   logout: async (): Promise<void> => {
-    return fetchApi<void>(`${API_BASE}/api/auth/logout`, 'POST');
+    return fetchApi<void>(`${API_BASE}/api/logout`, 'POST');
   },
 
   /**
    * Update user profile
    */
   updateProfile: async (data: Partial<User>): Promise<User> => {
-    return fetchApi<User>(`${API_BASE}/api/edit`, 'POST', data);
+    return fetchApi<User>(`${API_BASE}/api/edit`, 'PUT', data);
   },
 
   /**
@@ -138,7 +174,7 @@ export const api = {
     newPassword: string;
     newPasswordConfirm: string;
   }): Promise<void> => {
-    return fetchApi<void>(`${API_BASE}/api/change-password`, 'POST', data);
+    return fetchApi<void>(`${API_BASE}/api/change-password`, 'PUT', data);
   },
 
   /**
@@ -153,29 +189,38 @@ export const api = {
       isCurrent?: boolean;
     }>;
   }> => {
-    return fetchApi<{
-      sessions: Array<{
-        jti: string;
-        createdAtMs: number;
-        expiresAtMs: number;
-        userAgent?: string;
-        isCurrent?: boolean;
-      }>;
+    const response = await fetchApi<{
+      statusCode: number;
+      message: string;
+      data: {
+        sessions: Array<{
+          jti: string;
+          createdAtMs: number;
+          expiresAtMs: number;
+          userAgent?: string;
+          isCurrent?: boolean;
+        }>;
+        currentJti: string | null;
+      };
     }>(`${API_BASE}/api/sessions`, 'GET');
+
+    return {
+      sessions: response.data.sessions,
+    };
   },
 
   /**
    * Revoke a specific session
    */
   revokeSession: async (jti: string): Promise<void> => {
-    return fetchApi<void>(`${API_BASE}/api/sessions/${jti}`, 'POST', { action: 'revoke' });
+    return fetchApi<void>(`${API_BASE}/api/sessions/${jti}`, 'DELETE');
   },
 
   /**
    * Revoke all other sessions except current
    */
   revokeOtherSessions: async (): Promise<void> => {
-    return fetchApi<void>(`${API_BASE}/api/sessions/revoke-all-others`, 'POST');
+    return fetchApi<void>(`${API_BASE}/api/sessions/others`, 'DELETE');
   },
 
   /**
@@ -189,6 +234,6 @@ export const api = {
    * Delete user account
    */
   deleteAccount: async (data: { password: string }): Promise<void> => {
-    return fetchApi<void>(`${API_BASE}/api/gdpr/delete`, 'POST', data);
+    return fetchApi<void>(`${API_BASE}/api/delete-account`, 'DELETE', data);
   },
 };

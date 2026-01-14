@@ -1,5 +1,6 @@
 import { loginSchema } from '@ft-transcendence/shared-types';
 import { useState, type FormEvent } from 'react';
+import { useNavigate } from 'react-router-dom';
 
 import { useAuth } from '../../hooks/useAuth';
 import { Button } from '../ui/Button';
@@ -15,15 +16,20 @@ import { Input } from '../ui/Input';
  */
 export function LoginForm() {
   const { login, isLoggingIn } = useAuth();
+  const navigate = useNavigate();
   const [formData, setFormData] = useState({
     username: '',
     password: '',
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [apiError, setApiError] = useState<string>('');
+  const [successMessage, setSuccessMessage] = useState<string>('');
 
-  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setErrors({});
+    setApiError('');
+    setSuccessMessage('');
 
     const result = loginSchema.safeParse(formData);
 
@@ -38,11 +44,31 @@ export function LoginForm() {
       return;
     }
 
-    login(result.data);
+    try {
+      await login(result.data);
+      setSuccessMessage(`Welcome back, ${result.data.username}!`);
+      setTimeout(() => {
+        navigate('/profile');
+      }, 1000);
+    } catch (error) {
+      setApiError(error instanceof Error ? error.message : 'Login failed. Please try again.');
+    }
   };
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
+      {apiError && (
+        <div className="p-3 rounded-md bg-red-50 border border-red-200 text-red-800 text-sm">
+          {apiError}
+        </div>
+      )}
+
+      {successMessage && (
+        <div className="p-3 rounded-md bg-green-50 border border-green-200 text-green-800 text-sm">
+          {successMessage}
+        </div>
+      )}
+
       <Input
         label="Username"
         type="text"
