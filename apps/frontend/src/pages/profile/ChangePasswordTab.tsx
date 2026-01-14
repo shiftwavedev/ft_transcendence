@@ -1,3 +1,4 @@
+import { changePasswordSchema } from '@ft-transcendence/shared-types';
 import { useMutation } from '@tanstack/react-query';
 import { type FormEvent, useState } from 'react';
 
@@ -5,6 +6,8 @@ import { Button } from '../../components/ui/Button.tsx';
 import { Card } from '../../components/ui/Card.tsx';
 import { Input } from '../../components/ui/Input.tsx';
 import { api } from '../../lib/api';
+import { ApiError } from '../../lib/apiError';
+import { zodErrorsToFieldErrors } from '../../lib/validation';
 
 /**
  * Change Password tab component
@@ -16,29 +19,35 @@ export function ChangePasswordTab() {
     newPasswordConfirm: '',
   });
   const [message, setMessage] = useState<{ text: string; isError: boolean } | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
 
   const changePasswordMutation = useMutation({
     mutationFn: api.changePassword,
     onSuccess: () => {
       setFormData({ oldPassword: '', newPassword: '', newPasswordConfirm: '' });
       setMessage({ text: 'Password changed successfully', isError: false });
+      setFieldErrors({});
     },
     onError: (error: Error) => {
-      setMessage({ text: error.message || 'Failed to change password', isError: true });
+      if (error instanceof ApiError && error.fieldErrors) {
+        setFieldErrors(error.fieldErrors);
+        setMessage({ text: 'Please fix the errors below', isError: true });
+      } else {
+        setMessage({ text: error.message || 'Failed to change password', isError: true });
+      }
     },
   });
 
   const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setMessage(null);
+    setFieldErrors({});
 
-    if (!formData.oldPassword || !formData.newPassword || !formData.newPasswordConfirm) {
-      setMessage({ text: 'All fields are required', isError: true });
-      return;
-    }
-
-    if (formData.newPassword !== formData.newPasswordConfirm) {
-      setMessage({ text: 'New passwords do not match', isError: true });
+    // Validate with Zod schema (includes password match validation)
+    const validation = changePasswordSchema.safeParse(formData);
+    if (!validation.success) {
+      setFieldErrors(zodErrorsToFieldErrors(validation.error));
+      setMessage({ text: 'Please fix the errors below', isError: true });
       return;
     }
 
@@ -66,6 +75,7 @@ export function ChangePasswordTab() {
           value={formData.oldPassword}
           onChange={(e) => setFormData({ ...formData, oldPassword: e.target.value })}
           fullWidth
+          error={fieldErrors.oldPassword}
         />
         <Input
           type="password"
@@ -73,6 +83,7 @@ export function ChangePasswordTab() {
           value={formData.newPassword}
           onChange={(e) => setFormData({ ...formData, newPassword: e.target.value })}
           fullWidth
+          error={fieldErrors.newPassword}
         />
         <Input
           type="password"
@@ -80,6 +91,7 @@ export function ChangePasswordTab() {
           value={formData.newPasswordConfirm}
           onChange={(e) => setFormData({ ...formData, newPasswordConfirm: e.target.value })}
           fullWidth
+          error={fieldErrors.newPasswordConfirm}
         />
         <Button
           type="submit"

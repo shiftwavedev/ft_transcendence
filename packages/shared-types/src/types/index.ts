@@ -1,24 +1,24 @@
-export interface ApiResponse<T = unknown> {
-  statusCode: number;
-  message?: string;
-  data?: T;
-  error?: string;
-}
+/**
+ * @file Type definitions for ft_transcendence
+ *
+ * This file contains:
+ * - Legacy interfaces still used by backend (JwtPayload, ProfilInfos, RefreshSessionInfo, etc.)
+ * - Modern Zod schemas and types (UserProfile, userProfileSchema)
+ * - GDPR export types
+ *
+ * @remarks New types should preferably be defined as Zod schemas in schemas/ directory
+ */
 
-export interface HelloResponse {
-  statusCode: number;
-  message: string;
-}
+import { z } from 'zod';
 
-// RegisterInfos and LoginInfos moved to schemas/auth.ts (Zod schemas)
+// =============================================================================
+// Authentication & JWT
+// =============================================================================
 
-export interface UserConsent {
-  id: number;
-  userId: number;
-  consentGiven: boolean;
-  consentDate: number;
-}
-
+/**
+ * JWT token payload structure
+ * Used in authentication middleware and token generation
+ */
 export interface JwtPayload {
   id: number;
   username: string;
@@ -28,6 +28,14 @@ export interface JwtPayload {
   exp?: number;
 }
 
+// =============================================================================
+// User Profile Types
+// =============================================================================
+
+/**
+ * User profile information (subset)
+ * Used in backend route handlers for database queries
+ */
 export interface ProfilInfos {
   firstname: string;
   lastname: string;
@@ -36,23 +44,45 @@ export interface ProfilInfos {
 }
 
 /**
- * User type for authenticated user data
- * Combines JwtPayload and ProfilInfos
+ * User profile type for frontend usage
+ * Represents the combined user data from profile API responses
+ *
+ * @see profileResponseSchema - Source schema for API validation
+ * @see mapToUserProfile - Transformation function in frontend/lib/api.ts
+ * @remarks This type combines data.id and profil.* fields from the API response
  */
-export interface User {
+export type UserProfile = {
   id: number;
   username: string;
   firstname: string;
   lastname: string;
   email: string;
-}
+};
 
-// EditProfileRequest, ChangePasswordRequest, DeleteAccountRequest moved to schemas/profile.ts (Zod schemas)
+/**
+ * Zod schema for UserProfile validation
+ * Provides runtime validation of user profile data
+ *
+ * @example
+ * const profile = userProfileSchema.parse(data); // Throws if invalid
+ * const result = userProfileSchema.safeParse(data); // Returns {success: boolean}
+ */
+export const userProfileSchema = z.object({
+  id: z.number(),
+  username: z.string(),
+  firstname: z.string(),
+  lastname: z.string(),
+  email: z.string(),
+});
 
-export interface AnonymizeRequest {
-  confirm: boolean;
-}
+// =============================================================================
+// Session Management
+// =============================================================================
 
+/**
+ * Refresh session information
+ * Used in backend database queries for session management
+ */
 export interface RefreshSessionInfo {
   id: number;
   jti: string;
@@ -63,27 +93,25 @@ export interface RefreshSessionInfo {
   isCurrent?: boolean;
 }
 
-export interface ViewDataResponse {
-  user: {
-    id: number;
-    firstname: string;
-    lastname: string;
-    username: string;
-    email: string;
-  };
-  refreshSessions: RefreshSessionInfo[];
+// =============================================================================
+// GDPR & Data Export
+// =============================================================================
+
+/**
+ * User consent record from database
+ * Tracks user's consent for privacy policy
+ */
+export interface UserConsent {
+  id: number;
+  userId: number;
+  consentGiven: boolean;
+  consentDate: number;
 }
 
-export interface SessionsResponse {
-  statusCode: number;
-  message?: string;
-  data?: {
-    sessions: RefreshSessionInfo[];
-    currentJti: string | null;
-  };
-  error?: string;
-}
-
+/**
+ * User profile for GDPR export
+ * Used in backend GDPR export utility
+ */
 export interface UserProfileExport {
   id: number;
   firstname: string;
@@ -93,6 +121,10 @@ export interface UserProfileExport {
   createdAt?: number;
 }
 
+/**
+ * Session export data
+ * Used in backend GDPR export utility
+ */
 export interface SessionExport {
   id: number;
   createdAtMs: number;
@@ -101,23 +133,24 @@ export interface SessionExport {
   isActive: boolean;
 }
 
+/**
+ * Consent export data
+ * Used in backend GDPR export utility
+ */
 export interface ConsentExport {
   id: number;
   consentGiven: boolean;
   consentDate: number;
 }
 
+/**
+ * Complete GDPR export data structure
+ * Contains all user data for GDPR compliance
+ */
 export interface GdprExportData {
   exportedAt: string;
   userId: number;
   profile: UserProfileExport;
   sessions: SessionExport[];
   consents: ConsentExport[];
-}
-
-export interface GdprExportResponse {
-  statusCode: number;
-  message?: string;
-  data?: GdprExportData;
-  error?: string;
 }

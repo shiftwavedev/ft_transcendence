@@ -1,15 +1,30 @@
 import type { JwtPayload, ProfilInfos, RefreshSessionInfo } from '@ft-transcendence/shared-types';
 import {
+  changePasswordResponseSchema,
   changePasswordSchema,
   deleteAccountSchema,
+  editProfileResponseSchema,
   editProfileSchema,
+  errorResponseSchema,
+  profileResponseSchema,
+  sessionsResponseSchema,
+  successResponseSchema,
 } from '@ft-transcendence/shared-types';
 import bcrypt from 'bcrypt';
 import type { FastifyInstance } from 'fastify';
 import type { ZodTypeProvider } from 'fastify-type-provider-zod';
+import { z } from 'zod';
 
 import { cookieBaseOptions } from '../utils/cookies.js';
 import { getBcryptSaltRounds } from '../utils/env.js';
+
+const revokeOtherSessionsResponseSchema = z.object({
+  statusCode: z.number(),
+  message: z.string(),
+  data: z.object({
+    revokedCount: z.number(),
+  }),
+});
 
 interface UserRecord {
   id: number;
@@ -21,31 +36,46 @@ interface UserRecord {
 }
 
 export async function registerProfileRoutes(fastify: FastifyInstance): Promise<void> {
-  fastify.get('/api/profile', { onRequest: [fastify.authenticate] }, async (request, reply) => {
-    const userId = (request.user as JwtPayload).id;
-    try {
-      const stmt = fastify.betterSqlite3.prepare('SELECT * FROM Users WHERE id = ?');
-      const profil = stmt.get(userId) as ProfilInfos;
-
-      return reply.send({
-        statusCode: 200,
-        message: `Profil de l'utilisateur ${userId}`,
-        data: request.user,
-        profil: {
-          firstname: profil.firstname,
-          lastname: profil.lastname,
-          username: profil.username,
-          email: profil.email,
+  fastify.withTypeProvider<ZodTypeProvider>().get(
+    '/api/profile',
+    {
+      onRequest: [fastify.authenticate],
+      schema: {
+        response: {
+          200: profileResponseSchema,
+          500: errorResponseSchema,
         },
-      });
-    } catch (error) {
-      fastify.log.error(error);
-      return reply.code(500).send({
-        statusCode: 500,
-        error: 'Internal server error',
-      });
+      },
+    },
+    async (request, reply) => {
+      const userId = (request.user as JwtPayload).id;
+      try {
+        const stmt = fastify.betterSqlite3.prepare('SELECT * FROM Users WHERE id = ?');
+        const profil = stmt.get(userId) as ProfilInfos;
+
+        return reply.send({
+          statusCode: 200,
+          message: `Profil de l'utilisateur ${userId}`,
+          data: {
+            id: userId,
+            username: (request.user as JwtPayload).username,
+          },
+          profil: {
+            firstname: profil.firstname,
+            lastname: profil.lastname,
+            username: profil.username,
+            email: profil.email ?? '',
+          },
+        });
+      } catch (error) {
+        fastify.log.error(error);
+        return reply.code(500).send({
+          statusCode: 500,
+          error: 'Internal server error',
+        });
+      }
     }
-  });
+  );
 
   fastify.withTypeProvider<ZodTypeProvider>().put(
     '/api/edit',
@@ -53,6 +83,12 @@ export async function registerProfileRoutes(fastify: FastifyInstance): Promise<v
       onRequest: [fastify.authenticate],
       schema: {
         body: editProfileSchema,
+        response: {
+          200: editProfileResponseSchema,
+          404: errorResponseSchema,
+          409: errorResponseSchema,
+          500: errorResponseSchema,
+        },
       },
     },
     async (request, reply) => {
@@ -167,6 +203,12 @@ export async function registerProfileRoutes(fastify: FastifyInstance): Promise<v
       onRequest: [fastify.authenticate],
       schema: {
         body: changePasswordSchema,
+        response: {
+          200: changePasswordResponseSchema,
+          400: errorResponseSchema,
+          404: errorResponseSchema,
+          500: errorResponseSchema,
+        },
       },
     },
     async (request, reply) => {
@@ -225,6 +267,12 @@ export async function registerProfileRoutes(fastify: FastifyInstance): Promise<v
       onRequest: [fastify.authenticate],
       schema: {
         body: deleteAccountSchema,
+        response: {
+          200: successResponseSchema,
+          400: errorResponseSchema,
+          404: errorResponseSchema,
+          500: errorResponseSchema,
+        },
       },
     },
     async (request, reply) => {
@@ -282,59 +330,79 @@ export async function registerProfileRoutes(fastify: FastifyInstance): Promise<v
     }
   );
 
-  fastify.get('/api/sessions', { onRequest: [fastify.authenticate] }, async (request, reply) => {
-    const userId = (request.user as JwtPayload).id;
-
-    try {
-      const refreshToken = request.cookies.refreshToken as string | undefined;
-      let currentJti: string | null = null;
-
-      if (refreshToken) {
-        try {
-          const payload = (await fastify.jwt.verify(refreshToken)) as JwtPayload & {
-            typ?: string;
-            jti?: string;
-          };
-          if (payload.typ === 'refresh' && payload.jti) {
-            currentJti = payload.jti;
-          }
-        } catch {
-          currentJti = null;
-        }
-      }
-
-      const now = Date.now();
-      const sessions = fastify.betterSqlite3
-        .prepare(
-          'SELECT id, jti, createdAtMs, expiresAtMs, revokedAtMs, userAgent FROM RefreshSessions WHERE userId = ? AND revokedAtMs IS NULL AND expiresAtMs > ? ORDER BY createdAtMs DESC'
-        )
-        .all(userId, now) as RefreshSessionInfo[];
-
-      const sessionsWithCurrent = sessions.map((session) => ({
-        ...session,
-        isCurrent: session.jti === currentJti,
-      }));
-
-      return reply.send({
-        statusCode: 200,
-        message: 'Sessions retrieved successfully',
-        data: {
-          sessions: sessionsWithCurrent,
-          currentJti,
+  fastify.withTypeProvider<ZodTypeProvider>().get(
+    '/api/sessions',
+    {
+      onRequest: [fastify.authenticate],
+      schema: {
+        response: {
+          200: sessionsResponseSchema,
+          500: errorResponseSchema,
         },
-      });
-    } catch (error) {
-      fastify.log.error(error);
-      return reply.code(500).send({
-        statusCode: 500,
-        error: 'Internal server error',
-      });
-    }
-  });
+      },
+    },
+    async (request, reply) => {
+      const userId = (request.user as JwtPayload).id;
 
-  fastify.delete(
+      try {
+        const refreshToken = request.cookies.refreshToken as string | undefined;
+        let currentJti: string | null = null;
+
+        if (refreshToken) {
+          try {
+            const payload = (await fastify.jwt.verify(refreshToken)) as JwtPayload & {
+              typ?: string;
+              jti?: string;
+            };
+            if (payload.typ === 'refresh' && payload.jti) {
+              currentJti = payload.jti;
+            }
+          } catch {
+            currentJti = null;
+          }
+        }
+
+        const now = Date.now();
+        const sessions = fastify.betterSqlite3
+          .prepare(
+            'SELECT id, jti, createdAtMs, expiresAtMs, revokedAtMs, userAgent FROM RefreshSessions WHERE userId = ? AND revokedAtMs IS NULL AND expiresAtMs > ? ORDER BY createdAtMs DESC'
+          )
+          .all(userId, now) as RefreshSessionInfo[];
+
+        const sessionsWithCurrent = sessions.map((session) => ({
+          ...session,
+          isCurrent: session.jti === currentJti,
+        }));
+
+        return reply.send({
+          statusCode: 200,
+          message: 'Sessions retrieved successfully',
+          data: {
+            sessions: sessionsWithCurrent,
+            currentJti,
+          },
+        });
+      } catch (error) {
+        fastify.log.error(error);
+        return reply.code(500).send({
+          statusCode: 500,
+          error: 'Internal server error',
+        });
+      }
+    }
+  );
+  fastify.withTypeProvider<ZodTypeProvider>().delete(
     '/api/sessions/others',
-    { onRequest: [fastify.authenticate] },
+    {
+      onRequest: [fastify.authenticate],
+      schema: {
+        response: {
+          200: revokeOtherSessionsResponseSchema,
+          400: errorResponseSchema,
+          500: errorResponseSchema,
+        },
+      },
+    },
     async (request, reply) => {
       const userId = (request.user as JwtPayload).id;
 
@@ -386,9 +454,19 @@ export async function registerProfileRoutes(fastify: FastifyInstance): Promise<v
     }
   );
 
-  fastify.delete<{ Params: { jti: string } }>(
+  fastify.withTypeProvider<ZodTypeProvider>().delete<{ Params: { jti: string } }>(
     '/api/sessions/:jti',
-    { onRequest: [fastify.authenticate] },
+    {
+      onRequest: [fastify.authenticate],
+      schema: {
+        response: {
+          200: successResponseSchema,
+          400: errorResponseSchema,
+          404: errorResponseSchema,
+          500: errorResponseSchema,
+        },
+      },
+    },
     async (request, reply) => {
       const userId = (request.user as JwtPayload).id;
       const { jti } = request.params;

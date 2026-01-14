@@ -1,21 +1,19 @@
+import { editProfileSchema, type UserProfile } from '@ft-transcendence/shared-types';
 import { useMutation } from '@tanstack/react-query';
 import { type FormEvent, useState } from 'react';
 
 import { Button } from '../../components/ui/Button.tsx';
 import { Card } from '../../components/ui/Card.tsx';
 import { Input } from '../../components/ui/Input.tsx';
-import type { useAuth } from '../../hooks/useAuth';
 import { api } from '../../lib/api';
+import { ApiError } from '../../lib/apiError';
 import { queryClient } from '../../lib/queryClient';
+import { zodErrorsToFieldErrors } from '../../lib/validation';
 
 /**
  * Personal Information tab component
  */
-export function PersonalInformationTab({
-  user,
-}: {
-  user: NonNullable<ReturnType<typeof useAuth>['user']>;
-}) {
+export function PersonalInformationTab({ user }: { user: UserProfile }) {
   const [formData, setFormData] = useState({
     firstname: user?.firstname || '',
     lastname: user?.lastname || '',
@@ -23,6 +21,7 @@ export function PersonalInformationTab({
     email: user?.email || '',
   });
   const [message, setMessage] = useState<{ text: string; isError: boolean } | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
 
   const updateProfileMutation = useMutation({
     mutationFn: api.updateProfile,
@@ -35,15 +34,22 @@ export function PersonalInformationTab({
         email: userData.email,
       });
       setMessage({ text: 'Profile updated successfully', isError: false });
+      setFieldErrors({});
     },
     onError: (error: Error) => {
-      setMessage({ text: error.message || 'Failed to update profile', isError: true });
+      if (error instanceof ApiError && error.fieldErrors) {
+        setFieldErrors(error.fieldErrors);
+        setMessage({ text: 'Please fix the errors below', isError: true });
+      } else {
+        setMessage({ text: error.message || 'Failed to update profile', isError: true });
+      }
     },
   });
 
   const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setMessage(null);
+    setFieldErrors({});
 
     const changes: Partial<typeof formData> = {};
     if (formData.firstname !== user?.firstname) changes.firstname = formData.firstname;
@@ -53,6 +59,14 @@ export function PersonalInformationTab({
 
     if (Object.keys(changes).length === 0) {
       setMessage({ text: 'No changes to save', isError: true });
+      return;
+    }
+
+    // Validate only the changed fields
+    const validation = editProfileSchema.safeParse(changes);
+    if (!validation.success) {
+      setFieldErrors(zodErrorsToFieldErrors(validation.error));
+      setMessage({ text: 'Please fix the errors below', isError: true });
       return;
     }
 
@@ -76,6 +90,7 @@ export function PersonalInformationTab({
           value={formData.firstname}
           onChange={(e) => setFormData({ ...formData, firstname: e.target.value })}
           fullWidth
+          error={fieldErrors.firstname}
         />
         <Input
           type="text"
@@ -83,6 +98,7 @@ export function PersonalInformationTab({
           value={formData.lastname}
           onChange={(e) => setFormData({ ...formData, lastname: e.target.value })}
           fullWidth
+          error={fieldErrors.lastname}
         />
         <Input
           type="text"
@@ -90,6 +106,7 @@ export function PersonalInformationTab({
           value={formData.username}
           onChange={(e) => setFormData({ ...formData, username: e.target.value })}
           fullWidth
+          error={fieldErrors.username}
         />
         <Input
           type="email"
@@ -97,6 +114,7 @@ export function PersonalInformationTab({
           value={formData.email}
           onChange={(e) => setFormData({ ...formData, email: e.target.value })}
           fullWidth
+          error={fieldErrors.email}
         />
         <Button
           type="submit"

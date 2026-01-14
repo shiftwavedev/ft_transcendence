@@ -1,7 +1,14 @@
 import { randomUUID } from 'node:crypto';
 
 import type { JwtPayload } from '@ft-transcendence/shared-types';
-import { loginSchema, registerSchema } from '@ft-transcendence/shared-types';
+import {
+  errorResponseSchema,
+  loginResponseSchema,
+  loginSchema,
+  registerResponseSchema,
+  registerSchema,
+  successResponseSchema,
+} from '@ft-transcendence/shared-types';
 import bcrypt from 'bcrypt';
 import type { FastifyInstance } from 'fastify';
 import type { ZodTypeProvider } from 'fastify-type-provider-zod';
@@ -30,6 +37,11 @@ export async function registerAuthRoutes(fastify: FastifyInstance): Promise<void
     {
       schema: {
         body: loginSchema,
+        response: {
+          200: loginResponseSchema,
+          401: errorResponseSchema,
+          500: errorResponseSchema,
+        },
       },
     },
     async (request, reply) => {
@@ -113,118 +125,149 @@ export async function registerAuthRoutes(fastify: FastifyInstance): Promise<void
     }
   );
 
-  fastify.post('/api/refresh', async (request, reply) => {
-    try {
-      const rt = request.cookies.refreshToken as string | undefined;
-      if (!rt) return reply.code(401).send({ statusCode: 401, error: 'Unauthorized' });
+  fastify.withTypeProvider<ZodTypeProvider>().post(
+    '/api/refresh',
+    {
+      schema: {
+        response: {
+          200: successResponseSchema,
+          401: errorResponseSchema,
+        },
+      },
+    },
+    async (request, reply) => {
+      try {
+        const rt = request.cookies.refreshToken as string | undefined;
+        if (!rt) return reply.code(401).send({ statusCode: 401, error: 'Unauthorized' });
 
-      const payload = (await fastify.jwt.verify(rt)) as JwtPayload & { typ?: string; jti?: string };
-      if (payload.typ !== 'refresh' || !payload.jti) {
-        return reply.code(401).send({ statusCode: 401, error: 'Unauthorized' });
-      }
+        const payload = (await fastify.jwt.verify(rt)) as JwtPayload & {
+          typ?: string;
+          jti?: string;
+        };
+        if (payload.typ !== 'refresh' || !payload.jti) {
+          return reply.code(401).send({ statusCode: 401, error: 'Unauthorized' });
+        }
 
-      const tokenHash = sha256Hex(rt);
-      const session = fastify.betterSqlite3
-        .prepare(
-          'SELECT userId, revokedAtMs, expiresAtMs FROM RefreshSessions WHERE tokenHash = ? LIMIT 1'
-        )
-        .get(tokenHash) as
-        | { userId: number; revokedAtMs: number | null; expiresAtMs: number }
-        | undefined;
-
-      if (!session || session.userId !== payload.id) {
-        return reply.code(401).send({ statusCode: 401, error: 'Unauthorized' });
-      }
-      if (session.revokedAtMs || session.expiresAtMs <= Date.now()) {
-        return reply.code(401).send({ statusCode: 401, error: 'Unauthorized' });
-      }
-
-      const now = Date.now();
-      const accessExpiresAtMs = now + (durationToMs(ACCESS_TOKEN_TTL) ?? 15 * 60 * 1000);
-      const refreshExpiresAtMs = now + (durationToMs(REFRESH_TOKEN_TTL) ?? 7 * 24 * 60 * 60 * 1000);
-
-      const newJti = randomUUID();
-      const newAccessPayload = {
-        id: payload.id,
-        username: payload.username,
-        typ: 'access' as const,
-      };
-      const newAuthToken = await reply.jwtSign(newAccessPayload, { expiresIn: ACCESS_TOKEN_TTL });
-
-      const newRefreshPayload = {
-        id: payload.id,
-        username: payload.username,
-        typ: 'refresh' as const,
-        jti: newJti,
-      };
-      const newRefreshToken = await reply.jwtSign(newRefreshPayload, {
-        expiresIn: REFRESH_TOKEN_TTL,
-      });
-      const newRefreshHash = sha256Hex(newRefreshToken);
-      const userAgent = getHeaderString(request.headers['user-agent']) || null;
-
-      const tx = fastify.betterSqlite3.transaction(() => {
-        fastify.betterSqlite3
-          .prepare(
-            'INSERT INTO RefreshSessions (userId, jti, tokenHash, expiresAtMs, createdAtMs, userAgent) VALUES (?, ?, ?, ?, ?, ?)'
-          )
-          .run(payload.id, newJti, newRefreshHash, refreshExpiresAtMs, now, userAgent);
-        fastify.betterSqlite3
-          .prepare('UPDATE RefreshSessions SET revokedAtMs = ? WHERE tokenHash = ?')
-          .run(now, tokenHash);
-      });
-      tx();
-
-      reply.setCookie('authToken', newAuthToken, {
-        ...cookieBaseOptions(),
-        signed: true,
-        expires: new Date(accessExpiresAtMs),
-      });
-      reply.setCookie('refreshToken', newRefreshToken, {
-        ...cookieBaseOptions(),
-        signed: false,
-        expires: new Date(refreshExpiresAtMs),
-      });
-
-      return reply.send({ statusCode: 200, message: 'Refreshed' });
-    } catch (error) {
-      fastify.log.error(error);
-      return reply.code(401).send({ statusCode: 401, error: 'Unauthorized' });
-    }
-  });
-
-  fastify.post('/api/logout', async (request, reply) => {
-    try {
-      const rt = request.cookies.refreshToken as string | undefined;
-      if (rt) {
         const tokenHash = sha256Hex(rt);
-        fastify.betterSqlite3
+        const session = fastify.betterSqlite3
           .prepare(
-            'UPDATE RefreshSessions SET revokedAtMs = ? WHERE tokenHash = ? AND revokedAtMs IS NULL'
+            'SELECT userId, revokedAtMs, expiresAtMs FROM RefreshSessions WHERE tokenHash = ? LIMIT 1'
           )
-          .run(Date.now(), tokenHash);
-      }
-    } catch (error) {
-      fastify.log.error(error);
-    }
+          .get(tokenHash) as
+          | { userId: number; revokedAtMs: number | null; expiresAtMs: number }
+          | undefined;
 
-    const base = cookieBaseOptions();
-    reply.clearCookie('authToken', { ...base, signed: true });
-    reply.clearCookie('refreshToken', { ...base, signed: false });
-    reply.clearCookie('csrfToken', {
-      path: '/',
-      httpOnly: false,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'lax',
-    });
-    return reply.send({ statusCode: 200, message: 'Logged out' });
-  });
+        if (!session || session.userId !== payload.id) {
+          return reply.code(401).send({ statusCode: 401, error: 'Unauthorized' });
+        }
+        if (session.revokedAtMs || session.expiresAtMs <= Date.now()) {
+          return reply.code(401).send({ statusCode: 401, error: 'Unauthorized' });
+        }
+
+        const now = Date.now();
+        const accessExpiresAtMs = now + (durationToMs(ACCESS_TOKEN_TTL) ?? 15 * 60 * 1000);
+        const refreshExpiresAtMs =
+          now + (durationToMs(REFRESH_TOKEN_TTL) ?? 7 * 24 * 60 * 60 * 1000);
+
+        const newJti = randomUUID();
+        const newAccessPayload = {
+          id: payload.id,
+          username: payload.username,
+          typ: 'access' as const,
+        };
+        const newAuthToken = await reply.jwtSign(newAccessPayload, { expiresIn: ACCESS_TOKEN_TTL });
+
+        const newRefreshPayload = {
+          id: payload.id,
+          username: payload.username,
+          typ: 'refresh' as const,
+          jti: newJti,
+        };
+        const newRefreshToken = await reply.jwtSign(newRefreshPayload, {
+          expiresIn: REFRESH_TOKEN_TTL,
+        });
+        const newRefreshHash = sha256Hex(newRefreshToken);
+        const userAgent = getHeaderString(request.headers['user-agent']) || null;
+
+        const tx = fastify.betterSqlite3.transaction(() => {
+          fastify.betterSqlite3
+            .prepare(
+              'INSERT INTO RefreshSessions (userId, jti, tokenHash, expiresAtMs, createdAtMs, userAgent) VALUES (?, ?, ?, ?, ?, ?)'
+            )
+            .run(payload.id, newJti, newRefreshHash, refreshExpiresAtMs, now, userAgent);
+          fastify.betterSqlite3
+            .prepare('UPDATE RefreshSessions SET revokedAtMs = ? WHERE tokenHash = ?')
+            .run(now, tokenHash);
+        });
+        tx();
+
+        reply.setCookie('authToken', newAuthToken, {
+          ...cookieBaseOptions(),
+          signed: true,
+          expires: new Date(accessExpiresAtMs),
+        });
+        reply.setCookie('refreshToken', newRefreshToken, {
+          ...cookieBaseOptions(),
+          signed: false,
+          expires: new Date(refreshExpiresAtMs),
+        });
+
+        return reply.send({ statusCode: 200, message: 'Refreshed' });
+      } catch (error) {
+        fastify.log.error(error);
+        return reply.code(401).send({ statusCode: 401, error: 'Unauthorized' });
+      }
+    }
+  );
+
+  fastify.withTypeProvider<ZodTypeProvider>().post(
+    '/api/logout',
+    {
+      schema: {
+        response: {
+          200: successResponseSchema,
+        },
+      },
+    },
+    async (request, reply) => {
+      try {
+        const rt = request.cookies.refreshToken as string | undefined;
+        if (rt) {
+          const tokenHash = sha256Hex(rt);
+          fastify.betterSqlite3
+            .prepare(
+              'UPDATE RefreshSessions SET revokedAtMs = ? WHERE tokenHash = ? AND revokedAtMs IS NULL'
+            )
+            .run(Date.now(), tokenHash);
+        }
+      } catch (error) {
+        fastify.log.error(error);
+      }
+
+      const base = cookieBaseOptions();
+      reply.clearCookie('authToken', { ...base, signed: true });
+      reply.clearCookie('refreshToken', { ...base, signed: false });
+      reply.clearCookie('csrfToken', {
+        path: '/',
+        httpOnly: false,
+        secure: process.env.NODE_ENV === 'production',
+        sameSite: 'lax',
+      });
+      return reply.send({ statusCode: 200, message: 'Logged out' });
+    }
+  );
 
   fastify.withTypeProvider<ZodTypeProvider>().post(
     '/api/register',
     {
       schema: {
         body: registerSchema,
+        response: {
+          200: registerResponseSchema,
+          400: errorResponseSchema,
+          409: errorResponseSchema,
+          500: errorResponseSchema,
+        },
       },
     },
     async (request, reply) => {

@@ -1,3 +1,4 @@
+import { deleteAccountSchema } from '@ft-transcendence/shared-types';
 import { useMutation } from '@tanstack/react-query';
 import { type FormEvent, useState } from 'react';
 
@@ -6,6 +7,8 @@ import { Card } from '../../components/ui/Card.tsx';
 import { Input } from '../../components/ui/Input.tsx';
 import { useAuth } from '../../hooks/useAuth';
 import { api } from '../../lib/api';
+import { ApiError } from '../../lib/apiError';
+import { zodErrorsToFieldErrors } from '../../lib/validation';
 
 /**
  * Delete Account tab component
@@ -13,6 +16,7 @@ import { api } from '../../lib/api';
 export function DeleteAccountTab() {
   const [password, setPassword] = useState('');
   const [message, setMessage] = useState<{ text: string; isError: boolean } | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const { logout } = useAuth();
 
   const deleteAccountMutation = useMutation({
@@ -24,16 +28,25 @@ export function DeleteAccountTab() {
       }, 1500);
     },
     onError: (error: Error) => {
-      setMessage({ text: error.message || 'Failed to delete account', isError: true });
+      if (error instanceof ApiError && error.fieldErrors) {
+        setFieldErrors(error.fieldErrors);
+        setMessage({ text: 'Please fix the errors below', isError: true });
+      } else {
+        setMessage({ text: error.message || 'Failed to delete account', isError: true });
+      }
     },
   });
 
   const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setMessage(null);
+    setFieldErrors({});
 
-    if (!password.trim()) {
-      setMessage({ text: 'Password is required', isError: true });
+    // Validate with Zod schema
+    const validation = deleteAccountSchema.safeParse({ password });
+    if (!validation.success) {
+      setFieldErrors(zodErrorsToFieldErrors(validation.error));
+      setMessage({ text: 'Please fix the errors below', isError: true });
       return;
     }
 
@@ -76,6 +89,7 @@ export function DeleteAccountTab() {
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           fullWidth
+          error={fieldErrors.password}
         />
         <Button type="submit" variant="danger" fullWidth disabled={deleteAccountMutation.isPending}>
           {deleteAccountMutation.isPending ? 'Deleting...' : 'Delete My Account'}

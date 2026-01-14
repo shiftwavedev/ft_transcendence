@@ -150,6 +150,9 @@ importers:
       react-router-dom:
         specifier: 7.12.0
         version: 7.12.0(react-dom@19.2.3(react@19.2.3))(react@19.2.3)
+      zod:
+        specifier: 4.3.5
+        version: 4.3.5
     devDependencies:
       '@ft-transcendence/tsconfig':
         specifier: workspace:*

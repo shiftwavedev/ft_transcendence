@@ -1,4 +1,4 @@
-import type { RegisterInfos, User } from '@ft-transcendence/shared-types';
+import type { RegisterInfos, UserProfile } from '@ft-transcendence/shared-types';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { createContext, type ReactNode } from 'react';
 
@@ -6,7 +6,7 @@ import { api } from '../lib/api';
 import { queryClient } from '../lib/queryClient';
 
 interface AuthContextType {
-  user: User | null | undefined;
+  user: UserProfile | null | undefined;
   isLoading: boolean;
   isAuthenticated: boolean;
   login: (credentials: { username: string; password: string }) => Promise<void>;

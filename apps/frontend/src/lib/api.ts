@@ -1,19 +1,44 @@
-import type { RegisterInfos, User } from '@ft-transcendence/shared-types';
+import type { RegisterInfos, UserProfile } from '@ft-transcendence/shared-types';
+import {
+  gdprExportResponseSchema,
+  loginResponseSchema,
+  profileResponseSchema,
+  registerResponseSchema,
+  sessionsResponseSchema,
+  successResponseSchema,
+  userProfileSchema,
+} from '@ft-transcendence/shared-types';
+
+import { ApiError, fetchValidated } from './apiError';
 
 const API_BASE = import.meta.env.VITE_API_BASE || 'http://localhost:8000';
 
+// Re-export ApiError for backward compatibility
+export { ApiError };
+
 /**
- * API Error class for typed error handling
+ * Map profile API response to UserProfile
+ *
+ * @remarks Backend returns split structure: {data: {id, username}, profil: {firstname, lastname, username, email}}
+ * This function merges them into a single UserProfile object for frontend usage
+ *
+ * @param response - Profile response from backend
+ * @returns Validated UserProfile object
  */
-export class ApiError extends Error {
-  constructor(
-    message: string,
-    public status: number,
-    public data?: unknown
-  ) {
-    super(message);
-    this.name = 'ApiError';
-  }
+function mapToUserProfile(response: {
+  data: { id: number; username: string };
+  profil: { firstname: string; lastname: string; username: string; email: string };
+}): UserProfile {
+  const profile: UserProfile = {
+    id: response.data.id,
+    username: response.profil.username,
+    firstname: response.profil.firstname,
+    lastname: response.profil.lastname,
+    email: response.profil.email,
+  };
+
+  // Runtime validation with Zod
+  return userProfileSchema.parse(profile);
 }
 
 /**
@@ -40,73 +65,18 @@ async function getOrFetchCsrfToken(): Promise<string | undefined> {
   return getCookie('csrfToken');
 }
 
-/**
- * Generic fetch helper with proper error handling
- */
-async function fetchApi<T>(
-  url: string,
-  method: 'GET' | 'POST' | 'PUT' | 'DELETE' = 'GET',
-  body?: unknown
-): Promise<T> {
-  const init: RequestInit = {
-    method,
-    credentials: 'include',
-  };
-
-  const headers: Record<string, string> = {};
-
-  if (method === 'POST' || method === 'PUT' || method === 'DELETE') {
-    const csrfToken = await getOrFetchCsrfToken();
-    if (csrfToken) {
-      headers['X-CSRF-Token'] = csrfToken;
-    }
-
-    if (body instanceof FormData) {
-      init.body = body as BodyInit;
-    } else if (body !== undefined) {
-      headers['Content-Type'] = 'application/json';
-      init.body = JSON.stringify(body);
-    }
-  }
-
-  if (Object.keys(headers).length > 0) {
-    init.headers = headers;
-  }
-
-  const response = await fetch(url, init);
-  const data = await response.json().catch(() => null);
-
-  if (!response.ok) {
-    throw new ApiError(
-      data?.message || `HTTP error! status: ${response.status}`,
-      response.status,
-      data
-    );
-  }
-
-  return data;
-}
-
 export const api = {
   /**
    * Get current authenticated user
    */
-  getCurrentUser: async (): Promise<User | null> => {
+  getCurrentUser: async (): Promise<UserProfile | null> => {
     try {
-      const response = await fetchApi<{
-        statusCode: number;
-        message: string;
-        data: { id: number; username: string };
-        profil: { firstname: string; lastname: string; username: string; email: string };
-      }>(`${API_BASE}/api/profile`);
+      const response = await fetchValidated(`${API_BASE}/api/profile`, profileResponseSchema, {
+        method: 'GET',
+        credentials: 'include',
+      });
 
-      return {
-        id: response.data.id,
-        username: response.profil.username,
-        email: response.profil.email,
-        firstname: response.profil.firstname,
-        lastname: response.profil.lastname,
-      };
+      return mapToUserProfile(response);
     } catch (error) {
       if (error instanceof ApiError && error.status === 401) {
         return null;
@@ -118,52 +88,79 @@ export const api = {
   /**
    * Login with credentials
    */
-  login: async (credentials: { username: string; password: string }): Promise<User> => {
-    const response = await fetchApi<{
-      statusCode: number;
-      message: string;
-      data: { username: string };
-    }>(`${API_BASE}/api/login`, 'POST', credentials);
+  login: async (credentials: { username: string; password: string }): Promise<UserProfile> => {
+    const csrfToken = await getOrFetchCsrfToken();
+
+    await fetchValidated(`${API_BASE}/api/login`, loginResponseSchema, {
+      method: 'POST',
+      credentials: 'include',
+      headers: {
+        'Content-Type': 'application/json',
+        ...(csrfToken && { 'X-CSRF-Token': csrfToken }),
+      },
+      body: JSON.stringify(credentials),
+    });
 
     // After login, fetch full profile
-    return api.getCurrentUser().then((user) => {
-      if (!user) throw new Error('Failed to fetch user after login');
-      return user;
-    });
+    const user = await api.getCurrentUser();
+    if (!user) throw new Error('Failed to fetch user after login');
+    return user;
   },
 
   /**
    * Register new user
    */
-  register: async (data: RegisterInfos): Promise<User> => {
-    const response = await fetchApi<{
-      statusCode: number;
-      message: string;
-      data: { firstname: string; lastname: string; username: string; email: string };
-      saveId: number;
-    }>(`${API_BASE}/api/register`, 'POST', data);
+  register: async (data: RegisterInfos): Promise<UserProfile> => {
+    const csrfToken = await getOrFetchCsrfToken();
 
-    return {
-      id: response.saveId,
-      username: response.data.username,
-      email: response.data.email,
-      firstname: response.data.firstname,
-      lastname: response.data.lastname,
-    };
+    await fetchValidated(`${API_BASE}/api/register`, registerResponseSchema, {
+      method: 'POST',
+      credentials: 'include',
+      headers: {
+        'Content-Type': 'application/json',
+        ...(csrfToken && { 'X-CSRF-Token': csrfToken }),
+      },
+      body: JSON.stringify(data),
+    });
+
+    // After registration, fetch the complete user profile
+    const user = await api.getCurrentUser();
+    if (!user) throw new Error('Failed to fetch user after registration');
+    return user;
   },
 
   /**
    * Logout current user
    */
   logout: async (): Promise<void> => {
-    return fetchApi<void>(`${API_BASE}/api/logout`, 'POST');
+    const csrfToken = await getOrFetchCsrfToken();
+
+    await fetchValidated(`${API_BASE}/api/logout`, successResponseSchema, {
+      method: 'POST',
+      credentials: 'include',
+      headers: {
+        ...(csrfToken && { 'X-CSRF-Token': csrfToken }),
+      },
+    });
   },
 
   /**
    * Update user profile
    */
-  updateProfile: async (data: Partial<User>): Promise<User> => {
-    return fetchApi<User>(`${API_BASE}/api/edit`, 'PUT', data);
+  updateProfile: async (data: Partial<UserProfile>): Promise<UserProfile> => {
+    const csrfToken = await getOrFetchCsrfToken();
+
+    const response = await fetchValidated(`${API_BASE}/api/edit`, profileResponseSchema, {
+      method: 'PUT',
+      credentials: 'include',
+      headers: {
+        'Content-Type': 'application/json',
+        ...(csrfToken && { 'X-CSRF-Token': csrfToken }),
+      },
+      body: JSON.stringify(data),
+    });
+
+    return mapToUserProfile(response);
   },
 
   /**
@@ -174,7 +171,17 @@ export const api = {
     newPassword: string;
     newPasswordConfirm: string;
   }): Promise<void> => {
-    return fetchApi<void>(`${API_BASE}/api/change-password`, 'PUT', data);
+    const csrfToken = await getOrFetchCsrfToken();
+
+    await fetchValidated(`${API_BASE}/api/change-password`, successResponseSchema, {
+      method: 'PUT',
+      credentials: 'include',
+      headers: {
+        'Content-Type': 'application/json',
+        ...(csrfToken && { 'X-CSRF-Token': csrfToken }),
+      },
+      body: JSON.stringify(data),
+    });
   },
 
   /**
@@ -182,27 +189,19 @@ export const api = {
    */
   getSessions: async (): Promise<{
     sessions: Array<{
+      id: number;
       jti: string;
       createdAtMs: number;
       expiresAtMs: number;
-      userAgent?: string;
+      revokedAtMs: number | null;
+      userAgent?: string | null;
       isCurrent?: boolean;
     }>;
   }> => {
-    const response = await fetchApi<{
-      statusCode: number;
-      message: string;
-      data: {
-        sessions: Array<{
-          jti: string;
-          createdAtMs: number;
-          expiresAtMs: number;
-          userAgent?: string;
-          isCurrent?: boolean;
-        }>;
-        currentJti: string | null;
-      };
-    }>(`${API_BASE}/api/sessions`, 'GET');
+    const response = await fetchValidated(`${API_BASE}/api/sessions`, sessionsResponseSchema, {
+      method: 'GET',
+      credentials: 'include',
+    });
 
     return {
       sessions: response.data.sessions,
@@ -213,27 +212,57 @@ export const api = {
    * Revoke a specific session
    */
   revokeSession: async (jti: string): Promise<void> => {
-    return fetchApi<void>(`${API_BASE}/api/sessions/${jti}`, 'DELETE');
+    const csrfToken = await getOrFetchCsrfToken();
+
+    await fetchValidated(`${API_BASE}/api/sessions/${jti}`, successResponseSchema, {
+      method: 'DELETE',
+      credentials: 'include',
+      headers: {
+        ...(csrfToken && { 'X-CSRF-Token': csrfToken }),
+      },
+    });
   },
 
   /**
    * Revoke all other sessions except current
    */
   revokeOtherSessions: async (): Promise<void> => {
-    return fetchApi<void>(`${API_BASE}/api/sessions/others`, 'DELETE');
+    const csrfToken = await getOrFetchCsrfToken();
+
+    await fetchValidated(`${API_BASE}/api/sessions/others`, successResponseSchema, {
+      method: 'DELETE',
+      credentials: 'include',
+      headers: {
+        ...(csrfToken && { 'X-CSRF-Token': csrfToken }),
+      },
+    });
   },
 
   /**
    * Export user data (GDPR)
    */
   exportUserData: async (): Promise<unknown> => {
-    return fetchApi<unknown>(`${API_BASE}/api/gdpr/export`, 'GET');
+    const response = await fetchValidated(`${API_BASE}/api/gdpr/export`, gdprExportResponseSchema, {
+      method: 'GET',
+      credentials: 'include',
+    });
+    return response.data;
   },
 
   /**
    * Delete user account
    */
   deleteAccount: async (data: { password: string }): Promise<void> => {
-    return fetchApi<void>(`${API_BASE}/api/delete-account`, 'DELETE', data);
+    const csrfToken = await getOrFetchCsrfToken();
+
+    await fetchValidated(`${API_BASE}/api/delete-account`, successResponseSchema, {
+      method: 'DELETE',
+      credentials: 'include',
+      headers: {
+        'Content-Type': 'application/json',
+        ...(csrfToken && { 'X-CSRF-Token': csrfToken }),
+      },
+      body: JSON.stringify(data),
+    });
   },
 };

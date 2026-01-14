@@ -1,12 +1,26 @@
-import type { GdprExportResponse, JwtPayload } from '@ft-transcendence/shared-types';
+import type { JwtPayload } from '@ft-transcendence/shared-types';
+import {
+  errorResponseSchema,
+  gdprExportResponseSchema,
+  type GdprExportResponse,
+} from '@ft-transcendence/shared-types';
 import type { FastifyInstance } from 'fastify';
+import type { ZodTypeProvider } from 'fastify-type-provider-zod';
 
 import { exportAllUserData } from '../utils/gdpr-export.js';
 
 export async function registerGdprRoutes(fastify: FastifyInstance): Promise<void> {
-  fastify.get<{ Reply: GdprExportResponse }>(
+  fastify.withTypeProvider<ZodTypeProvider>().get<{ Reply: GdprExportResponse }>(
     '/api/gdpr/export',
-    { onRequest: [fastify.authenticate] },
+    {
+      onRequest: [fastify.authenticate],
+      schema: {
+        response: {
+          200: gdprExportResponseSchema,
+          500: errorResponseSchema,
+        },
+      },
+    },
     async (request, reply) => {
       const userId = (request.user as JwtPayload).id;
 
@@ -22,7 +36,14 @@ export async function registerGdprRoutes(fastify: FastifyInstance): Promise<void
         fastify.log.error(error);
         return reply.code(500).send({
           statusCode: 500,
-          error: 'Internal server error',
+          message: 'Failed to export user data',
+          data: {
+            exportedAt: new Date().toISOString(),
+            userId,
+            profile: {} as never,
+            sessions: [],
+            consents: [],
+          },
         });
       }
     }

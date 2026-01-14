@@ -21,7 +21,6 @@ export function LanguageSwitcher({ className = '' }: { className?: string }) {
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const { language, setLanguage } = useTranslation();
-  const currentLanguage = LANGUAGES.find((lang) => lang.code === language) ?? LANGUAGES[0]!;
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -30,9 +29,14 @@ export function LanguageSwitcher({ className = '' }: { className?: string }) {
       }
     };
 
-    document.addEventListener('click', handleClickOutside);
-    return () => document.removeEventListener('click', handleClickOutside);
-  }, []);
+    if (isOpen) {
+      document.addEventListener('mousedown', handleClickOutside);
+    }
+
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, [isOpen]);
 
   const handleLanguageChange = (lang: Language) => {
     setLanguage(lang);
