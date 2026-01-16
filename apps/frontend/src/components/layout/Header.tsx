@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react';
 
 interface HeaderProps {
-  title: string;
-  subtitle?: string;
+  title: ReactNode;
+  subtitle?: ReactNode;
   level?: 1 | 2 | 3 | 4 | 5 | 6;
   className?: string;
   children?: ReactNode;
@@ -20,11 +20,18 @@ const SIZE_CLASSES = {
 /**
  * Reusable header component with configurable heading level
  */
-export function Header({ title, subtitle, level = 1, className = '', children }: HeaderProps) {
+export function Header({
+  title,
+  subtitle,
+  level = 1,
+  className = '',
+  headingClassName = '',
+  children,
+}: HeaderProps & { headingClassName?: string }) {
   const sizeClass = SIZE_CLASSES[level];
 
   const renderHeading = () => {
-    const headingClass = `${sizeClass} text-gray-700`;
+    const headingClass = `${sizeClass} text-gray-700 ${headingClassName}`.trim();
     switch (level) {
       case 1:
         return <h1 className={headingClass}>{title}</h1>;
@@ -45,7 +52,7 @@ export function Header({ title, subtitle, level = 1, className = '', children }:
 
   if (subtitle || children) {
     return (
-      <div className={`flex flex-col items-center ${className}`.trim()}>
+      <div className={`flex flex-col items-center w-full px-4 text-center ${className}`.trim()}>
         {renderHeading()}
         {subtitle && (
           <p className="mt-2 text-sm sm:text-base md:text-lg text-gray-500">{subtitle}</p>
@@ -55,5 +62,5 @@ export function Header({ title, subtitle, level = 1, className = '', children }:
     );
   }
 
-  return <div className={className}>{renderHeading()}</div>;
+  return <div className={`w-full px-4 text-center ${className}`.trim()}>{renderHeading()}</div>;
 }

@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 
+import { Header } from '../components/layout/Header';
 import { Button } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
 import { useAuth } from '../hooks/useAuth';
@@ -15,10 +16,12 @@ export function HomePage() {
   return (
     <div className="flex-1">
       <div className="max-w-4xl mx-auto px-4 py-12">
-        <div className="text-center mb-12">
-          <h1 className="text-5xl font-bold text-gray-900 mb-4">{t('pages.home.title')}</h1>
-          <p className="text-xl text-gray-600">{t('pages.home.subtitle')}</p>
-        </div>
+        <Header
+          title={t('pages.home.title')}
+          subtitle={t('pages.home.subtitle')}
+          level={1}
+          className="mb-12"
+        />
 
         {isAuthenticated ? (
           <Card variant="elevated" className="text-center">
