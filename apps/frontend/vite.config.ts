@@ -5,10 +5,6 @@ import { defineConfig } from 'vite';
 export default defineConfig({
   plugins: [
     react({
-      // Fast Refresh pour le développement
-      fastRefresh: true,
-      // JSX runtime automatique (pas besoin d'importer React)
-      jsxRuntime: 'automatic',
       // Babel plugins si nécessaire (pour l'instant aucun)
       babel: {
         plugins: [],
@@ -21,6 +17,13 @@ export default defineConfig({
     port: 3000,
     host: '0.0.0.0',
     strictPort: true,
+    proxy: {
+      '/api': {
+        target: 'http://localhost:8000',
+        changeOrigin: true,
+        secure: false,
+      },
+    },
     watch: {
       usePolling: true,
     },

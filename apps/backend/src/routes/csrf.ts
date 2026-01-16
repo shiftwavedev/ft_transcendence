@@ -26,9 +26,6 @@ export async function registerCsrfRoutes(fastify: FastifyInstance): Promise<void
         httpOnly: false,
         secure: process.env.NODE_ENV === 'production',
         sameSite: 'lax',
-        // In development, localhost ports are considered cross-site by browsers
-        // Setting domain to 'localhost' allows cookies to work across ports
-        domain: process.env.NODE_ENV === 'production' ? undefined : 'localhost',
       });
       return reply.send({ statusCode: 200, message: 'CSRF token generated', token });
     }

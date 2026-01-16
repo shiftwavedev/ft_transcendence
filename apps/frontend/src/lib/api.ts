@@ -11,7 +11,7 @@ import {
 
 import { ApiError, fetchValidated } from './apiError';
 
-const API_BASE = import.meta.env.VITE_API_BASE || 'http://localhost:8000';
+const API_BASE = import.meta.env.VITE_API_BASE || '';
 
 // Re-export ApiError for backward compatibility
 export { ApiError };
