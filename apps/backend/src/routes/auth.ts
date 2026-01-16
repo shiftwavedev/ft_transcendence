@@ -10,7 +10,7 @@ import {
   successResponseSchema,
 } from '@ft-transcendence/shared-types';
 import bcrypt from 'bcrypt';
-import type { FastifyInstance } from 'fastify';
+import type { FastifyInstance, FastifyReply } from 'fastify';
 import type { ZodTypeProvider } from 'fastify-type-provider-zod';
 
 import { cookieBaseOptions } from '../utils/cookies.js';
@@ -30,6 +30,53 @@ interface UserRecord {
 
 const ACCESS_TOKEN_TTL = process.env.ACCESS_TOKEN_TTL ?? '15m';
 const REFRESH_TOKEN_TTL = process.env.REFRESH_TOKEN_TTL ?? '7d';
+
+async function establishSession(
+  fastify: FastifyInstance,
+  reply: FastifyReply,
+  user: { id: number; username: string },
+  userAgent: string | null
+) {
+  const now = Date.now();
+  const accessExpiresAtMs = now + (durationToMs(ACCESS_TOKEN_TTL) ?? 15 * 60 * 1000);
+  const refreshExpiresAtMs = now + (durationToMs(REFRESH_TOKEN_TTL) ?? 7 * 24 * 60 * 60 * 1000);
+
+  const refreshJti = randomUUID();
+  const accessPayload = {
+    id: user.id,
+    username: user.username,
+    typ: 'access' as const,
+  };
+  const authToken = await reply.jwtSign(accessPayload, { expiresIn: ACCESS_TOKEN_TTL });
+
+  const refreshPayload = {
+    id: user.id,
+    username: user.username,
+    typ: 'refresh' as const,
+    jti: refreshJti,
+  };
+  const refreshToken = await reply.jwtSign(refreshPayload, { expiresIn: REFRESH_TOKEN_TTL });
+
+  const refreshHash = sha256Hex(refreshToken);
+
+  fastify.betterSqlite3
+    .prepare(
+      'INSERT INTO RefreshSessions (userId, jti, tokenHash, expiresAtMs, createdAtMs, userAgent) VALUES (?, ?, ?, ?, ?, ?)'
+    )
+    .run(user.id, refreshJti, refreshHash, refreshExpiresAtMs, now, userAgent);
+
+  reply.setCookie('authToken', authToken, {
+    ...cookieBaseOptions(),
+    signed: true,
+    expires: new Date(accessExpiresAtMs),
+  });
+
+  reply.setCookie('refreshToken', refreshToken, {
+    ...cookieBaseOptions(),
+    signed: false,
+    expires: new Date(refreshExpiresAtMs),
+  });
+}
 
 export async function registerAuthRoutes(fastify: FastifyInstance): Promise<void> {
   fastify.withTypeProvider<ZodTypeProvider>().post(
@@ -69,46 +116,8 @@ export async function registerAuthRoutes(fastify: FastifyInstance): Promise<void
           });
         }
 
-        const now = Date.now();
-        const accessExpiresAtMs = now + (durationToMs(ACCESS_TOKEN_TTL) ?? 15 * 60 * 1000);
-        const refreshExpiresAtMs =
-          now + (durationToMs(REFRESH_TOKEN_TTL) ?? 7 * 24 * 60 * 60 * 1000);
-
-        const refreshJti = randomUUID();
-        const accessPayload = {
-          id: user.id,
-          username: user.username,
-          typ: 'access' as const,
-        };
-        const authToken = await reply.jwtSign(accessPayload, { expiresIn: ACCESS_TOKEN_TTL });
-
-        const refreshPayload = {
-          id: user.id,
-          username: user.username,
-          typ: 'refresh' as const,
-          jti: refreshJti,
-        };
-        const refreshToken = await reply.jwtSign(refreshPayload, { expiresIn: REFRESH_TOKEN_TTL });
-
-        const refreshHash = sha256Hex(refreshToken);
         const userAgent = getHeaderString(request.headers['user-agent']) || null;
-        fastify.betterSqlite3
-          .prepare(
-            'INSERT INTO RefreshSessions (userId, jti, tokenHash, expiresAtMs, createdAtMs, userAgent) VALUES (?, ?, ?, ?, ?, ?)'
-          )
-          .run(user.id, refreshJti, refreshHash, refreshExpiresAtMs, now, userAgent);
-
-        reply.setCookie('authToken', authToken, {
-          ...cookieBaseOptions(),
-          signed: true,
-          expires: new Date(accessExpiresAtMs),
-        });
-
-        reply.setCookie('refreshToken', refreshToken, {
-          ...cookieBaseOptions(),
-          signed: false,
-          expires: new Date(refreshExpiresAtMs),
-        });
+        await establishSession(fastify, reply, user, userAgent);
 
         return reply.send({
           statusCode: 200,
@@ -320,6 +329,9 @@ export async function registerAuthRoutes(fastify: FastifyInstance): Promise<void
         });
 
         const userId = tx();
+
+        const userAgent = getHeaderString(request.headers['user-agent']) || null;
+        await establishSession(fastify, reply, { id: userId, username: body.username }, userAgent);
 
         return reply.send({
           statusCode: 200,
