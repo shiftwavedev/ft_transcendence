@@ -249,10 +249,10 @@ sessions/
 .sessions/
 
 # Uploads & User data
-uploads/
-.uploads/
-avatars/
-.avatars/
+# uploads/
+# .uploads/
+# avatars/
+# .avatars/
 
 # Monitoring & Logs (Prometheus/Grafana)
 prometheus/
