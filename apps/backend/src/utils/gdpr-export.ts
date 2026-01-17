@@ -13,6 +13,7 @@ interface UserRecord {
   username: string;
   password: string;
   email: string;
+  avatar: string | null;
 }
 
 interface SessionRecord {
@@ -36,6 +37,7 @@ export function exportUserProfile(userId: number, db: Database): UserProfileExpo
     lastname: user.lastname,
     username: user.username,
     email: user.email,
+    avatar: user.avatar,
   };
 }
 

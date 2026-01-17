@@ -3,3 +3,7 @@ node_modules
 .env
 
 /src/generated/prisma
+
+# User uploads (except default avatar)
+/uploads/avatars/*
+!/uploads/avatars/default.webp

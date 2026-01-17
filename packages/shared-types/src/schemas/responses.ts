@@ -64,6 +64,8 @@ export const profileResponseSchema = z.object({
     lastname: z.string(),
     username: z.string(),
     email: z.string(),
+    avatar: z.string().nullable(),
+    avatarUrl: z.string(),
   }),
 });
 
@@ -83,6 +85,8 @@ export const editProfileResponseSchema = z.object({
     lastname: z.string(),
     username: z.string(),
     email: z.string(),
+    avatar: z.string().nullable(),
+    avatarUrl: z.string(),
   }),
 });
 
@@ -137,6 +141,7 @@ export const gdprExportResponseSchema = z.object({
       lastname: z.string(),
       username: z.string(),
       email: z.string(),
+      avatar: z.string().nullable(),
       createdAt: z.number().optional(),
     }),
     sessions: z.array(

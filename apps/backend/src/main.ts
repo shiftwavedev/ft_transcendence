@@ -1,9 +1,13 @@
 import 'dotenv/config';
 
+import path from 'path';
+
 import type { FastifyCookieOptions } from '@fastify/cookie';
 import fCookie from '@fastify/cookie';
 import cors from '@fastify/cors';
 import fjwt from '@fastify/jwt';
+import multipart from '@fastify/multipart';
+import fastifyStatic from '@fastify/static';
 import fastifyBetterSqlite3 from '@punkish/fastify-better-sqlite3';
 import Database from 'better-sqlite3';
 import type { FastifyReply, FastifyRequest } from 'fastify';
@@ -15,6 +19,7 @@ import {
 } from 'fastify-type-provider-zod';
 
 import { registerAuthRoutes } from './routes/auth.js';
+import { registerAvatarRoutes } from './routes/avatar.js';
 import { registerCsrfRoutes } from './routes/csrf.js';
 import { registerGdprRoutes } from './routes/gdpr.js';
 import { registerHelloRoutes } from './routes/hello.js';
@@ -186,6 +191,21 @@ const buildServer = () => {
     },
   });
 
+  // Register multipart for file uploads (avatars)
+  fastify.register(multipart, {
+    limits: {
+      fileSize: 2 * 1024 * 1024, // 2MB max
+      files: 1, // Only 1 file at a time
+    },
+  });
+
+  // Serve static files for avatars
+  fastify.register(fastifyStatic, {
+    root: path.join(process.cwd(), 'uploads', 'avatars'),
+    prefix: '/avatars/',
+    decorateReply: false, // Avoid conflict if other static plugins are registered
+  });
+
   fastify.addHook('preHandler', async (request, reply) => {
     const method = request.method.toUpperCase();
     if (method === 'GET' || method === 'HEAD' || method === 'OPTIONS') return;
@@ -209,6 +229,7 @@ const buildServer = () => {
   fastify.register(registerCsrfRoutes);
   fastify.register(registerAuthRoutes);
   fastify.register(registerProfileRoutes);
+  fastify.register(registerAvatarRoutes);
   fastify.register(registerGdprRoutes);
 
   if (process.env.NODE_ENV !== 'production') {

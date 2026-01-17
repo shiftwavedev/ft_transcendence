@@ -8,3 +8,4 @@ export * from './schemas/profile.js';
 export * from './schemas/responses.js';
 export * from './schemas/errors.js';
 export * from './schemas/params.js';
+export * from './schemas/avatar.js';

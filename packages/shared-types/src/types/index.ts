@@ -57,6 +57,8 @@ export type UserProfile = {
   firstname: string;
   lastname: string;
   email: string;
+  avatar: string | null;
+  avatarUrl: string;
 };
 
 /**
@@ -73,6 +75,8 @@ export const userProfileSchema = z.object({
   firstname: z.string(),
   lastname: z.string(),
   email: z.string(),
+  avatar: z.string().nullable(),
+  avatarUrl: z.string(),
 });
 
 // =============================================================================
@@ -118,6 +122,7 @@ export interface UserProfileExport {
   lastname: string;
   username: string;
   email: string;
+  avatar: string | null;
   createdAt?: number;
 }
 

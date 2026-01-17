@@ -1,4 +1,7 @@
-import type { JwtPayload, ProfilInfos, RefreshSessionInfo } from '@ft-transcendence/shared-types';
+import fs from 'fs/promises';
+import path from 'path';
+
+import type { JwtPayload, RefreshSessionInfo } from '@ft-transcendence/shared-types';
 import {
   changePasswordResponseSchema,
   changePasswordSchema,
@@ -18,6 +21,8 @@ import { z } from 'zod';
 import { cookieBaseOptions } from '../utils/cookies.js';
 import { getBcryptSaltRounds } from '../utils/env.js';
 
+import { AVATARS_DIR, getAvatarUrl } from './avatar.js';
+
 const revokeOtherSessionsResponseSchema = z.object({
   statusCode: z.number(),
   message: z.string(),
@@ -33,6 +38,7 @@ interface UserRecord {
   username: string;
   password: string;
   email: string;
+  avatar: string | null;
 }
 
 export async function registerProfileRoutes(fastify: FastifyInstance): Promise<void> {
@@ -50,8 +56,17 @@ export async function registerProfileRoutes(fastify: FastifyInstance): Promise<v
     async (request, reply) => {
       const userId = (request.user as JwtPayload).id;
       try {
-        const stmt = fastify.betterSqlite3.prepare('SELECT * FROM Users WHERE id = ?');
-        const profil = stmt.get(userId) as ProfilInfos;
+        const stmt = fastify.betterSqlite3.prepare<[number], UserRecord>(
+          'SELECT * FROM Users WHERE id = ?'
+        );
+        const profil = stmt.get(userId);
+
+        if (!profil) {
+          return reply.code(500).send({
+            statusCode: 500,
+            error: 'User not found',
+          });
+        }
 
         return reply.send({
           statusCode: 200,
@@ -65,6 +80,8 @@ export async function registerProfileRoutes(fastify: FastifyInstance): Promise<v
             lastname: profil.lastname,
             username: profil.username,
             email: profil.email ?? '',
+            avatar: profil.avatar,
+            avatarUrl: getAvatarUrl(profil.avatar),
           },
         });
       } catch (error) {
@@ -156,6 +173,8 @@ export async function registerProfileRoutes(fastify: FastifyInstance): Promise<v
               lastname: currentUser.lastname,
               username: currentUser.username,
               email: currentUser.email,
+              avatar: currentUser.avatar,
+              avatarUrl: getAvatarUrl(currentUser.avatar),
             },
           });
         }
@@ -185,6 +204,8 @@ export async function registerProfileRoutes(fastify: FastifyInstance): Promise<v
             lastname: updatedUser.lastname,
             username: updatedUser.username,
             email: updatedUser.email,
+            avatar: updatedUser.avatar,
+            avatarUrl: getAvatarUrl(updatedUser.avatar),
           },
         });
       } catch (error) {
@@ -300,6 +321,16 @@ export async function registerProfileRoutes(fastify: FastifyInstance): Promise<v
             statusCode: 400,
             error: 'Password is incorrect',
           });
+        }
+
+        // Delete avatar file if exists
+        if (currentUser.avatar) {
+          const avatarPath = path.join(AVATARS_DIR, currentUser.avatar);
+          try {
+            await fs.unlink(avatarPath);
+          } catch {
+            // File might not exist, ignore error
+          }
         }
 
         fastify.betterSqlite3.prepare('DELETE FROM RefreshSessions WHERE userId = ?').run(userId);
