@@ -1,5 +1,8 @@
 import type { RegisterInfos, UserProfile } from '@ft-transcendence/shared-types';
 import {
+  avatarDeleteResponseSchema,
+  avatarUploadResponseSchema,
+  editProfileResponseSchema,
   gdprExportResponseSchema,
   loginResponseSchema,
   profileResponseSchema,
@@ -19,7 +22,7 @@ export { ApiError };
 /**
  * Map profile API response to UserProfile
  *
- * @remarks Backend returns split structure: {data: {id, username}, profil: {firstname, lastname, username, email}}
+ * @remarks Backend returns split structure: {data: {id, username}, profil: {firstname, lastname, username, email, avatar, avatarUrl}}
  * This function merges them into a single UserProfile object for frontend usage
  *
  * @param response - Profile response from backend
@@ -27,7 +30,14 @@ export { ApiError };
  */
 function mapToUserProfile(response: {
   data: { id: number; username: string };
-  profil: { firstname: string; lastname: string; username: string; email: string };
+  profil: {
+    firstname: string;
+    lastname: string;
+    username: string;
+    email: string;
+    avatar: string | null;
+    avatarUrl: string;
+  };
 }): UserProfile {
   const profile: UserProfile = {
     id: response.data.id,
@@ -35,6 +45,8 @@ function mapToUserProfile(response: {
     firstname: response.profil.firstname,
     lastname: response.profil.lastname,
     email: response.profil.email,
+    avatar: response.profil.avatar,
+    avatarUrl: response.profil.avatarUrl,
   };
 
   // Runtime validation with Zod
@@ -147,10 +159,13 @@ export const api = {
   /**
    * Update user profile
    */
-  updateProfile: async (data: Partial<UserProfile>): Promise<UserProfile> => {
+  updateProfile: async (
+    data: Partial<UserProfile>,
+    currentUserId: number
+  ): Promise<UserProfile> => {
     const csrfToken = await getOrFetchCsrfToken();
 
-    const response = await fetchValidated(`${API_BASE}/api/edit`, profileResponseSchema, {
+    const response = await fetchValidated(`${API_BASE}/api/edit`, editProfileResponseSchema, {
       method: 'PUT',
       credentials: 'include',
       headers: {
@@ -160,7 +175,18 @@ export const api = {
       body: JSON.stringify(data),
     });
 
-    return mapToUserProfile(response);
+    // editProfileResponse doesn't include id, so we merge it from the current user
+    const profile: UserProfile = {
+      id: currentUserId,
+      username: response.data.username,
+      firstname: response.data.firstname,
+      lastname: response.data.lastname,
+      email: response.data.email,
+      avatar: response.data.avatar,
+      avatarUrl: response.data.avatarUrl,
+    };
+
+    return userProfileSchema.parse(profile);
   },
 
   /**
@@ -263,6 +289,46 @@ export const api = {
         ...(csrfToken && { 'X-CSRF-Token': csrfToken }),
       },
       body: JSON.stringify(data),
+    });
+  },
+
+  /**
+   * Upload user avatar
+   */
+  uploadAvatar: async (file: File): Promise<{ avatar: string; avatarUrl: string }> => {
+    const csrfToken = await getOrFetchCsrfToken();
+
+    const formData = new FormData();
+    formData.append('avatar', file);
+
+    const response = await fetchValidated(
+      `${API_BASE}/api/avatar/upload`,
+      avatarUploadResponseSchema,
+      {
+        method: 'POST',
+        credentials: 'include',
+        headers: {
+          ...(csrfToken && { 'X-CSRF-Token': csrfToken }),
+        },
+        body: formData,
+      }
+    );
+
+    return response.data;
+  },
+
+  /**
+   * Delete user avatar (revert to default)
+   */
+  deleteAvatar: async (): Promise<void> => {
+    const csrfToken = await getOrFetchCsrfToken();
+
+    await fetchValidated(`${API_BASE}/api/avatar`, avatarDeleteResponseSchema, {
+      method: 'DELETE',
+      credentials: 'include',
+      headers: {
+        ...(csrfToken && { 'X-CSRF-Token': csrfToken }),
+      },
     });
   },
 };

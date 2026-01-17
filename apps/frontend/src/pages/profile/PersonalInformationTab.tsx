@@ -2,6 +2,7 @@ import { editProfileSchema, type UserProfile } from '@ft-transcendence/shared-ty
 import { useMutation } from '@tanstack/react-query';
 import { type FormEvent, useState } from 'react';
 
+import { AvatarUpload } from '../../components/profile/AvatarUpload';
 import { Button } from '../../components/ui/Button.tsx';
 import { Card } from '../../components/ui/Card.tsx';
 import { Input } from '../../components/ui/Input.tsx';
@@ -24,7 +25,7 @@ export function PersonalInformationTab({ user }: { user: UserProfile }) {
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
 
   const updateProfileMutation = useMutation({
-    mutationFn: api.updateProfile,
+    mutationFn: (data: Partial<UserProfile>) => api.updateProfile(data, user.id),
     onSuccess: (userData) => {
       queryClient.setQueryData(['user'], userData);
       setFormData({
@@ -74,57 +75,61 @@ export function PersonalInformationTab({ user }: { user: UserProfile }) {
   };
 
   return (
-    <Card className="w-full">
-      <h2 className="text-xl font-semibold mb-4">Personal Information</h2>
-      <form onSubmit={handleSubmit} className="flex flex-col space-y-4">
-        {message && (
-          <div
-            className={`p-3 rounded ${message.isError ? 'bg-red-50 text-red-800 border border-red-200' : 'bg-green-50 text-green-800 border border-green-200'}`}
+    <div className="flex flex-col gap-6">
+      <AvatarUpload user={user} />
+
+      <Card className="w-full">
+        <h2 className="text-xl font-semibold mb-4">Personal Information</h2>
+        <form onSubmit={handleSubmit} className="flex flex-col space-y-4">
+          {message && (
+            <div
+              className={`p-3 rounded ${message.isError ? 'bg-red-50 text-red-800 border border-red-200' : 'bg-green-50 text-green-800 border border-green-200'}`}
+            >
+              {message.text}
+            </div>
+          )}
+          <Input
+            type="text"
+            label="First Name"
+            value={formData.firstname}
+            onChange={(e) => setFormData({ ...formData, firstname: e.target.value })}
+            fullWidth
+            error={fieldErrors.firstname}
+          />
+          <Input
+            type="text"
+            label="Last Name"
+            value={formData.lastname}
+            onChange={(e) => setFormData({ ...formData, lastname: e.target.value })}
+            fullWidth
+            error={fieldErrors.lastname}
+          />
+          <Input
+            type="text"
+            label="Username"
+            value={formData.username}
+            onChange={(e) => setFormData({ ...formData, username: e.target.value })}
+            fullWidth
+            error={fieldErrors.username}
+          />
+          <Input
+            type="email"
+            label="Email"
+            value={formData.email}
+            onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+            fullWidth
+            error={fieldErrors.email}
+          />
+          <Button
+            type="submit"
+            variant="primary"
+            fullWidth
+            disabled={updateProfileMutation.isPending}
           >
-            {message.text}
-          </div>
-        )}
-        <Input
-          type="text"
-          label="First Name"
-          value={formData.firstname}
-          onChange={(e) => setFormData({ ...formData, firstname: e.target.value })}
-          fullWidth
-          error={fieldErrors.firstname}
-        />
-        <Input
-          type="text"
-          label="Last Name"
-          value={formData.lastname}
-          onChange={(e) => setFormData({ ...formData, lastname: e.target.value })}
-          fullWidth
-          error={fieldErrors.lastname}
-        />
-        <Input
-          type="text"
-          label="Username"
-          value={formData.username}
-          onChange={(e) => setFormData({ ...formData, username: e.target.value })}
-          fullWidth
-          error={fieldErrors.username}
-        />
-        <Input
-          type="email"
-          label="Email"
-          value={formData.email}
-          onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-          fullWidth
-          error={fieldErrors.email}
-        />
-        <Button
-          type="submit"
-          variant="primary"
-          fullWidth
-          disabled={updateProfileMutation.isPending}
-        >
-          {updateProfileMutation.isPending ? 'Saving...' : 'Save Changes'}
-        </Button>
-      </form>
-    </Card>
+            {updateProfileMutation.isPending ? 'Saving...' : 'Save Changes'}
+          </Button>
+        </form>
+      </Card>
+    </div>
   );
 }
