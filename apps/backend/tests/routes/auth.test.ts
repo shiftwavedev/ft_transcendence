@@ -209,8 +209,11 @@ describe('Auth Routes', () => {
         .prepare('SELECT id FROM Users WHERE username = ?')
         .get('testuser') as { id: number } | undefined;
 
+      // Query the most recent session for this user
       const session = app.betterSqlite3
-        .prepare('SELECT userAgent FROM RefreshSessions WHERE userId = ?')
+        .prepare(
+          'SELECT userAgent FROM RefreshSessions WHERE userId = ? ORDER BY createdAtMs DESC LIMIT 1'
+        )
         .get(user?.id) as { userAgent: string | null } | undefined;
 
       expect(session?.userAgent).toBe('Mozilla/5.0 Test Browser');
@@ -292,11 +295,13 @@ describe('Auth Routes', () => {
 
       expect(response.statusCode).toBe(200);
 
-      const sessions = app.betterSqlite3
-        .prepare('SELECT userAgent FROM RefreshSessions WHERE userId = ? ORDER BY createdAtMs DESC')
-        .all(userId) as Array<{ userAgent: string | null }>;
+      // Query the most recent session for this user
+      const newSession = app.betterSqlite3
+        .prepare(
+          'SELECT userAgent FROM RefreshSessions WHERE userId = ? ORDER BY createdAtMs DESC LIMIT 1'
+        )
+        .get(userId) as { userAgent: string | null } | undefined;
 
-      const newSession = sessions[0];
       expect(newSession?.userAgent).toBe('Mozilla/5.0 Test Browser');
     });
 

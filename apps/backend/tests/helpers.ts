@@ -2,6 +2,7 @@ import type { FastifyCookieOptions } from '@fastify/cookie';
 import fCookie from '@fastify/cookie';
 import cors from '@fastify/cors';
 import fjwt from '@fastify/jwt';
+import multipart from '@fastify/multipart';
 import Database from 'better-sqlite3';
 import type { Database as DatabaseType } from 'better-sqlite3';
 import type { FastifyInstance, FastifyRequest, FastifyReply } from 'fastify';
@@ -13,6 +14,7 @@ import {
 } from 'fastify-type-provider-zod';
 
 import { registerAuthRoutes } from '../src/routes/auth.js';
+import { registerAvatarRoutes } from '../src/routes/avatar.js';
 import { registerGdprRoutes } from '../src/routes/gdpr.js';
 import { registerProfileRoutes } from '../src/routes/profile.js';
 
@@ -43,7 +45,8 @@ export async function buildTestServer(): Promise<FastifyInstance> {
       lastname TEXT NOT NULL,
       username TEXT NOT NULL UNIQUE,
       password TEXT NOT NULL,
-      email TEXT UNIQUE
+      email TEXT UNIQUE,
+      avatar TEXT
     );
     CREATE TABLE IF NOT EXISTS RefreshSessions (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -86,6 +89,14 @@ export async function buildTestServer(): Promise<FastifyInstance> {
     cookie: {
       cookieName: 'authToken',
       signed: true,
+    },
+  });
+
+  // Register multipart for file uploads (avatars)
+  await fastify.register(multipart, {
+    limits: {
+      fileSize: 2 * 1024 * 1024, // 2MB max
+      files: 1,
     },
   });
 
@@ -153,6 +164,7 @@ export async function buildTestServer(): Promise<FastifyInstance> {
 
   await fastify.register(registerAuthRoutes);
   await fastify.register(registerProfileRoutes);
+  await fastify.register(registerAvatarRoutes);
   await fastify.register(registerGdprRoutes);
 
   return fastify;
