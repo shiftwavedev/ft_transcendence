@@ -13,20 +13,12 @@ import bcrypt from 'bcrypt';
 import type { FastifyInstance, FastifyReply } from 'fastify';
 import type { ZodTypeProvider } from 'fastify-type-provider-zod';
 
+import { type UserRecord } from '../schemas/db.js';
 import { cookieBaseOptions } from '../utils/cookies.js';
 import { sha256Hex } from '../utils/crypto.js';
 import { getBcryptSaltRounds } from '../utils/env.js';
 import { getHeaderString } from '../utils/headers.js';
 import { durationToMs } from '../utils/time.js';
-
-interface UserRecord {
-  id: number;
-  firstname: string;
-  lastname: string;
-  username: string;
-  password: string;
-  email: string;
-}
 
 const ACCESS_TOKEN_TTL = process.env.ACCESS_TOKEN_TTL ?? '15m';
 const REFRESH_TOKEN_TTL = process.env.REFRESH_TOKEN_TTL ?? '7d';

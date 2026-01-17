@@ -174,3 +174,16 @@ export const successResponseSchema = z.object({
 });
 
 export type SuccessResponse = z.infer<typeof successResponseSchema>;
+
+/**
+ * Revoke other sessions response schema (DELETE /api/sessions/others)
+ */
+export const revokeOtherSessionsResponseSchema = z.object({
+  statusCode: z.number(),
+  message: z.string(),
+  data: z.object({
+    revokedCount: z.number(),
+  }),
+});
+
+export type RevokeOtherSessionsResponse = z.infer<typeof revokeOtherSessionsResponseSchema>;

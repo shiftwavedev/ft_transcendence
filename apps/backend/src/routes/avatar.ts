@@ -78,6 +78,7 @@ export async function registerAvatarRoutes(fastify: FastifyInstance): Promise<vo
         response: {
           200: avatarUploadResponseSchema,
           400: errorResponseSchema,
+          401: errorResponseSchema,
           413: errorResponseSchema,
           500: errorResponseSchema,
         },
@@ -208,6 +209,7 @@ export async function registerAvatarRoutes(fastify: FastifyInstance): Promise<vo
       schema: {
         response: {
           200: avatarDeleteResponseSchema,
+          401: errorResponseSchema,
           500: errorResponseSchema,
         },
       },

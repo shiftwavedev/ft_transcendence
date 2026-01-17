@@ -10,36 +10,19 @@ import {
   editProfileSchema,
   errorResponseSchema,
   profileResponseSchema,
+  revokeOtherSessionsResponseSchema,
   sessionsResponseSchema,
   successResponseSchema,
 } from '@ft-transcendence/shared-types';
 import bcrypt from 'bcrypt';
 import type { FastifyInstance } from 'fastify';
 import type { ZodTypeProvider } from 'fastify-type-provider-zod';
-import { z } from 'zod';
 
+import { type UserRecord } from '../schemas/db.js';
 import { cookieBaseOptions } from '../utils/cookies.js';
 import { getBcryptSaltRounds } from '../utils/env.js';
 
 import { AVATARS_DIR, getAvatarUrl } from './avatar.js';
-
-const revokeOtherSessionsResponseSchema = z.object({
-  statusCode: z.number(),
-  message: z.string(),
-  data: z.object({
-    revokedCount: z.number(),
-  }),
-});
-
-interface UserRecord {
-  id: number;
-  firstname: string;
-  lastname: string;
-  username: string;
-  password: string;
-  email: string;
-  avatar: string | null;
-}
 
 export async function registerProfileRoutes(fastify: FastifyInstance): Promise<void> {
   fastify.withTypeProvider<ZodTypeProvider>().get(
@@ -49,6 +32,7 @@ export async function registerProfileRoutes(fastify: FastifyInstance): Promise<v
       schema: {
         response: {
           200: profileResponseSchema,
+          401: errorResponseSchema,
           500: errorResponseSchema,
         },
       },
@@ -80,7 +64,7 @@ export async function registerProfileRoutes(fastify: FastifyInstance): Promise<v
             lastname: profil.lastname,
             username: profil.username,
             email: profil.email ?? '',
-            avatar: profil.avatar,
+            avatar: profil.avatar ?? '',
             avatarUrl: getAvatarUrl(profil.avatar),
           },
         });
@@ -102,6 +86,7 @@ export async function registerProfileRoutes(fastify: FastifyInstance): Promise<v
         body: editProfileSchema,
         response: {
           200: editProfileResponseSchema,
+          401: errorResponseSchema,
           404: errorResponseSchema,
           409: errorResponseSchema,
           500: errorResponseSchema,
@@ -227,6 +212,7 @@ export async function registerProfileRoutes(fastify: FastifyInstance): Promise<v
         response: {
           200: changePasswordResponseSchema,
           400: errorResponseSchema,
+          401: errorResponseSchema,
           404: errorResponseSchema,
           500: errorResponseSchema,
         },
@@ -291,6 +277,7 @@ export async function registerProfileRoutes(fastify: FastifyInstance): Promise<v
         response: {
           200: successResponseSchema,
           400: errorResponseSchema,
+          401: errorResponseSchema,
           404: errorResponseSchema,
           500: errorResponseSchema,
         },
@@ -368,6 +355,7 @@ export async function registerProfileRoutes(fastify: FastifyInstance): Promise<v
       schema: {
         response: {
           200: sessionsResponseSchema,
+          401: errorResponseSchema,
           500: errorResponseSchema,
         },
       },
@@ -430,6 +418,7 @@ export async function registerProfileRoutes(fastify: FastifyInstance): Promise<v
         response: {
           200: revokeOtherSessionsResponseSchema,
           400: errorResponseSchema,
+          401: errorResponseSchema,
           500: errorResponseSchema,
         },
       },
@@ -493,6 +482,7 @@ export async function registerProfileRoutes(fastify: FastifyInstance): Promise<v
         response: {
           200: successResponseSchema,
           400: errorResponseSchema,
+          401: errorResponseSchema,
           404: errorResponseSchema,
           500: errorResponseSchema,
         },

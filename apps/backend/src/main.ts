@@ -19,6 +19,7 @@ import {
   type ZodTypeProvider,
 } from 'fastify-type-provider-zod';
 
+import { initializeDatabase } from './db/init.js';
 import { registerAuthRoutes } from './routes/auth.js';
 import { registerAvatarRoutes } from './routes/avatar.js';
 import { registerCsrfRoutes } from './routes/csrf.js';
@@ -135,52 +136,7 @@ const buildServer = () => {
 
   fastify.register(fastifyBetterSqlite3, fastifyBetterSqlite3Opts);
   fastify.ready().then(() => {
-    fastify.betterSqlite3
-      .prepare(
-        `
-            CREATE TABLE IF NOT EXISTS Users (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                firstname TEXT NOT NULL,
-                lastname TEXT NOT NULL,
-                username TEXT NOT NULL UNIQUE,
-                password TEXT NOT NULL,
-                email TEXT NOT NULL UNIQUE
-            );
-        `
-      )
-      .run();
-
-    fastify.betterSqlite3
-      .prepare(
-        `
-          CREATE TABLE IF NOT EXISTS RefreshSessions (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            userId INTEGER NOT NULL,
-            jti TEXT NOT NULL UNIQUE,
-            tokenHash TEXT NOT NULL UNIQUE,
-            expiresAtMs INTEGER NOT NULL,
-            createdAtMs INTEGER NOT NULL,
-            revokedAtMs INTEGER,
-            userAgent TEXT,
-            FOREIGN KEY (userId) REFERENCES Users(id)
-          );
-        `
-      )
-      .run();
-
-    fastify.betterSqlite3
-      .prepare(
-        `
-          CREATE TABLE IF NOT EXISTS UserConsents (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            userId INTEGER NOT NULL,
-            consentGiven INTEGER NOT NULL,
-            consentDate INTEGER NOT NULL,
-            FOREIGN KEY (userId) REFERENCES Users(id)
-          );
-        `
-      )
-      .run();
+    initializeDatabase(fastify.betterSqlite3);
   });
 
   fastify.register(fCookie, {
