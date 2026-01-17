@@ -166,6 +166,10 @@ const buildServer = () => {
     root: path.join(process.cwd(), 'uploads', 'avatars'),
     prefix: '/avatars/',
     decorateReply: false, // Avoid conflict if other static plugins are registered
+    setHeaders: (res) => {
+      // Allow cross-origin requests for avatars (frontend is on different port)
+      res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
+    },
   });
 
   fastify.addHook('preHandler', async (request, reply) => {
