@@ -23,14 +23,18 @@ export default defineConfig({
         changeOrigin: true,
         secure: false,
       },
+      '/avatars': {
+        target: 'http://localhost:8000',
+        changeOrigin: true,
+        secure: false,
+      },
     },
     watch: {
       usePolling: true,
     },
     hmr: {
       protocol: 'ws',
-      host: 'localhost',
-      clientPort: 3000,
+      // Use 'auto' for host to work with both localhost and network IPs
       overlay: true, // Afficher les erreurs en overlay
     },
   },
