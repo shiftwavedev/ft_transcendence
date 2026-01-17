@@ -54,3 +54,14 @@ export interface SessionInfo {
   revokedAtMs: number | null;
   userAgent: string | null;
 }
+
+/**
+ * Login attempt record for account lockout.
+ */
+export interface LoginAttemptRow {
+  id: number;
+  username: string;
+  ipAddress: string | null;
+  attemptedAtMs: number;
+  successful: number; // 0 = failed, 1 = success
+}

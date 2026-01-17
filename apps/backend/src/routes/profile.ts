@@ -64,7 +64,7 @@ export async function registerProfileRoutes(fastify: FastifyInstance): Promise<v
             lastname: profil.lastname,
             username: profil.username,
             email: profil.email ?? '',
-            avatar: profil.avatar ?? '',
+            avatar: profil.avatar,
             avatarUrl: getAvatarUrl(profil.avatar),
           },
         });

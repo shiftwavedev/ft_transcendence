@@ -295,11 +295,9 @@ describe('Auth Routes', () => {
 
       expect(response.statusCode).toBe(200);
 
-      // Query the most recent session for this user
+      // Query the most recent session for this user by ID (deterministic)
       const newSession = app.betterSqlite3
-        .prepare(
-          'SELECT userAgent FROM RefreshSessions WHERE userId = ? ORDER BY createdAtMs DESC LIMIT 1'
-        )
+        .prepare('SELECT userAgent FROM RefreshSessions WHERE userId = ? ORDER BY id DESC LIMIT 1')
         .get(userId) as { userAgent: string | null } | undefined;
 
       expect(newSession?.userAgent).toBe('Mozilla/5.0 Test Browser');

@@ -38,9 +38,18 @@ CREATE TABLE IF NOT EXISTS UserConsents (
 );
 
 -- ============================================================================
--- MIGRATIONS: Add columns to existing tables (safe to run multiple times)
+-- SECURITY TABLES
 -- ============================================================================
 
--- Add avatar column if it doesn't exist (for existing databases)
--- SQLite doesn't have IF NOT EXISTS for ALTER TABLE, so we handle this in init.ts
+-- LoginAttempts table: track login attempts for account lockout
+CREATE TABLE IF NOT EXISTS LoginAttempts (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    username TEXT NOT NULL,           -- Username attempted (may not exist)
+    ipAddress TEXT,                   -- IP address of the attempt
+    attemptedAtMs INTEGER NOT NULL,   -- Timestamp in milliseconds
+    successful INTEGER NOT NULL       -- 1 = success, 0 = failure
+);
 
+-- Create index for faster lockout queries
+CREATE INDEX IF NOT EXISTS idx_login_attempts_username_time 
+ON LoginAttempts(username, attemptedAtMs);

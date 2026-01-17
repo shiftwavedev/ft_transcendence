@@ -13,6 +13,7 @@ import {
   type ZodTypeProvider,
 } from 'fastify-type-provider-zod';
 
+import { registerStaticPlugin } from '../src/plugins/static.js';
 import { registerAuthRoutes } from '../src/routes/auth.js';
 import { registerAvatarRoutes } from '../src/routes/avatar.js';
 import { registerGdprRoutes } from '../src/routes/gdpr.js';
@@ -65,6 +66,13 @@ export async function buildTestServer(): Promise<FastifyInstance> {
       consentGiven INTEGER NOT NULL,
       consentDate INTEGER NOT NULL,
       FOREIGN KEY (userId) REFERENCES Users(id)
+    );
+    CREATE TABLE IF NOT EXISTS LoginAttempts (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      username TEXT NOT NULL,
+      ipAddress TEXT,
+      attemptedAtMs INTEGER NOT NULL,
+      successful INTEGER NOT NULL
     );
   `);
 
@@ -166,6 +174,7 @@ export async function buildTestServer(): Promise<FastifyInstance> {
   await fastify.register(registerProfileRoutes);
   await fastify.register(registerAvatarRoutes);
   await fastify.register(registerGdprRoutes);
+  await fastify.register(registerStaticPlugin);
 
   return fastify;
 }

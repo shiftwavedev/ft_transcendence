@@ -71,6 +71,10 @@ async function establishSession(
 }
 
 export async function registerAuthRoutes(fastify: FastifyInstance): Promise<void> {
+  // Account lockout configuration
+  const MAX_LOGIN_ATTEMPTS = 5;
+  const LOCKOUT_WINDOW_MS = 15 * 60 * 1000; // 15 minutes
+
   fastify.withTypeProvider<ZodTypeProvider>().post(
     '/api/login',
     {
@@ -79,20 +83,44 @@ export async function registerAuthRoutes(fastify: FastifyInstance): Promise<void
         response: {
           200: loginResponseSchema,
           401: errorResponseSchema,
+          429: errorResponseSchema,
           500: errorResponseSchema,
         },
       },
     },
     async (request, reply) => {
       const body = request.body;
+      const ipAddress = request.ip || null;
+      const now = Date.now();
 
       try {
+        // Check for account lockout
+        const recentFailures = fastify.betterSqlite3
+          .prepare(
+            'SELECT COUNT(*) as count FROM LoginAttempts WHERE username = ? AND successful = 0 AND attemptedAtMs > ?'
+          )
+          .get(body.username, now - LOCKOUT_WINDOW_MS) as { count: number };
+
+        if (recentFailures.count >= MAX_LOGIN_ATTEMPTS) {
+          return reply.code(429).send({
+            statusCode: 429,
+            error: 'Account temporarily locked. Try again in 15 minutes.',
+          });
+        }
+
         const stmt = fastify.betterSqlite3.prepare<[string], UserRecord>(
           'SELECT * FROM Users WHERE username = ?'
         );
         const user = stmt.get(body.username);
 
         if (!user) {
+          // Log failed attempt (user not found)
+          fastify.betterSqlite3
+            .prepare(
+              'INSERT INTO LoginAttempts (username, ipAddress, attemptedAtMs, successful) VALUES (?, ?, ?, 0)'
+            )
+            .run(body.username, ipAddress, now);
+
           return reply.code(401).send({
             statusCode: 401,
             error: 'Invalid username or password',
@@ -102,11 +130,25 @@ export async function registerAuthRoutes(fastify: FastifyInstance): Promise<void
         const passwordMatch = await bcrypt.compare(body.password, user.password);
 
         if (!passwordMatch) {
+          // Log failed attempt (wrong password)
+          fastify.betterSqlite3
+            .prepare(
+              'INSERT INTO LoginAttempts (username, ipAddress, attemptedAtMs, successful) VALUES (?, ?, ?, 0)'
+            )
+            .run(body.username, ipAddress, now);
+
           return reply.code(401).send({
             statusCode: 401,
             error: 'Invalid username or password',
           });
         }
+
+        // Log successful login
+        fastify.betterSqlite3
+          .prepare(
+            'INSERT INTO LoginAttempts (username, ipAddress, attemptedAtMs, successful) VALUES (?, ?, ?, 1)'
+          )
+          .run(body.username, ipAddress, now);
 
         const userAgent = getHeaderString(request.headers['user-agent']) || null;
         await establishSession(fastify, reply, user, userAgent);

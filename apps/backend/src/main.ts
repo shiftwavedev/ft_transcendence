@@ -1,14 +1,14 @@
 import 'dotenv/config';
 
-import path from 'path';
+import { timingSafeEqual } from 'crypto';
 
 import type { FastifyCookieOptions } from '@fastify/cookie';
 import fCookie from '@fastify/cookie';
 import cors from '@fastify/cors';
+import helmet from '@fastify/helmet';
 import fjwt from '@fastify/jwt';
 import multipart from '@fastify/multipart';
 import rateLimit from '@fastify/rate-limit';
-import fastifyStatic from '@fastify/static';
 import fastifyBetterSqlite3 from '@punkish/fastify-better-sqlite3';
 import Database from 'better-sqlite3';
 import type { FastifyReply, FastifyRequest } from 'fastify';
@@ -20,6 +20,7 @@ import {
 } from 'fastify-type-provider-zod';
 
 import { initializeDatabase } from './db/init.js';
+import { registerStaticPlugin } from './plugins/static.js';
 import { registerAuthRoutes } from './routes/auth.js';
 import { registerAvatarRoutes } from './routes/avatar.js';
 import { registerCsrfRoutes } from './routes/csrf.js';
@@ -54,6 +55,21 @@ const buildServer = () => {
   });
 
   fastify.log.info({ corsOrigins }, 'CORS configured with origins');
+
+  // Security headers via Helmet
+  fastify.register(helmet, {
+    contentSecurityPolicy: {
+      directives: {
+        defaultSrc: ["'self'"],
+        scriptSrc: ["'self'"],
+        styleSrc: ["'self'", "'unsafe-inline'"],
+        imgSrc: ["'self'", 'data:', 'blob:', ...corsOrigins],
+        connectSrc: ["'self'", ...corsOrigins],
+      },
+    },
+    crossOriginEmbedderPolicy: false, // Allow avatar images
+    crossOriginResourcePolicy: { policy: 'cross-origin' }, // Allow images from other origins
+  });
 
   fastify.register(rateLimit, {
     max: 100,
@@ -137,6 +153,29 @@ const buildServer = () => {
   fastify.register(fastifyBetterSqlite3, fastifyBetterSqlite3Opts);
   fastify.ready().then(() => {
     initializeDatabase(fastify.betterSqlite3);
+
+    // Session cleanup: remove expired sessions older than 7 days past expiry
+    const cleanupExpiredSessions = () => {
+      const cutoff = Date.now() - 7 * 24 * 60 * 60 * 1000;
+      const result = fastify.betterSqlite3
+        .prepare('DELETE FROM RefreshSessions WHERE expiresAtMs < ?')
+        .run(cutoff);
+      if (result.changes > 0) {
+        fastify.log.info({ deletedSessions: result.changes }, 'Cleaned up expired sessions');
+      }
+
+      // Also cleanup old login attempts (older than 30 days)
+      const loginCutoff = Date.now() - 30 * 24 * 60 * 60 * 1000;
+      fastify.betterSqlite3
+        .prepare('DELETE FROM LoginAttempts WHERE attemptedAtMs < ?')
+        .run(loginCutoff);
+    };
+
+    // Run cleanup on startup
+    cleanupExpiredSessions();
+
+    // Schedule cleanup every 24 hours
+    setInterval(cleanupExpiredSessions, 24 * 60 * 60 * 1000);
   });
 
   fastify.register(fCookie, {
@@ -161,16 +200,8 @@ const buildServer = () => {
     },
   });
 
-  // Serve static files for avatars
-  fastify.register(fastifyStatic, {
-    root: path.join(process.cwd(), 'uploads', 'avatars'),
-    prefix: '/avatars/',
-    decorateReply: false, // Avoid conflict if other static plugins are registered
-    setHeaders: (res) => {
-      // Allow cross-origin requests for avatars (frontend is on different port)
-      res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
-    },
-  });
+  // Static files for avatars
+  fastify.register(registerStaticPlugin);
 
   fastify.addHook('preHandler', async (request, reply) => {
     const method = request.method.toUpperCase();
@@ -186,8 +217,19 @@ const buildServer = () => {
 
     const csrfCookie = request.cookies.csrfToken as string | undefined;
     const csrfHeader = getHeaderString(request.headers['x-csrf-token']);
-    if (!csrfCookie || !csrfHeader || csrfCookie !== csrfHeader) {
-      return reply.code(403).send({ statusCode: 403, error: 'CSRF token missing/invalid' });
+
+    // Use timing-safe comparison to prevent timing attacks
+    if (!csrfCookie || !csrfHeader) {
+      return reply.code(403).send({ statusCode: 403, error: 'CSRF token missing' });
+    }
+
+    if (csrfCookie.length !== csrfHeader.length) {
+      return reply.code(403).send({ statusCode: 403, error: 'CSRF token invalid' });
+    }
+
+    const isValid = timingSafeEqual(Buffer.from(csrfCookie), Buffer.from(csrfHeader));
+    if (!isValid) {
+      return reply.code(403).send({ statusCode: 403, error: 'CSRF token invalid' });
     }
   });
 
