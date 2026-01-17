@@ -3,12 +3,14 @@ import { useState } from 'react';
 
 import { Button } from '../../components/ui/Button.tsx';
 import { Card } from '../../components/ui/Card.tsx';
+import { useTranslation } from '../../hooks/useTranslation';
 import { api } from '../../lib/api';
 
 /**
  * Data Export tab component
  */
 export function DataExportTab() {
+  const { t } = useTranslation();
   const [message, setMessage] = useState<{ text: string; isError: boolean } | null>(null);
 
   const exportMutation = useMutation({
@@ -25,7 +27,10 @@ export function DataExportTab() {
       link.click();
       document.body.removeChild(link);
       URL.revokeObjectURL(url);
-      setMessage({ text: 'Data exported successfully', isError: false });
+      setMessage({
+        text: t('pages.profil.dataExport.exportSuccess') as string,
+        isError: false,
+      });
     },
     onError: (error: Error) => {
       setMessage({ text: error.message || 'Failed to export data', isError: true });
@@ -41,11 +46,8 @@ export function DataExportTab() {
           {message.text}
         </div>
       )}
-      <h2 className="text-xl font-semibold mb-2">Data Export</h2>
-      <p className="text-sm text-gray-600 mb-6">
-        Download all your personal data in JSON format. This includes your profile information,
-        settings, and activity history.
-      </p>
+      <h2 className="text-xl font-semibold mb-2">{t('pages.profil.dataExport.title')}</h2>
+      <p className="text-sm text-gray-600 mb-6">{t('pages.profil.dataExport.description')}</p>
       <Button
         type="button"
         variant="primary"
@@ -53,7 +55,9 @@ export function DataExportTab() {
         onClick={() => exportMutation.mutate()}
         disabled={exportMutation.isPending}
       >
-        {exportMutation.isPending ? 'Exporting...' : 'Export My Data'}
+        {exportMutation.isPending
+          ? (t('pages.profil.dataExport.exporting') as string)
+          : (t('pages.profil.dataExport.exportButton') as string)}
       </Button>
     </Card>
   );

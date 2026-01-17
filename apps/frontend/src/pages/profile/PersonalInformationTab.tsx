@@ -6,6 +6,7 @@ import { AvatarUpload } from '../../components/profile/AvatarUpload';
 import { Button } from '../../components/ui/Button.tsx';
 import { Card } from '../../components/ui/Card.tsx';
 import { Input } from '../../components/ui/Input.tsx';
+import { useTranslation } from '../../hooks/useTranslation';
 import { api } from '../../lib/api';
 import { ApiError } from '../../lib/apiError';
 import { queryClient } from '../../lib/queryClient';
@@ -15,6 +16,7 @@ import { zodErrorsToFieldErrors } from '../../lib/validation';
  * Personal Information tab component
  */
 export function PersonalInformationTab({ user }: { user: UserProfile }) {
+  const { t } = useTranslation();
   const [formData, setFormData] = useState({
     firstname: user?.firstname || '',
     lastname: user?.lastname || '',
@@ -34,7 +36,10 @@ export function PersonalInformationTab({ user }: { user: UserProfile }) {
         username: userData.username,
         email: userData.email,
       });
-      setMessage({ text: 'Profile updated successfully', isError: false });
+      setMessage({
+        text: t('pages.profil.personalInformation.success') as string,
+        isError: false,
+      });
       setFieldErrors({});
     },
     onError: (error: Error) => {
@@ -79,7 +84,7 @@ export function PersonalInformationTab({ user }: { user: UserProfile }) {
       <AvatarUpload user={user} />
 
       <Card className="w-full">
-        <h2 className="text-xl font-semibold mb-4">Personal Information</h2>
+        <h2 className="text-xl font-semibold mb-4">{t('pages.profil.tabs.personalInformation')}</h2>
         <form onSubmit={handleSubmit} className="flex flex-col space-y-4">
           {message && (
             <div
@@ -90,7 +95,7 @@ export function PersonalInformationTab({ user }: { user: UserProfile }) {
           )}
           <Input
             type="text"
-            label="First Name"
+            label={t('pages.profil.personalInformation.firstnameLabel') as string}
             value={formData.firstname}
             onChange={(e) => setFormData({ ...formData, firstname: e.target.value })}
             fullWidth
@@ -98,7 +103,7 @@ export function PersonalInformationTab({ user }: { user: UserProfile }) {
           />
           <Input
             type="text"
-            label="Last Name"
+            label={t('pages.profil.personalInformation.lastnameLabel') as string}
             value={formData.lastname}
             onChange={(e) => setFormData({ ...formData, lastname: e.target.value })}
             fullWidth
@@ -106,7 +111,7 @@ export function PersonalInformationTab({ user }: { user: UserProfile }) {
           />
           <Input
             type="text"
-            label="Username"
+            label={t('pages.profil.personalInformation.usernameLabel') as string}
             value={formData.username}
             onChange={(e) => setFormData({ ...formData, username: e.target.value })}
             fullWidth
@@ -114,7 +119,7 @@ export function PersonalInformationTab({ user }: { user: UserProfile }) {
           />
           <Input
             type="email"
-            label="Email"
+            label={t('pages.profil.personalInformation.emailLabel') as string}
             value={formData.email}
             onChange={(e) => setFormData({ ...formData, email: e.target.value })}
             fullWidth
@@ -126,7 +131,9 @@ export function PersonalInformationTab({ user }: { user: UserProfile }) {
             fullWidth
             disabled={updateProfileMutation.isPending}
           >
-            {updateProfileMutation.isPending ? 'Saving...' : 'Save Changes'}
+            {updateProfileMutation.isPending
+              ? (t('common.loading') as string)
+              : (t('pages.profil.personalInformation.submit') as string)}
           </Button>
         </form>
       </Card>

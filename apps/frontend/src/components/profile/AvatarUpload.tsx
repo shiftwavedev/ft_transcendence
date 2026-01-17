@@ -6,6 +6,7 @@ import {
 import { useMutation } from '@tanstack/react-query';
 import { useRef, useState, type ChangeEvent } from 'react';
 
+import { useTranslation } from '../../hooks/useTranslation';
 import { api } from '../../lib/api';
 import { ApiError } from '../../lib/apiError';
 import { queryClient } from '../../lib/queryClient';
@@ -21,6 +22,7 @@ interface AvatarUploadProps {
  * Avatar upload component for user profile
  */
 export function AvatarUpload({ user }: AvatarUploadProps) {
+  const { t } = useTranslation();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [message, setMessage] = useState<{ text: string; isError: boolean } | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
@@ -32,14 +34,20 @@ export function AvatarUpload({ user }: AvatarUploadProps) {
       queryClient.setQueryData(['user'], (prev: UserProfile | undefined) =>
         prev ? { ...prev, avatar: data.avatar, avatarUrl: data.avatarUrl } : prev
       );
-      setMessage({ text: 'Avatar updated successfully', isError: false });
+      setMessage({
+        text: t('pages.profil.avatar.success') as string,
+        isError: false,
+      });
       setPreviewUrl(null);
     },
     onError: (error: Error) => {
       if (error instanceof ApiError) {
         setMessage({ text: error.message, isError: true });
       } else {
-        setMessage({ text: 'Failed to upload avatar', isError: true });
+        setMessage({
+          text: t('pages.profil.avatar.uploadError') as string,
+          isError: true,
+        });
       }
       setPreviewUrl(null);
     },
@@ -52,13 +60,19 @@ export function AvatarUpload({ user }: AvatarUploadProps) {
       queryClient.setQueryData(['user'], (prev: UserProfile | undefined) =>
         prev ? { ...prev, avatar: null, avatarUrl: '/avatars/default.webp' } : prev
       );
-      setMessage({ text: 'Avatar removed successfully', isError: false });
+      setMessage({
+        text: t('pages.profil.avatar.removeSuccess') as string,
+        isError: false,
+      });
     },
     onError: (error: Error) => {
       if (error instanceof ApiError) {
         setMessage({ text: error.message, isError: true });
       } else {
-        setMessage({ text: 'Failed to remove avatar', isError: true });
+        setMessage({
+          text: t('pages.profil.avatar.removeError') as string,
+          isError: true,
+        });
       }
     },
   });
@@ -74,7 +88,9 @@ export function AvatarUpload({ user }: AvatarUploadProps) {
       !AVATAR_ALLOWED_MIME_TYPES.includes(file.type as (typeof AVATAR_ALLOWED_MIME_TYPES)[number])
     ) {
       setMessage({
-        text: `Invalid file type. Allowed: ${AVATAR_ALLOWED_MIME_TYPES.join(', ')}`,
+        text: t('pages.profil.avatar.invalidType', {
+          types: AVATAR_ALLOWED_MIME_TYPES.join(', '),
+        }) as string,
         isError: true,
       });
       return;
@@ -83,7 +99,9 @@ export function AvatarUpload({ user }: AvatarUploadProps) {
     // Validate file size
     if (file.size > AVATAR_MAX_SIZE_BYTES) {
       setMessage({
-        text: `File too large. Maximum size: ${AVATAR_MAX_SIZE_BYTES / 1024 / 1024}MB`,
+        text: t('pages.profil.avatar.tooLarge', {
+          size: (AVATAR_MAX_SIZE_BYTES / 1024 / 1024).toString(),
+        }) as string,
         isError: true,
       });
       return;
@@ -119,7 +137,7 @@ export function AvatarUpload({ user }: AvatarUploadProps) {
 
   return (
     <Card className="w-full">
-      <h2 className="text-xl font-semibold mb-4">Profile Picture</h2>
+      <h2 className="text-xl font-semibold mb-4">{t('pages.profil.avatar.title')}</h2>
 
       {message && (
         <div
@@ -156,7 +174,9 @@ export function AvatarUpload({ user }: AvatarUploadProps) {
             className="hidden"
           />
           <Button type="button" variant="primary" onClick={handleChooseFile} disabled={isPending}>
-            {uploadMutation.isPending ? 'Uploading...' : 'Upload New Avatar'}
+            {uploadMutation.isPending
+              ? (t('pages.profil.avatar.uploading') as string)
+              : (t('pages.profil.avatar.upload') as string)}
           </Button>
           {hasCustomAvatar && (
             <Button
@@ -165,10 +185,17 @@ export function AvatarUpload({ user }: AvatarUploadProps) {
               onClick={handleRemoveAvatar}
               disabled={isPending}
             >
-              {deleteMutation.isPending ? 'Removing...' : 'Remove Avatar'}
+              {deleteMutation.isPending
+                ? (t('pages.profil.avatar.removing') as string)
+                : (t('pages.profil.avatar.remove') as string)}
             </Button>
           )}
-          <p className="text-sm text-gray-500">Max size: 2MB. Formats: JPEG, PNG, WebP, GIF</p>
+          <p className="text-sm text-gray-500">
+            {t('pages.profil.avatar.helpText', {
+              size: (AVATAR_MAX_SIZE_BYTES / 1024 / 1024).toString(),
+              formats: 'JPEG, PNG, WebP, GIF',
+            })}
+          </p>
         </div>
       </div>
     </Card>

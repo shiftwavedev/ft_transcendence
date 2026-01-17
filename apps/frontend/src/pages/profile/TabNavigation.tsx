@@ -1,5 +1,7 @@
 import { useState } from 'react';
 
+import { useTranslation } from '../../hooks/useTranslation';
+
 export type TabId =
   | 'personal-information'
   | 'change-password'
@@ -11,14 +13,6 @@ interface TabNavigationProps {
   activeTab: TabId;
   onTabChange: (tab: TabId) => void;
 }
-
-const TAB_LABELS: Record<TabId, string> = {
-  'personal-information': 'Personal Information',
-  'change-password': 'Change Password',
-  sessions: 'Sessions',
-  'data-export': 'Data Export',
-  'delete-account': 'Delete Account',
-};
 
 const ALL_TABS: TabId[] = [
   'personal-information',
@@ -32,7 +26,16 @@ const ALL_TABS: TabId[] = [
  * Tab navigation component with mobile dropdown and desktop sidebar
  */
 export function TabNavigation({ activeTab, onTabChange }: TabNavigationProps) {
+  const { t } = useTranslation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  const tabLabels: Record<TabId, string> = {
+    'personal-information': t('pages.profil.tabs.personalInformation') as string,
+    'change-password': t('pages.profil.tabs.changePassword') as string,
+    sessions: t('pages.profil.tabs.sessions') as string,
+    'data-export': t('pages.profil.tabs.dataExport') as string,
+    'delete-account': t('pages.profil.tabs.deleteAccount') as string,
+  };
 
   const handleTabClick = (tab: TabId) => {
     onTabChange(tab);
@@ -48,7 +51,7 @@ export function TabNavigation({ activeTab, onTabChange }: TabNavigationProps) {
           onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
           className="w-full flex items-center justify-between px-4 py-3 bg-white rounded-lg border border-gray-200 shadow-sm text-left font-medium text-gray-700 hover:bg-gray-50 transition-colors"
         >
-          <span>{TAB_LABELS[activeTab]}</span>
+          <span>{tabLabels[activeTab]}</span>
           <svg
             className={`w-5 h-5 transition-transform ${mobileMenuOpen ? 'rotate-180' : ''}`}
             fill="none"
@@ -80,7 +83,7 @@ export function TabNavigation({ activeTab, onTabChange }: TabNavigationProps) {
                       : 'border-transparent hover:text-gray-900'
                 }`}
               >
-                {TAB_LABELS[tab]}
+                {tabLabels[tab]}
               </button>
             ))}
           </div>
@@ -105,7 +108,7 @@ export function TabNavigation({ activeTab, onTabChange }: TabNavigationProps) {
                     : 'border-transparent hover:text-gray-900'
               }`}
             >
-              {TAB_LABELS[tab]}
+              {tabLabels[tab]}
             </button>
           ))}
         </div>

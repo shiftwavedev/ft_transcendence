@@ -3,12 +3,14 @@ import { useState } from 'react';
 
 import { Button } from '../../components/ui/Button.tsx';
 import { Card } from '../../components/ui/Card.tsx';
+import { useTranslation } from '../../hooks/useTranslation';
 import { api } from '../../lib/api';
 
 /**
  * Sessions tab component
  */
 export function SessionsTab() {
+  const { t } = useTranslation();
   const [message, setMessage] = useState<{ text: string; isError: boolean } | null>(null);
 
   const {
@@ -24,7 +26,10 @@ export function SessionsTab() {
     mutationFn: api.revokeSession,
     onSuccess: () => {
       refetch();
-      setMessage({ text: 'Session revoked successfully', isError: false });
+      setMessage({
+        text: t('pages.profil.sessions.revokedSuccess') as string,
+        isError: false,
+      });
     },
     onError: (error: Error) => {
       setMessage({ text: error.message || 'Failed to revoke session', isError: true });
@@ -58,11 +63,11 @@ export function SessionsTab() {
           {message.text}
         </div>
       )}
-      <h2 className="text-xl font-semibold mb-4">Sessions</h2>
+      <h2 className="text-xl font-semibold mb-4">{t('pages.profil.sessions.title')}</h2>
       {isLoading ? (
-        <div className="text-center text-gray-500">Loading sessions...</div>
+        <div className="text-center text-gray-500">{t('pages.profil.sessions.loading')}</div>
       ) : sessions.length === 0 ? (
-        <div className="text-center text-gray-500">No active sessions</div>
+        <div className="text-center text-gray-500">{t('pages.profil.sessions.noSessions')}</div>
       ) : (
         <div className="space-y-3">
           {sessions.map((session) => (
@@ -74,7 +79,7 @@ export function SessionsTab() {
                 <div className="flex items-center gap-2">
                   {session.isCurrent && (
                     <span className="inline-block px-2 py-1 text-xs font-semibold rounded bg-blue-100 text-blue-800">
-                      Current Session
+                      {t('pages.profil.sessions.currentSession')}
                     </span>
                   )}
                 </div>
@@ -88,19 +93,21 @@ export function SessionsTab() {
                       : 'bg-gray-600 hover:bg-gray-700 text-white'
                   }`}
                 >
-                  Revoke
+                  {t('pages.profil.sessions.revokeSession')}
                 </button>
               </div>
               <div className="text-sm text-gray-600 space-y-1">
                 <div>
-                  <strong>Created:</strong> {formatDate(session.createdAtMs)}
+                  <strong>{t('pages.profil.sessions.createdAt')}:</strong>{' '}
+                  {formatDate(session.createdAtMs)}
                 </div>
                 <div>
-                  <strong>Expires:</strong> {formatDate(session.expiresAtMs)}
+                  <strong>{t('pages.profil.sessions.expiresAt')}:</strong>{' '}
+                  {formatDate(session.expiresAtMs)}
                 </div>
                 {session.userAgent && (
                   <div>
-                    <strong>User Agent:</strong> {session.userAgent}
+                    <strong>{t('pages.profil.sessions.userAgent')}:</strong> {session.userAgent}
                   </div>
                 )}
               </div>
@@ -117,7 +124,9 @@ export function SessionsTab() {
             onClick={() => revokeAllOthersMutation.mutate()}
             disabled={revokeAllOthersMutation.isPending}
           >
-            {revokeAllOthersMutation.isPending ? 'Revoking...' : 'Revoke All Other Sessions'}
+            {revokeAllOthersMutation.isPending
+              ? (t('common.loading') as string)
+              : (t('pages.profil.sessions.revokeAllOthers') as string)}
           </Button>
         </div>
       )}

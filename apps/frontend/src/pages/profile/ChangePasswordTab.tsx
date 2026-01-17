@@ -5,6 +5,7 @@ import { type FormEvent, useState } from 'react';
 import { Button } from '../../components/ui/Button.tsx';
 import { Card } from '../../components/ui/Card.tsx';
 import { Input } from '../../components/ui/Input.tsx';
+import { useTranslation } from '../../hooks/useTranslation';
 import { api } from '../../lib/api';
 import { ApiError } from '../../lib/apiError';
 import { zodErrorsToFieldErrors } from '../../lib/validation';
@@ -13,6 +14,7 @@ import { zodErrorsToFieldErrors } from '../../lib/validation';
  * Change Password tab component
  */
 export function ChangePasswordTab() {
+  const { t } = useTranslation();
   const [formData, setFormData] = useState({
     oldPassword: '',
     newPassword: '',
@@ -25,7 +27,10 @@ export function ChangePasswordTab() {
     mutationFn: api.changePassword,
     onSuccess: () => {
       setFormData({ oldPassword: '', newPassword: '', newPasswordConfirm: '' });
-      setMessage({ text: 'Password changed successfully', isError: false });
+      setMessage({
+        text: t('pages.profil.changePassword.success') as string,
+        isError: false,
+      });
       setFieldErrors({});
     },
     onError: (error: Error) => {
@@ -60,7 +65,7 @@ export function ChangePasswordTab() {
 
   return (
     <Card className="w-full">
-      <h2 className="text-xl font-semibold mb-4">Change Password</h2>
+      <h2 className="text-xl font-semibold mb-4">{t('pages.profil.tabs.changePassword')}</h2>
       <form onSubmit={handleSubmit} className="flex flex-col space-y-4">
         {message && (
           <div
@@ -71,7 +76,7 @@ export function ChangePasswordTab() {
         )}
         <Input
           type="password"
-          label="Current Password"
+          label={t('pages.profil.changePassword.oldPasswordLabel') as string}
           value={formData.oldPassword}
           onChange={(e) => setFormData({ ...formData, oldPassword: e.target.value })}
           fullWidth
@@ -79,7 +84,7 @@ export function ChangePasswordTab() {
         />
         <Input
           type="password"
-          label="New Password"
+          label={t('pages.profil.changePassword.newPasswordLabel') as string}
           value={formData.newPassword}
           onChange={(e) => setFormData({ ...formData, newPassword: e.target.value })}
           fullWidth
@@ -87,7 +92,7 @@ export function ChangePasswordTab() {
         />
         <Input
           type="password"
-          label="Confirm New Password"
+          label={t('pages.profil.changePassword.newPasswordConfirmLabel') as string}
           value={formData.newPasswordConfirm}
           onChange={(e) => setFormData({ ...formData, newPasswordConfirm: e.target.value })}
           fullWidth
@@ -99,7 +104,9 @@ export function ChangePasswordTab() {
           fullWidth
           disabled={changePasswordMutation.isPending}
         >
-          {changePasswordMutation.isPending ? 'Changing...' : 'Change Password'}
+          {changePasswordMutation.isPending
+            ? (t('common.changing') as string)
+            : (t('pages.profil.changePassword.submit') as string)}
         </Button>
       </form>
     </Card>

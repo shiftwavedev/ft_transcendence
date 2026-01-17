@@ -1,6 +1,7 @@
 import { useState } from 'react';
 
 import { useAuth } from '../hooks/useAuth';
+import { useTranslation } from '../hooks/useTranslation';
 
 import {
   ChangePasswordTab,
@@ -17,11 +18,12 @@ import {
  */
 export function ProfilePage() {
   const { user } = useAuth();
+  const { t } = useTranslation();
   const [activeTab, setActiveTab] = useState<TabId>('personal-information');
 
   return (
     <div className="flex flex-1 flex-col items-center p-4 sm:p-8 w-full overflow-x-hidden">
-      <h1 className="text-3xl font-bold mb-8">Profile</h1>
+      <h1 className="text-3xl font-bold mb-8">{t('pages.profil.title')}</h1>
 
       <div className="flex flex-col lg:flex-row gap-6 w-full max-w-6xl mx-auto">
         <TabNavigation activeTab={activeTab} onTabChange={setActiveTab} />

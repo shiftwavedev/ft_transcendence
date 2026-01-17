@@ -3,6 +3,7 @@ import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 import { useAuth } from '../../hooks/useAuth';
+import { useTranslation } from '../../hooks/useTranslation';
 import { DevUserSelector } from '../dev/DevUserSelector';
 import { Button } from '../ui/Button';
 import { Input } from '../ui/Input';
@@ -16,6 +17,7 @@ import { Input } from '../ui/Input';
  * ```
  */
 export function LoginForm() {
+  const { t } = useTranslation();
   const { login, isLoggingIn } = useAuth();
   const navigate = useNavigate();
   const [formData, setFormData] = useState({
@@ -47,7 +49,7 @@ export function LoginForm() {
 
     try {
       await login(result.data);
-      setSuccessMessage(`Welcome back, ${result.data.username}!`);
+      setSuccessMessage(t('pages.login.success', { username: result.data.username }) as string);
       setTimeout(() => {
         navigate('/profile');
       }, 1000);
@@ -81,7 +83,7 @@ export function LoginForm() {
       )}
 
       <Input
-        label="Username"
+        label={t('pages.login.usernameLabel') as string}
         type="text"
         value={formData.username}
         onChange={(e) => setFormData({ ...formData, username: e.target.value })}
@@ -92,7 +94,7 @@ export function LoginForm() {
       />
 
       <Input
-        label="Password"
+        label={t('pages.login.passwordLabel') as string}
         type="password"
         value={formData.password}
         onChange={(e) => setFormData({ ...formData, password: e.target.value })}
@@ -103,7 +105,9 @@ export function LoginForm() {
       />
 
       <Button type="submit" variant="primary" fullWidth disabled={isLoggingIn}>
-        {isLoggingIn ? 'Logging in...' : 'Login'}
+        {isLoggingIn
+          ? (t('pages.login.submitting') as string)
+          : (t('pages.login.submit') as string)}
       </Button>
     </form>
   );

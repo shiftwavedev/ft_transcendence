@@ -3,6 +3,7 @@ import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 import { useAuth } from '../../hooks/useAuth';
+import { useTranslation } from '../../hooks/useTranslation';
 import { DevUserSelector } from '../dev/DevUserSelector';
 import { Button } from '../ui/Button';
 import { Checkbox } from '../ui/Checkbox';
@@ -17,6 +18,7 @@ import { Input } from '../ui/Input';
  * ```
  */
 export function RegisterForm() {
+  const { t } = useTranslation();
   const { register, isRegistering } = useAuth();
   const navigate = useNavigate();
   const [formData, setFormData] = useState({
@@ -52,7 +54,7 @@ export function RegisterForm() {
 
     try {
       await register(result.data);
-      setSuccessMessage(`Account created successfully! Welcome, ${result.data.username}!`);
+      setSuccessMessage(t('pages.register.success', { username: result.data.username }) as string);
       setTimeout(() => {
         navigate('/profile');
       }, 1500);
@@ -93,7 +95,7 @@ export function RegisterForm() {
 
       <div className="grid grid-cols-2 gap-4">
         <Input
-          label="First Name"
+          label={t('pages.register.firstnameLabel') as string}
           type="text"
           value={formData.firstname}
           onChange={(e) => setFormData({ ...formData, firstname: e.target.value })}
@@ -104,7 +106,7 @@ export function RegisterForm() {
         />
 
         <Input
-          label="Last Name"
+          label={t('pages.register.lastnameLabel') as string}
           type="text"
           value={formData.lastname}
           onChange={(e) => setFormData({ ...formData, lastname: e.target.value })}
@@ -116,7 +118,7 @@ export function RegisterForm() {
       </div>
 
       <Input
-        label="Username"
+        label={t('pages.register.usernameLabel') as string}
         type="text"
         value={formData.username}
         onChange={(e) => setFormData({ ...formData, username: e.target.value })}
@@ -127,7 +129,7 @@ export function RegisterForm() {
       />
 
       <Input
-        label="Email"
+        label={t('pages.register.emailLabel') as string}
         type="email"
         value={formData.email}
         onChange={(e) => setFormData({ ...formData, email: e.target.value })}
@@ -138,7 +140,7 @@ export function RegisterForm() {
       />
 
       <Input
-        label="Password"
+        label={t('pages.register.passwordLabel') as string}
         type="password"
         value={formData.password}
         onChange={(e) => setFormData({ ...formData, password: e.target.value })}
@@ -149,7 +151,7 @@ export function RegisterForm() {
       />
 
       <Checkbox
-        label="I accept the privacy policy"
+        label={t('pages.register.consentLabel') as string}
         checked={formData.consentPrivacyPolicy}
         onChange={(e) => setFormData({ ...formData, consentPrivacyPolicy: e.target.checked })}
         error={errors.consentPrivacyPolicy}
@@ -157,7 +159,9 @@ export function RegisterForm() {
       />
 
       <Button type="submit" variant="primary" fullWidth disabled={isRegistering}>
-        {isRegistering ? 'Creating account...' : 'Create account'}
+        {isRegistering
+          ? (t('pages.register.submitting') as string)
+          : (t('pages.register.submit') as string)}
       </Button>
     </form>
   );

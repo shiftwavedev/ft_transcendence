@@ -6,6 +6,7 @@ import { Button } from '../../components/ui/Button.tsx';
 import { Card } from '../../components/ui/Card.tsx';
 import { Input } from '../../components/ui/Input.tsx';
 import { useAuth } from '../../hooks/useAuth';
+import { useTranslation } from '../../hooks/useTranslation';
 import { api } from '../../lib/api';
 import { ApiError } from '../../lib/apiError';
 import { zodErrorsToFieldErrors } from '../../lib/validation';
@@ -14,6 +15,7 @@ import { zodErrorsToFieldErrors } from '../../lib/validation';
  * Delete Account tab component
  */
 export function DeleteAccountTab() {
+  const { t } = useTranslation();
   const [password, setPassword] = useState('');
   const [message, setMessage] = useState<{ text: string; isError: boolean } | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
@@ -50,11 +52,7 @@ export function DeleteAccountTab() {
       return;
     }
 
-    const confirmed = window.confirm(
-      '⚠️ WARNING: This action cannot be undone!\n\n' +
-        'All your data will be permanently deleted.\n\n' +
-        'Are you absolutely sure you want to delete your account?'
-    );
+    const confirmed = window.confirm(t('pages.profil.deleteAccount.confirmDialog') as string);
 
     if (!confirmed) {
       return;
@@ -65,7 +63,9 @@ export function DeleteAccountTab() {
 
   return (
     <Card className="w-full">
-      <h2 className="text-xl font-semibold mb-4 text-red-600">Delete Account</h2>
+      <h2 className="text-xl font-semibold mb-4 text-red-600">
+        {t('pages.profil.tabs.deleteAccount')}
+      </h2>
       <form onSubmit={handleSubmit} className="flex flex-col space-y-4">
         {message && (
           <div
@@ -76,23 +76,22 @@ export function DeleteAccountTab() {
         )}
         <div className="mb-4 p-4 bg-red-50 border border-red-200 rounded-lg">
           <p className="text-red-800 font-semibold mb-2">
-            ⚠️ Warning: This action is irreversible!
+            {t('pages.profil.deleteAccount.warning')}
           </p>
-          <p className="text-sm text-red-700">
-            Deleting your account will permanently remove all your data, including your profile,
-            settings, and activity history. This action cannot be undone.
-          </p>
+          <p className="text-sm text-red-700">{t('pages.profil.deleteAccount.warningDesc')}</p>
         </div>
         <Input
           type="password"
-          label="Confirm with your password"
+          label={t('pages.profil.deleteAccount.passwordLabel') as string}
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           fullWidth
           error={fieldErrors.password}
         />
         <Button type="submit" variant="danger" fullWidth disabled={deleteAccountMutation.isPending}>
-          {deleteAccountMutation.isPending ? 'Deleting...' : 'Delete My Account'}
+          {deleteAccountMutation.isPending
+            ? (t('pages.profil.deleteAccount.deleting') as string)
+            : (t('pages.profil.deleteAccount.submit') as string)}
         </Button>
       </form>
     </Card>
