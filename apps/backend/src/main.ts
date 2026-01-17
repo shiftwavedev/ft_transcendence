@@ -7,6 +7,7 @@ import fCookie from '@fastify/cookie';
 import cors from '@fastify/cors';
 import fjwt from '@fastify/jwt';
 import multipart from '@fastify/multipart';
+import rateLimit from '@fastify/rate-limit';
 import fastifyStatic from '@fastify/static';
 import fastifyBetterSqlite3 from '@punkish/fastify-better-sqlite3';
 import Database from 'better-sqlite3';
@@ -52,6 +53,11 @@ const buildServer = () => {
   });
 
   fastify.log.info({ corsOrigins }, 'CORS configured with origins');
+
+  fastify.register(rateLimit, {
+    max: 100,
+    timeWindow: '1 minute',
+  });
 
   const fastifyBetterSqlite3Opts = {
     class: Database,
