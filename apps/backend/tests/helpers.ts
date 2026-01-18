@@ -18,6 +18,7 @@ import { registerAuthRoutes } from '../src/routes/auth.js';
 import { registerAvatarRoutes } from '../src/routes/avatar.js';
 import { registerGdprRoutes } from '../src/routes/gdpr.js';
 import { registerProfileRoutes } from '../src/routes/profile.js';
+import { registerPublicProfileRoutes } from '../src/routes/publicProfile.js';
 
 declare module 'fastify' {
   interface FastifyInstance {
@@ -172,6 +173,7 @@ export async function buildTestServer(): Promise<FastifyInstance> {
 
   await fastify.register(registerAuthRoutes);
   await fastify.register(registerProfileRoutes);
+  await fastify.register(registerPublicProfileRoutes);
   await fastify.register(registerAvatarRoutes);
   await fastify.register(registerGdprRoutes);
   await fastify.register(registerStaticPlugin);
