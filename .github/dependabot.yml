@@ -1,0 +1,64 @@
+version: 2
+
+updates:
+  # Npm/pnpm dependencies - Security updates only
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "06:00"
+      timezone: "Europe/Paris"
+
+    # Only open PRs for security updates and critical fixes
+    open-pull-requests-limit: 5
+
+    # Target dev branch for dependency updates
+    target-branch: "dev"
+
+    # Labels for PR categorization
+    labels:
+      - "dependencies"
+      - "security"
+
+    # Only security updates (ignore patch/minor/major for regular deps)
+    # This config prioritizes security fixes
+    ignore:
+      # Ignore all non-security updates for production dependencies
+      - dependency-name: "*"
+        update-types: ["version-update:semver-patch", "version-update:semver-minor", "version-update:semver-major"]
+
+    # Group security updates together
+    groups:
+      security-updates:
+        patterns:
+          - "*"
+        update-types:
+          - "major"
+
+    # Commit message prefix
+    commit-message:
+      prefix: "security"
+      prefix-development: "chore"
+      include: "scope"
+
+  # GitHub Actions dependencies
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "monthly"
+      day: "monday"
+      time: "06:00"
+      timezone: "Europe/Paris"
+
+    open-pull-requests-limit: 3
+
+    target-branch: "dev"
+
+    labels:
+      - "dependencies"
+      - "github-actions"
+
+    commit-message:
+      prefix: "ci"
+      include: "scope"

@@ -1,4 +1,4 @@
 packages:
-  - 'src/backend'
-  - 'src/frontend'
-  - 'src/shared'
+  - 'apps/*'
+  - 'packages/*'
+  - 'packages/config/*'

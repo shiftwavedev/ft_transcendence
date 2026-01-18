@@ -1,0 +1,9 @@
+node_modules
+# Keep environment variables out of version control
+.env
+
+/src/generated/prisma
+
+# User uploads (except default avatar)
+/uploads/avatars/*
+!/uploads/avatars/default.webp

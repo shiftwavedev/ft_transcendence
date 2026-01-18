@@ -1,0 +1,130 @@
+import { useEffect, useRef, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+
+import type { Language } from '../../contexts/LanguageContext';
+import { useAuth } from '../../hooks/useAuth';
+import { useTranslation } from '../../hooks/useTranslation';
+
+interface NavLink {
+  href: string;
+  translationKey: string;
+}
+
+interface MobileMenuProps {
+  navLinks: NavLink[];
+  className?: string;
+}
+
+const ITEM_CSS =
+  'block px-4 py-2 text-sm font-medium text-gray-600 hover:text-gray-900 hover:bg-gray-100 transition-colors border-b border-gray-200 last:border-b-0';
+
+const LANGUAGES: { code: Language; label: string }[] = [
+  { code: 'en', label: 'EN' },
+  { code: 'fr', label: 'FR' },
+  { code: 'es', label: 'ES' },
+];
+
+/**
+ * Mobile navigation menu with hamburger toggle
+ */
+export function MobileMenu({ navLinks, className = '' }: MobileMenuProps) {
+  const [isOpen, setIsOpen] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const { user, isAuthenticated, isLoading, logout, isLoggingOut } = useAuth();
+  const { language, setLanguage, t } = useTranslation();
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
+        setIsOpen(false);
+      }
+    };
+
+    document.addEventListener('click', handleClickOutside);
+    return () => document.removeEventListener('click', handleClickOutside);
+  }, []);
+
+  const closeMenu = () => setIsOpen(false);
+
+  const handleLogout = async () => {
+    await logout();
+    closeMenu();
+    navigate('/login');
+  };
+
+  const handleLanguageChange = (lang: Language) => {
+    if (language !== lang) {
+      setLanguage(lang);
+    }
+    closeMenu();
+  };
+
+  return (
+    <div ref={containerRef} className={`lg:hidden ${className}`.trim()}>
+      <button
+        type="button"
+        onClick={() => setIsOpen(!isOpen)}
+        className="p-2 rounded-md text-gray-600 hover:text-gray-900 hover:bg-gray-100 transition-colors"
+        aria-label="Toggle menu"
+        aria-expanded={isOpen}
+      >
+        <span className="text-xl" aria-hidden="true">
+          {isOpen ? '✕' : '☰'}
+        </span>
+      </button>
+
+      {isOpen && (
+        <div className="absolute right-4 top-full mt-2 w-48 bg-gray-50 border border-gray-200 rounded-lg shadow-sm z-50">
+          {navLinks.map((link) => (
+            <Link key={link.href} to={link.href} onClick={closeMenu} className={ITEM_CSS}>
+              {t(link.translationKey)}
+            </Link>
+          ))}
+
+          <div className="border-t border-gray-200">
+            {isLoading ? (
+              <span className={ITEM_CSS}>{t('pages.home.loading')}</span>
+            ) : isAuthenticated && user ? (
+              <>
+                <Link to="/profile" onClick={closeMenu} className={ITEM_CSS}>
+                  {t('connection.profile')}
+                </Link>
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  disabled={isLoggingOut}
+                  className={`w-full text-left ${ITEM_CSS}`}
+                >
+                  {isLoggingOut ? `${t('connection.logout')}...` : t('connection.logout')}
+                </button>
+              </>
+            ) : (
+              <>
+                <Link to="/login" onClick={closeMenu} className={ITEM_CSS}>
+                  {t('connection.login')}
+                </Link>
+                <Link to="/register" onClick={closeMenu} className={ITEM_CSS}>
+                  {t('connection.register')}
+                </Link>
+              </>
+            )}
+          </div>
+
+          <div className="border-t border-gray-200">
+            {LANGUAGES.map((lang) => (
+              <button
+                key={lang.code}
+                type="button"
+                onClick={() => handleLanguageChange(lang.code)}
+                className={`w-full text-left ${ITEM_CSS} ${language === lang.code ? 'bg-blue-50 text-blue-700 font-medium' : ''}`}
+              >
+                {lang.label}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

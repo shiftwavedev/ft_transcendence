@@ -1,81 +1,242 @@
 # Copilot Instructions - ft_transcendence
 
 ## Contexte du projet
-Vous êtes un assistant de développement pour ft_transcendence, un site web multiplayer Pong avec modules validés.
+Assistant de développement pour ft_transcendence, un site web multiplayer (en cours de développement).
 
-## Stack technique (résumé)
-- Backend
-  - Framework: Fastify
-  - Langage: TypeScript (strict)
-  - DB: SQLite
-  - WebSocket: pour multiplayer et chat en temps réel
-  - Auth: JWT + OAuth 2.0 + 2FA (TOTP)
-- Frontend
-  - Build: Vite
-  - Langage: TypeScript (strict)
-  - Styles: Tailwind CSS (classes core, pas de compilation custom)
-  - Architecture: SPA, routing client-side
-  - Compatibilité: Firefox (requis), Chrome, Safari
-- DevOps
-  - Containerisation: Docker + docker-compose (dev/production)
-  - Outils additionnels: Bun + Alpine (selon la roadmap / images légères)
-  - Monitoring: Prometheus + Grafana
-  - HTTPS: Obligatoire (certificat self-signed en dev)
+**Architecture:** Monorepo pnpm avec packages partagés
 
-## Roadmap — résumé (phases & modules)
+## État actuel de l'implémentation
 
-- Phase 1 — Infrastructure de base (3 sem)
-  - Modules prioritaires: Backend (Fastify) + Database (SQLite)
-- Phase 2 — Authentification (3 sem)
-  - Modules prioritaires: User Management, OAuth 2.0, 2FA + JWT, GDPR endpoints
-- Phase 3 — Game Logic (4 sem)
-  - Modules prioritaires: Remote Players (multiplayer), Server-Side Pong + API
-- Phase 4 — Features Avancées (2 sem)
-  - Modules prioritaires: Live Chat, Monitoring, i18n, compatibilité devices/navigateurs
-- Phase 5 — Polish & Testing (1 sem)
-  - Objectif: qualité finale, tests E2E, docs, préparation démo
+### Implémenté (Phase 1-2)
+- **Backend**
+  - Framework: Fastify 5 avec TypeScript strict
+  - ORM: Prisma Client
+  - Database: SQLite
+  - Auth: JWT (access 15min + refresh 7j) avec session management
+  - Password hashing: bcrypt (12 rounds configurable)
+  - CORS configuré
+  - CSRF protection
+- **Routes API**
+  - POST /api/auth/register
+  - POST /api/auth/login  
+  - POST /api/auth/logout
+  - GET /api/auth/sessions (liste des sessions actives)
+  - DELETE /api/auth/sessions/:jti (révocation session)
+  - DELETE /api/auth/sessions/revoke-others
+  - GET /api/profile (lecture profil)
+  - PUT /api/profile/edit (modification profil)
+  - PUT /api/profile/change-password
+  - DELETE /api/profile/delete-account
+  - GET /api/gdpr/export (export données RGPD)
+  - GET /api/csrf/token
+- **Frontend**
+  - React 19 + React Router v7
+  - Build: Vite 5
+  - Styles: Tailwind CSS 4 (via @tailwindcss/vite)
+  - State: TanStack Query v5
+  - i18n: système multi-langue (en, fr, es)
+  - Pages: Home, Login, Register, Profile, About, Privacy Policy
+  - Auth Context + Protected Routes
+- **Shared Types**
+  - Package dédié avec schémas Zod partagés entre frontend et backend
+  - Types générés automatiquement avec inférence TypeScript
+- **Tests**
+  - Vitest configuré avec coverage (V8)
+  - Tests unitaires pour auth, profile, GDPR
+- **Qualité de code**
+  - ESLint 9 (flat config)
+  - Prettier
+  - TypeScript strict mode
+  - Husky + lint-staged
+  - Commitlint (conventional commits)
 
-Modules validés (synthèse)
-- Majeurs (exemples à prioriser): Backend Framework, User Management, OAuth, 2FA+JWT, Remote Players, Server-Side Pong, Live Chat
-- Mineurs (support): SQLite, GDPR, Monitoring, Multi-device support, Browser compatibility, Multiple languages
+### Modules choisis (21 points planifiés)
 
-## Règles de sécurité critiques (checklist — ZERO compromise)
-- [ ] Mots de passe: hash bcrypt (ou argon2), min 10 rounds bcrypt, jamais en clair
-- [ ] SQL: uniquement requêtes paramétrées / prepared statements
-- [ ] XSS: analyser / parser toutes les entrées utilisateur
-- [ ] CSRF: tokens CSRF sur routes sensibles
-- [ ] HTTPS/WSS: obligatoire (wss:// pour WebSocket)
-- [ ] Secrets: tous dans `.env` (gitignored) 
-- [ ] JWT: access token court (15-30min), refresh token long (7-30 jours)
-- [ ] OAuth: toujours vérifier paramètre state, valider redirect URIs, ne jamais exposer client secret
-- [ ] Validation: validation côté serveur stricte, rejeter input invalide avec message clair
-- [ ] Logging: ne pas logger secrets/pwd/tokens
+**Phase 1 - Infrastructure (4pts - COMPLÉTÉ):**
+- Use framework (frontend + backend) - Major (2pts)
+- Use ORM (Prisma) - Minor (1pt)
+- Support multiple languages (en/fr/es) - Minor (1pt)
 
-## Conventions et bonnes pratiques
-- TypeScript strict: tsconfig strict: true, éviter any (utiliser unknown si nécessaire). Typage de toutes les fonctions et retours.
-- Nommage: camelCase (variables/fonctions), PascalCase (types/classes), UPPER_SNAKE_CASE (const/env), kebab-case (fichiers).
-- Async/await: préférer async/await, gérer erreurs avec try/catch.
-- Tests: prioriser auth, validation, game logic, WebSocket.
-- Performance: rate limiting, DB indexes, compression (gzip/brotli), lazy loading frontend (secondaire).
+**Phase 2 - User & Compliance (3pts - EN COURS):**
+- Standard user management - Major (2pts) - Avatar upload manquant
+- GDPR compliance - Minor (1pt) - Anonymization manquante
 
-## Architecture recommandée (résumé)
-project/
-├── src/
-│   ├── backend/         # Fastify app (TS source)
+**Phase 3 - Social & API (4pts - À FAIRE):**
+- User interactions (chat, friends, profiles) - Major (2pts)
+
+**Phase 4 - Game Base (4pts - À FAIRE):**
+- Web-based game - Major (2pts)
+- Real-time features (WebSocket) - Major (2pts)
+
+**Phase 5 - Advanced Game (6pts - À FAIRE):**
+- Remote players - Major (2pts)
+- Multiplayer (3+ players) - Major (2pts)
+- Game statistics & match history - Minor (1pt)
+- User activity analytics dashboard - Minor (1pt)
+
+### Non implémenté dans les modules actuels
+- HTTPS/TLS (TODO production)
+
+## Stack technique détaillée
+
+### Backend (`apps/backend/`)
+```
+Fastify 5.6.2
+├── @fastify/cors 11.1.0
+├── @fastify/cookie 11.0.2
+├── @fastify/jwt 10.0.0
+├── @prisma/client 7.1.0
+├── better-sqlite3 12.4.5
+├── bcrypt 6.0.0
+├── zod 4.3.5
+└── fastify-type-provider-zod 6.1.0
+```
+
+**Prisma Schema:**
+- Table `Users` (id, firstname, lastname, username, password, email)
+- Table `RefreshSessions` (session management multi-device)
+
+**Architecture backend:**
+- `src/main.ts`: point d'entrée, configuration Fastify
+- `src/routes/`: routes modulaires (auth, profile, gdpr, csrf, hello)
+- `src/utils/`: helpers (crypto, cookies, env, errors, time, headers)
+- `tests/`: tests Vitest avec fixtures
+
+### Frontend (`apps/frontend/`)
+```
+React 19.2.3
+├── react-router-dom 7.12.0
+├── @tanstack/react-query 5.90.17
+├── tailwindcss 4.1.17
+└── zod 4.3.5
+```
+
+**Structure:**
+- `src/pages/`: composants de pages
+- `src/components/`: UI components (auth, layout, ui, dev)
+- `src/contexts/`: AuthContext, LanguageContext
+- `src/hooks/`: useAuth, useTranslation, queries/
+- `src/lib/`: api client, validation, error handling
+- `src/translate/locales/`: traductions (en, fr, es)
+
+### Shared (`packages/shared-types/`)
+Schémas Zod réutilisables:
+- `schemas/auth.ts`: loginSchema, registerSchema
+- `schemas/profile.ts`: profileSchema, editProfileSchema, changePasswordSchema
+- `schemas/errors.ts`: errorSchema
+- `schemas/responses.ts`: types de réponses API
+
+## Règles de sécurité (CRITIQUES)
+- [x] Mots de passe: bcrypt hash (12 rounds min), JAMAIS en clair
+- [x] SQL: Prisma ORM (requêtes paramétrées automatiques)
+- [x] XSS: validation Zod stricte côté serveur + client
+- [x] CSRF: tokens CSRF implémentés
+- [ ] HTTPS: non configuré (TODO pour production)
+- [x] Secrets: `.env` (gitignored), variables d'environnement
+- [x] JWT: access 15min, refresh 7j, sessions révocables
+- [x] Validation: Zod côté serveur (authoritative), rejection avec messages clairs
+- [x] Logging: Fastify logger, pas de secrets loggés
+
+## Conventions de code
+
+### TypeScript
+- **Mode strict activé** (`strict: true`)
+- **Pas de `any`**: utiliser `unknown` si type inconnu
+- Typage explicite des fonctions et retours
+- Utiliser les types partagés de `@ft-transcendence/shared-types`
+
+### Nommage
+- Variables/fonctions: `camelCase`
+- Types/Interfaces/Classes: `PascalCase`
+- Constantes/Env: `UPPER_SNAKE_CASE`
+- Fichiers: `kebab-case.ts` ou `PascalCase.tsx` (React)
+
+### Async/Await
+- Toujours préférer `async/await` à `.then()`
+- Gérer les erreurs avec `try/catch`
+- Ne JAMAIS avoir de `catch` vide
+
+### Validation
+- **Toujours valider côté serveur** (Zod schemas)
+- Validation client = UX only (pas de sécurité)
+- Réutiliser les schémas partagés quand possible
+
+### Tests
+- Framework: Vitest
+- Priorités: auth, validation, GDPR, profile
+- Coverage: viser 80%+
+- Tests à ajouter: game logic (quand implémenté), WebSocket (quand implémenté)
+
+### Performance (secondaire pour l'instant)
+- Rate limiting (TODO)
+- DB indexes Prisma (TODO selon besoins)
+- Compression gzip/brotli (TODO production)
+- Lazy loading frontend (déjà partiellement fait avec React Router)
+
+## Architecture actuelle (monorepo pnpm)
+```
+ft_transcendence/
+├── apps/
+│   ├── backend/              # Fastify app
 │   │   ├── src/
-│   │   └── package.json
-│   ├── frontend/        # Vite app (TS source)
-│   │   ├── src/
-│   │   └── package.json
-│   └── shared/          # types / utils partagés
-├── Dockerfile           # Multi-stage build (build frontend -> build backend -> runtime image)
-├── docker-compose.yml   # Optionnel pour dev: lance DB, grafana/prometheus (mais app peut rester single-container)
-├── docs/                # Si possible
-├── README.md 
-├── LICENSE
-├── .gitignore
-├── .dockerignore
+│   │   │   ├── main.ts
+│   │   │   ├── routes/       # auth, profile, gdpr, csrf
+│   │   │   └── utils/        # helpers
+│   │   ├── tests/
+│   │   ├── prisma/
+│   │   │   └── schema.prisma
+│   │   ├── package.json
+│   │   └── vitest.config.ts
+│   └── frontend/             # React + Vite
+│       ├── src/
+│       │   ├── main.tsx
+│       │   ├── router.tsx
+│       │   ├── pages/
+│       │   ├── components/
+│       │   ├── contexts/
+│       │   ├── hooks/
+│       │   ├── lib/
+│       │   └── translate/
+│       ├── package.json
+│       └── vite.config.ts
+├── packages/
+│   ├── shared-types/         # Schémas Zod + types
+│   │   └── src/
+│   │       ├── schemas/
+│   │       └── types/
+│   └── config/               # ESLint + tsconfig partagés
+│       ├── eslint/
+│       └── typescript/
+├── docs/                     # Documentation projet
+├── scripts/                  # Utilitaires
+├── package.json              # Root workspace
+├── pnpm-workspace.yaml
+├── eslint.config.js
+├── commitlint.config.js
 └── .github/
+    └── copilot-instructions.md
+```
+
+**Note:** Pas de Docker pour l'instant, déploiement en dev uniquement.
+
+## Prochaines étapes prioritaires (Phase 3)
+
+### Deadline: 22 janvier (7 jours)
+
+**1. User Interactions Module (Major - 2pts)**
+- Système d'amis: add/remove friends, liste d'amis, statut en ligne
+- Système de chat basique: send/receive messages entre users
+- Système de profil: vue publique des profils utilisateurs
+- **Prérequis:** WebSocket pour statut online/offline en temps réel
+
+**2. Public API Module (Major - 2pts)**
+- Génération et gestion de clés API sécurisées
+- Rate limiting par clé API
+- Documentation OpenAPI/Swagger
+- 5+ endpoints publics (GET, POST, PUT, DELETE)
+- Authentification par API key
+
+**Note:** Le WebSocket est bloquant pour plusieurs features (chat, online status, game). Il doit être prioritaire dans Phase 4.
 
 ## Documentation et style (Oxygen)
 - Documenter toutes les fonctions publiques avec le format d'exemple Oxygen (brief, params, returns, throws, security, since).
@@ -90,54 +251,73 @@ Exemple de commentaire (garder pour style)
  */
 ```
 
-## Checklist sprint (actions communes)
-- Démarrer backend en local: npm/deno/bun dev (selon setup)
-- Démarrer frontend: vite
-- docker-compose up pour intégration locale
-- Tests unitaires: npm test / pnpm test
-- Linter/Formatter: eslint + prettier
+## Commandes de développement
+
+### Démarrer le projet
+```bash
+# Root - démarrer backend + frontend en parallèle
+pnpm dev
+
+# Ou séparément:
+pnpm dev:backend    # Port 8000
+pnpm dev:frontend   # Port 3000
+```
+
+### Tests et qualité
+```bash
+pnpm test              # Tous les tests
+pnpm test:coverage     # Coverage (backend)
+pnpm lint              # Linter
+pnpm lint:fix          # Fix auto
+pnpm format            # Prettier
+pnpm typecheck         # TypeScript check
+pnpm check             # Lint + typecheck + audit
+```
+
+### Base de données (Prisma)
+```bash
+cd apps/backend
+npx prisma generate    # Générer client
+npx prisma migrate dev # Créer migration
+npx prisma studio      # GUI DB
+```
 
 ## Git workflow & branches
-- main (production, protected)
-- dev (development, protected)
-- feature/xxx pour nouvelles features
-- fix/xxx pour corrections
-- Convention commits: feat:, fix:, refactor:, docs:, test:, security:
+- `main`: production (protected)
+- `dev`: development (protected)
+- `feature/xxx`: nouvelles features
+- `fix/xxx`: corrections
+- **Commits:** conventional commits (feat:, fix:, refactor:, docs:, test:, security:)
+- **Tous les membres doivent commit** (requis pour évaluation)
 
-## Ne jamais faire (rappel rapide)
-- Ne pas stocker secrets dans le code
-- Ne pas faire confiance au frontend pour la validation
-- Ne pas ignorer catch (pas de empty catch)
-- Ne pas utiliser eval() ni innerHTML
-- Ne pas committer .env
-- Ne pas logguer mots de passe / tokens
+## Ne jamais faire
+- Stocker secrets dans le code (utiliser .env)
+- Faire confiance au frontend pour validation (toujours valider serveur)
+- Catch vides (toujours gérer les erreurs)
+- Utiliser `eval()` ou `innerHTML` (XSS)
+- Committer .env (ajouter à .gitignore)
+- Logguer mots de passe/tokens
+- Utiliser `any` en TypeScript (préférer `unknown`)
 
-## Modules & priorités (mapping rapide sans entrer dans les détails)
-- Phase 1: Backend Fastify + SQLite 
-- Phase 2: Auth (register/login/JWT, OAuth, 2FA) 
-- Phase 3: Game Logic (server-side pong, multiplayer via WebSocket) 
-- Phase 4: Live Chat, Monitoring, i18n, responsive & compat 
-- Phase 5: Tests E2E, correction bugs, docs, préparation démo 
+## Points d'attention évaluation
+1. **Tous les membres doivent pouvoir expliquer:**
+   - Architecture générale du projet
+   - Leur contribution personnelle
+   - Les choix techniques
+   - Le code des modules implémentés
+2. **Git history:** commits de tous les membres requis
+3. **Modules:** seuls les modules **entièrement fonctionnels** comptent (0 point si incomplet)
+4. **Privacy Policy & Terms of Service:** pages obligatoires avec contenu pertinent
+5. **Multi-user:** support simultané de plusieurs utilisateurs (pas de conflits)
 
-## Quick Help Prompt (comment structurer une demande pour Copilot)
-Context: [Backend/Frontend] [Module]
-Objective: [But]
-Problem: [Erreur ou blocage]
-Code actuel: [extrait]
-Contraintes: [sécurité, roadmap, compatibilité]
-
-Exemple:
-Context: Backend - Authentication
-Objective: Implémenter refresh token
-Problem: Comment stocker sécurisé le refresh token?
-Current code: [code JWT ici]
-Constraints: HTTPS obligatoire, refresh token httpOnly cookie
-
-## Ressources utiles
-- Fastify: https://fastify.dev/docs/latest/
-- TypeScript: https://www.typescriptlang.org/docs/
-- SQLite: https://www.sqlite.org/docs.html
-- Tailwind CSS: https://tailwindcss.com/docs
-- Prometheus: https://prometheus.io/docs/
-- OWASP Top10, JWT Best Practices, OAuth2 spec
+## Ressources techniques
+- [Fastify](https://fastify.dev/docs/latest/) - Backend framework
+- [Prisma](https://www.prisma.io/docs/) - ORM
+- [React Router v7](https://reactrouter.com/en/main) - Frontend routing
+- [TanStack Query](https://tanstack.com/query/latest) - Server state
+- [Zod](https://zod.dev/) - Validation schemas
+- [Tailwind CSS](https://tailwindcss.com/docs) - Styling
+- [Vitest](https://vitest.dev/) - Testing
+- [OWASP Top 10](https://owasp.org/www-project-top-ten/) - Sécurité
+- [JWT Best Practices](https://tools.ietf.org/html/rfc8725) - Auth
 

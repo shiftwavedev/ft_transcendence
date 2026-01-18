@@ -1,0 +1,40 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model Users {
+  id              Int               @id @default(autoincrement())
+  firstname       String
+  lastname        String
+  username        String            @unique(map: "sqlite_autoindex_Users_1")
+  password        String
+  email           String            @unique(map: "sqlite_autoindex_Users_2")
+  avatar          String?           // Filename like "123.webp", null = use default
+  RefreshSessions RefreshSessions[]
+  UserConsents    UserConsents[]
+}
+
+model RefreshSessions {
+  id          Int     @id @default(autoincrement())
+  userId      Int
+  jti         String  @unique(map: "sqlite_autoindex_RefreshSessions_1")
+  tokenHash   String  @unique(map: "sqlite_autoindex_RefreshSessions_2")
+  expiresAtMs Int
+  createdAtMs Int
+  revokedAtMs Int?
+  userAgent   String?
+  Users       Users   @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+model UserConsents {
+  id           Int   @id @default(autoincrement())
+  userId       Int
+  consentGiven Int
+  consentDate  Int
+  Users        Users @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+}

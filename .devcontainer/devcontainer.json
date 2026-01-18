@@ -12,16 +12,19 @@
         "ms-vscode.vscode-typescript-next",
         "mhutchie.git-graph",
         "ms-azuretools.vscode-docker",
-        "bradlc.vscode-tailwindcss"
+        "bradlc.vscode-tailwindcss",
+        "vitest.explorer",
+        "gruntfuggly.todo-tree"
       ],
       "settings": {
-        "terminal.integrated.defaultProfile.linux": "bash",
+        "terminal.integrated.defaultProfile.linux": "fish",
         "editor.formatOnSave": true,
         "editor.defaultFormatter": "esbenp.prettier-vscode",
         "editor.codeActionsOnSave": {
           "source.fixAll.eslint": "explicit"
         },
         "eslint.validate": ["typescript", "typescriptreact"],
+        "eslint.useFlatConfig": true,
         "[typescript]": {
           "editor.defaultFormatter": "esbenp.prettier-vscode"
         },
@@ -30,7 +33,10 @@
         },
         "[json]": {
           "editor.defaultFormatter": "esbenp.prettier-vscode"
-        }
+        },
+        "typescript.preferences.importModuleSpecifier": "relative",
+        "typescript.updateImportsOnFileMove.enabled": "always",
+        "vitest.enable": true
       }
     }
   },
@@ -40,7 +46,25 @@
     "NODE_ENV": "development",
     "DB_PATH": "/workspace/.data/db.sqlite"
   },
-  "forwardPorts": [3000, 8000, 9229],
+  "forwardPorts": [3000, 8000, 9229, 51212],
+  "portsAttributes": {
+    "3000": {
+      "label": "Frontend",
+      "onAutoForward": "notify"
+    },
+    "8000": {
+      "label": "Backend",
+      "onAutoForward": "notify"
+    },
+    "9229": {
+      "label": "Node Debugger",
+      "onAutoForward": "silent"
+    },
+    "51212": {
+      "label": "Prisma Studio",
+      "onAutoForward": "silent"
+    }
+  },
   "postCreateCommand": "/bin/bash ./.devcontainer/entrypoint.sh",
   "remoteUser": "vscode"
 }

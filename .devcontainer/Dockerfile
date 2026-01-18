@@ -1,4 +1,4 @@
-FROM node:24-bookworm
+FROM node:22-bookworm
 
 ARG USERNAME=vscode
 ARG USER_UID=1000
@@ -46,7 +46,7 @@ RUN if getent group ${USER_GID} >/dev/null 2>&1; then \
   && chmod 0440 /etc/sudoers.d/${USERNAME}
 
 RUN corepack enable \
-  && corepack prepare pnpm@10.22.0 --activate
+  && corepack prepare pnpm@10.28.0 --activate
 
 RUN mkdir -p /workspace \
   && chown -R ${USERNAME}:${USERNAME} /workspace
@@ -58,6 +58,6 @@ WORKDIR /workspace
 RUN pnpm config set store-dir ~/.local/share/pnpm/store \
   && mkdir -p ${PNPM_HOME}
 
-EXPOSE 3000 8000 9229
+EXPOSE 3000 8000 9229 51212
 
 CMD [ "sleep", "infinity" ]

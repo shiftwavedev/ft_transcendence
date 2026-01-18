@@ -1,61 +1,51 @@
-# ft_transcendence
+# ft_transcendence-v2
 
-A modern, full-stack web application featuring a classic Pong game with real-time multiplayer capabilities, secure authentication, and internationalization support.
+![License](https://img.shields.io/badge/license-AGPL-blue.svg)
+![TypeScript](https://img.shields.io/badge/TypeScript-007ACC?style=flat&logo=typescript&logoColor=white)
+![React](https://img.shields.io/badge/React-20232A?style=flat&logo=react&logoColor=61DAFB)
+![Fastify](https://img.shields.io/badge/Fastify-000000?style=flat&logo=fastify&logoColor=white)
+![Prisma](https://img.shields.io/badge/Prisma-2D3748?style=flat&logo=prisma&logoColor=white)
 
-## Stack
+## Overview
 
-### Frontend
+**ft_transcendence** is a web-based multiplayer Tic-Tac-Toe game. This repository houses the complete source code, organized as a monorepo for efficient development.
 
-- **TypeScript** :: Type-safe development
-- **Vite** :: Fast build tool and dev server
-- **Tailwind CSS** :: Modern utility-first CSS framework
-- **Vanilla TS** :: No framework, pure TypeScript
+## Tech Stack
 
-### Backend
+**Frontend** (`apps/frontend`)
 
-- **Node.js** with **Fastify** :: Fast and low overhead web framework
-- **TypeScript** :: End-to-end type safety
-- **Prisma** :: Modern ORM for database management
-- **SQLite** (better-sqlite3) :: Lightweight, serverless database
-- **JWT** :: Secure token-based authentication with access/refresh tokens
-- **bcrypt** :: Password hashing
-- **GDPR Compliance** :: Data export and account deletion features
+- **Framework**: React + Vite
+- **Styling**: Tailwind CSS + Modern Design System
+- **State Management**: TanStack Query
+- **Routing**: React Router
+- **Validation**: Zod
 
-### DevOps & Tools
+**Backend** (`apps/backend`)
 
-- **pnpm** :: Fast, disk space efficient package manager
-- **ESLint** :: Code linting and quality
-- **Prettier** :: Code formatting
-- **Husky** :: Git hooks for code quality
-- **tsx** :: TypeScript execution
+- **Server**: Fastify
+- **Database**: SQLite + Prisma ORM
+- **Validation**: Zod + Fastify Type Provider
+- **Testing**: Vitest
 
-## Project Structure
+**DevOps & Tooling**
 
-```
-ft_transcendence/
-├── src/
-│   ├── backend/            # Fastify API server
-│   │   ├── src/
-│   │   ├── prisma/         # Database schema and migrations
-│   │   └── README.md
-│   ├── frontend/           # Vite + TypeScript SPA
-│   │   ├── src/
-│   │   │   ├── pages/      # Application pages
-│   │   │   ├── components/ # Reusable UI components
-│   │   │   ├── translate/  # i18n locales (en, es, fr)
-│   │   │   └── utils/      # Utilities and API client
-│   │   └── tests/
-│   └── shared/             # Shared types and interfaces
-│       └── src/
-└── package.json            # Monorepo root
-```
+- **Monorepo**: pnpm workspaces
+- **Code Quality**: ESLint, Prettier, Husky, Commitlint
 
-## Quick Start
+## Getting Started
 
 ### Prerequisites
 
-- **Node.js** >= 20.x (includes npm)
-- **pnpm** >= 10.x (install via `npm install -g pnpm` after installing Node.js)
+- Node.js (v20+)
+- pnpm (v10+)
+
+### Dev Container (Recommended)
+
+This project includes a Dev Container configuration to ensure a consistent development environment.
+
+1. Install [Docker](https://www.docker.com/) and [VS Code](https://code.visualstudio.com/).
+2. Open the project in VS Code.
+3. Click **"Reopen in Container"** when prompted (or use the command palette).
 
 ### Installation
 
@@ -72,75 +62,73 @@ ft_transcendence/
    pnpm install
    ```
 
-3. **Set up environment variables**
+3. **Environment Setup**
 
-   Copy the example environment file in the backend:
+   <details>
+   <summary><strong>Backend Configuration</strong></summary>
 
-   ```bash
-   cp src/backend/env.example src/backend/.env
-   ```
-
-   Edit `src/backend/.env` and configure the required secrets:
-
-   ```env
-   JWT_SECRET=your-secret-key-here
-   COOKIE_SECRET=your-cookie-secret-here
-   CORS_ORIGINS=http://localhost:3000
-   # ... see .env.example for all required variables
-   ```
-
-4. **Start development servers**
+   Copy the example environment file:
 
    ```bash
-   pnpm dev
+   cp apps/backend/.env.example apps/backend/.env
    ```
 
-   This will start both frontend and backend in parallel:
+   Key variables to configure in `apps/backend/.env`:
 
-   - Frontend: http://localhost:3000
-   - Backend: http://localhost:8000
+   - `JWT_SECRET`, `COOKIE_SECRET`: Change these to strict random strings for security.
+   - `CORS_ORIGINS`: Add your frontend URL (default: `http://localhost:3000`).
+   - `PORT`: API server port (default: `8000`).
+   </details>
 
-## Development
+   <details>
+   <summary><strong>Frontend Configuration</strong></summary>
 
-### Available Scripts
+   Copy the example environment file:
+
+   ```bash
+   cp apps/frontend/.env.example apps/frontend/.env
+   ```
+
+   Key variables in `apps/frontend/.env`:
+
+   - `VITE_API_BASE`: URL of your backend API (default: `http://localhost:8000`).
+   </details>
+
+### Running the Application
+
+**Development Mode**
 
 ```bash
-# Development
-pnpm dev              # Run both frontend and backend
-pnpm dev:frontend     # Run only frontend
-pnpm dev:backend      # Run only backend
-
-# Building
-pnpm build            # Build all packages
-pnpm build:frontend   # Build frontend only
-pnpm build:backend    # Build backend only
-
-# Code Quality
-pnpm lint             # Lint all files
-pnpm lint:fix         # Lint and auto-fix
-pnpm format           # Format all files with Prettier
-pnpm format:check     # Check formatting
-pnpm typecheck        # Type-check all packages
-
-# Testing & Auditing
-pnpm check            # Run lint + typecheck + audit
-pnpm audit            # Check for vulnerabilities
-pnpm audit:fix        # Fix vulnerabilities
+pnpm dev
 ```
 
-## Collaborators
+** Specific Services**
 
-This project was developed by:
+```bash
+pnpm dev:frontend # Run only frontend
+pnpm dev:backend  # Run only backend
+```
 
-- **shiftwavedev** :: [@shiftwavedev](https://github.com/shiftwavedev)
-- **Yassop9** :: [@Yassop9](https://github.com/Yassop9)
-- **Bedelo** :: [@Bedelo](https://github.com/Bedelo)
-- **yavpar** :: [@yavpar](https://github.com/yavpar)
+## Project Structure
+
+```
+ft_transcendence/
+├── apps/
+│   ├── backend/    # Fastify API Server
+│   └── frontend/   # React SPA
+├── packages/       # Shared libraries (types, config)
+└── ...
+```
+
+## Team
+
+| Collaborateurs                                   | Roles           |
+| ------------------------------------------------ | --------------- |
+| [@shiftwavedev](https://github.com/shiftwavedev) | Technical lead  |
+| [@Yassop9](https://github.com/Yassop9)           | Product owner   |
+| [@Bedelo](https://github.com/Bedelo)             | Product manager |
+| [@yavpar](https://github.com/yavpar)             | Developer       |
 
 ## License
 
-This project is licensed under the **GNU Affero General Public License v3.0 (AGPL-3.0)**.
-
-See [LICENSE](./LICENSE) for the full license text.
-
-For more information, visit [GNU AGPL-3.0](https://www.gnu.org/licenses/agpl-3.0.en.html).
+This project is licensed under the AGPL-3.0 License see the [LICENSE](LICENSE) file for details.

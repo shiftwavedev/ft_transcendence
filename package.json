@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "packageManager": "pnpm@10.22.0",
+  "packageManager": "pnpm@10.28.0",
   "scripts": {
     "prepare": "husky",
     "lint": "eslint . --max-warnings=0",
@@ -14,6 +14,9 @@
     "audit": "pnpm audit --audit-level=high",
     "audit:fix": "pnpm audit --fix",
     "check": "pnpm lint && pnpm typecheck && pnpm audit",
+    "commitlint": "commitlint --from HEAD~1 --to HEAD --verbose",
+    "commitlint:last": "commitlint --from HEAD~1 --to HEAD",
+    "commitlint:edit": "commitlint --edit",
     "dev": "pnpm -r --parallel dev",
     "dev:backend": "pnpm --filter @ft-transcendence/backend dev",
     "dev:frontend": "pnpm --filter @ft-transcendence/frontend dev",
@@ -22,9 +25,11 @@
     "build:frontend": "pnpm --filter @ft-transcendence/frontend build"
   },
   "devDependencies": {
+    "@commitlint/cli": "20.3.1",
+    "@commitlint/config-conventional": "20.3.1",
     "@eslint/js": "9.16.0",
     "@tailwindcss/vite": "4.1.17",
-    "@types/node": "22.10.1",
+    "@types/node": "22.19.6",
     "@typescript-eslint/eslint-plugin": "8.18.1",
     "@typescript-eslint/parser": "8.18.1",
     "eslint": "9.16.0",
@@ -38,7 +43,7 @@
     "tailwindcss": "4.1.17",
     "tsx": "4.19.2",
     "typescript": "5.7.2",
-    "vite": "6.0.5"
+    "vite": "^5.4.21"
   },
   "lint-staged": {
     "*.{ts,tsx}": [
