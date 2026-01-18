@@ -8,6 +8,7 @@ import { NotFoundPage } from './pages/NotFoundPage';
 import { PrivacyPolicyPage } from './pages/PrivacyPolicyPage';
 import { ProfilePage } from './pages/ProfilePage';
 import { RegisterPage } from './pages/RegisterPage';
+import { UserProfilePage } from './pages/UserProfilePage.tsx';
 
 /**
  * Application router configuration with layouts
@@ -44,6 +45,16 @@ export const router = createBrowserRouter([
           {
             index: true,
             element: <ProfilePage />,
+          },
+        ],
+      },
+      {
+        path: 'users/:username',
+        element: <ProtectedRoute />,
+        children: [
+          {
+            index: true,
+            element: <UserProfilePage />,
           },
         ],
       },
