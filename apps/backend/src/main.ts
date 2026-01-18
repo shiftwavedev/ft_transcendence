@@ -27,6 +27,7 @@ import { registerCsrfRoutes } from './routes/csrf.js';
 import { registerGdprRoutes } from './routes/gdpr.js';
 import { registerHelloRoutes } from './routes/hello.js';
 import { registerProfileRoutes } from './routes/profile.js';
+import { registerPublicProfileRoutes } from './routes/publicProfile.js';
 import { getCorsOrigins, getRequiredEnv } from './utils/env.js';
 import { getHeaderString } from './utils/headers.js';
 
@@ -237,6 +238,7 @@ const buildServer = () => {
   fastify.register(registerCsrfRoutes);
   fastify.register(registerAuthRoutes);
   fastify.register(registerProfileRoutes);
+  fastify.register(registerPublicProfileRoutes);
   fastify.register(registerAvatarRoutes);
   fastify.register(registerGdprRoutes);
 

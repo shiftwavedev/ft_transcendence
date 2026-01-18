@@ -9,3 +9,5 @@ export * from './schemas/responses.js';
 export * from './schemas/errors.js';
 export * from './schemas/params.js';
 export * from './schemas/avatar.js';
+export * from './schemas/friends.js';
+export * from './schemas/publicProfil.js';
