@@ -1,15 +1,10 @@
 import type { UserProfile } from '@ft-transcendence/shared-types';
-import { userProfileSchema } from '@ft-transcendence/shared-types';
 import { useQuery } from '@tanstack/react-query';
 import { useParams } from 'react-router-dom';
 
-import { useAuth } from '../hooks/useAuth';
-import { useTranslation } from '../hooks/useTranslation';
 import { api } from '../lib/api';
 
 export function UserProfilePage() {
-  const { user } = useAuth();
-  const { t } = useTranslation();
   const { username } = useParams<{ username: string }>();
 
   const {
