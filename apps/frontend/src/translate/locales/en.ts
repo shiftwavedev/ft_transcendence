@@ -202,6 +202,15 @@ export const en = {
       },
     },
   },
+  chat: {
+    title: 'Chat',
+    placeholder: 'Type a message...',
+    send: 'Send',
+    noMessages: 'No messages yet. Start the conversation!',
+    connecting: 'Connecting...',
+    disconnected: 'Disconnected',
+    error: 'Connection error',
+  },
   common: {
     error: 'Error: {message}',
     loading: 'Loading...',

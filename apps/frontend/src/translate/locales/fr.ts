@@ -201,6 +201,15 @@ export const fr = {
       },
     },
   },
+  chat: {
+    title: 'Chat',
+    placeholder: 'Écrivez un message...',
+    send: 'Envoyer',
+    noMessages: 'Aucun message. Commencez la conversation !',
+    connecting: 'Connexion...',
+    disconnected: 'Déconnecté',
+    error: 'Erreur de connexion',
+  },
   common: {
     error: 'Erreur : {message}',
     loading: 'Chargement...',

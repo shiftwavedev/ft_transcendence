@@ -11,6 +11,7 @@ const friendItemSchema = userProfileSchema.extend({
 
 /**
  * Friends list response schema
+ * Avatar upload response schema
  */
 export const friendsListResponseSchema = z.object({
   statusCode: z.number(),

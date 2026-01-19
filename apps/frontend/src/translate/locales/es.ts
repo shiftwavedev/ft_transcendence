@@ -202,6 +202,15 @@ export const es = {
       },
     },
   },
+  chat: {
+    title: 'Chat',
+    placeholder: 'Escribe un mensaje...',
+    send: 'Enviar',
+    noMessages: '¡No hay mensajes. Inicia la conversación!',
+    connecting: 'Conectando...',
+    disconnected: 'Desconectado',
+    error: 'Error de conexión',
+  },
   common: {
     error: 'Error: {message}',
     loading: 'Cargando...',

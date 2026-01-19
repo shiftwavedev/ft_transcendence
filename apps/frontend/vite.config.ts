@@ -28,6 +28,11 @@ export default defineConfig({
         changeOrigin: true,
         secure: false,
       },
+      // Proxy WebSocket to backend
+      '/ws': {
+        target: 'ws://localhost:8000',
+        ws: true, // ← Importante: habilita proxy de WebSocket
+      },
     },
     watch: {
       usePolling: true,
