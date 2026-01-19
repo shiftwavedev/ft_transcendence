@@ -72,6 +72,9 @@ jobs:
 
       - name: Run Backend Tests
         id: test
+        env:
+          NO_COLOR: 1
+          FORCE_COLOR: '0'
         run: |
           cd apps/backend
           echo "## Backend Tests" >> $GITHUB_STEP_SUMMARY
@@ -90,9 +93,12 @@ jobs:
 
       - name: Backend Test Coverage
         id: coverage
+        env:
+          NO_COLOR: 1
+          FORCE_COLOR: '0'
         run: |
           cd apps/backend
-          echo "## 📊 Test Coverage" >> $GITHUB_STEP_SUMMARY
+          echo "## Test Coverage" >> $GITHUB_STEP_SUMMARY
           pnpm test:coverage 2>&1 | tee coverage-output.txt
 
           echo "\`\`\`" >> $GITHUB_STEP_SUMMARY
@@ -146,6 +152,9 @@ jobs:
 
       - name: Run Security Audit
         id: audit
+        env:
+          NO_COLOR: 1
+          FORCE_COLOR: '0'
         run: |
           echo "## Security Audit" >> $GITHUB_STEP_SUMMARY
           if pnpm audit --audit-level=high 2>&1 | tee audit-output.txt; then
@@ -157,4 +166,3 @@ jobs:
             echo "\`\`\`" >> $GITHUB_STEP_SUMMARY
           fi
         continue-on-error: true
- 
