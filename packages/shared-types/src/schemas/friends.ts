@@ -3,12 +3,19 @@ import { z } from 'zod';
 import { userProfileSchema } from '../types/index.js';
 
 /**
- * Avatar upload response schema
+ * Friend item schema (extends userProfileSchema with optional fields)
+ */
+const friendItemSchema = userProfileSchema.extend({
+  createdAtMs: z.number().optional(),
+});
+
+/**
+ * Friends list response schema
  */
 export const friendsListResponseSchema = z.object({
   statusCode: z.number(),
   message: z.string(),
   data: z.object({
-    friendslist: z.array(userProfileSchema),
+    friendslist: z.array(friendItemSchema),
   }),
 });

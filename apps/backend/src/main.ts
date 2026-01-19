@@ -24,6 +24,7 @@ import { registerStaticPlugin } from './plugins/static.js';
 import { registerAuthRoutes } from './routes/auth.js';
 import { registerAvatarRoutes } from './routes/avatar.js';
 import { registerCsrfRoutes } from './routes/csrf.js';
+import { registerFriendsRoutes } from './routes/friends.js';
 import { registerGdprRoutes } from './routes/gdpr.js';
 import { registerHelloRoutes } from './routes/hello.js';
 import { registerProfileRoutes } from './routes/profile.js';
@@ -240,6 +241,7 @@ const buildServer = () => {
   fastify.register(registerProfileRoutes);
   fastify.register(registerPublicProfileRoutes);
   fastify.register(registerAvatarRoutes);
+  fastify.register(registerFriendsRoutes);
   fastify.register(registerGdprRoutes);
 
   if (process.env.NODE_ENV !== 'production') {

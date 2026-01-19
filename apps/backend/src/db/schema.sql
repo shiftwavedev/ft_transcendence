@@ -53,3 +53,25 @@ CREATE TABLE IF NOT EXISTS LoginAttempts (
 -- Create index for faster lockout queries
 CREATE INDEX IF NOT EXISTS idx_login_attempts_username_time 
 ON LoginAttempts(username, attemptedAtMs);
+
+-- ============================================================================
+-- SOCIAL TABLES
+-- ============================================================================
+
+-- Friendships table: stores friend relationships
+-- status: 'pending' | 'accepted' | 'rejected'
+CREATE TABLE IF NOT EXISTS Friendships (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    requesterId INTEGER NOT NULL,       -- User who sent the request
+    addresseeId INTEGER NOT NULL,       -- User who receives the request
+    status TEXT NOT NULL DEFAULT 'pending',
+    createdAtMs INTEGER NOT NULL,
+    updatedAtMs INTEGER,
+    FOREIGN KEY (requesterId) REFERENCES Users(id) ON DELETE CASCADE,
+    FOREIGN KEY (addresseeId) REFERENCES Users(id) ON DELETE CASCADE,
+    UNIQUE(requesterId, addresseeId)    -- Prevent duplicate requests
+);
+
+-- Index for faster friend queries
+CREATE INDEX IF NOT EXISTS idx_friendships_users 
+ON Friendships(requesterId, addresseeId, status);

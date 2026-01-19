@@ -8,7 +8,8 @@ export const fr = {
     register: 'Inscription',
     login: 'Connexion',
     logout: 'Déconnexion',
-    profile: 'Profil',
+    settings: 'Paramètres',
+    myProfile: 'Profil',
   },
   pages: {
     home: {
@@ -65,7 +66,7 @@ export const fr = {
       description: "La page que vous recherchez n'existe pas.",
     },
     profil: {
-      title: 'Profil',
+      title: 'Parametres',
       tabs: {
         personalInformation: 'Informations',
         changePassword: 'Mot de passe',

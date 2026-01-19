@@ -347,6 +347,21 @@ export const api = {
   },
 
   /**
+   * Get friends of a specific user by their ID
+   */
+  getFriendsOfUser: async (userId: number) => {
+    const response = await fetchValidated(
+      `${API_BASE}/api/friends/user/${userId}`,
+      friendsListResponseSchema,
+      {
+        method: 'GET',
+        credentials: 'include',
+      }
+    );
+    return response.data;
+  },
+
+  /**
    * Send a friend request to invite someone
    */
 
@@ -390,13 +405,17 @@ export const api = {
   /**
    * get the status
    */
-  // getPending: async () => {
-  //   const response = await fetchValidated(`${API_BASE}/api/friends/pending`, pendingRequestsResponseSchema, {
-  //     method: 'GET',
-  //     credentials: 'include',
-  //   });
-  //   return response.data;
-  // },
+  getPending: async () => {
+    const response = await fetchValidated(
+      `${API_BASE}/api/friends/pending`,
+      friendsListResponseSchema,
+      {
+        method: 'GET',
+        credentials: 'include',
+      }
+    );
+    return response.data;
+  },
 
   /**
    * Get public profile of a user by username

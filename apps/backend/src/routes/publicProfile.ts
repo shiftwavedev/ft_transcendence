@@ -1,18 +1,11 @@
-import fs from 'fs/promises';
-import path from 'path';
-
-import type { JwtPayload, RefreshSessionInfo } from '@ft-transcendence/shared-types';
 import { errorResponseSchema, publicProfileResponseSchema } from '@ft-transcendence/shared-types';
-import bcrypt from 'bcrypt';
 import type { FastifyInstance } from 'fastify';
 import type { ZodTypeProvider } from 'fastify-type-provider-zod';
 import { z } from 'zod';
 
 import { type UserRecord } from '../schemas/db.js';
-import { cookieBaseOptions } from '../utils/cookies.js';
-import { getBcryptSaltRounds } from '../utils/env.js';
 
-import { AVATARS_DIR, getAvatarUrl } from './avatar.js';
+import { getAvatarUrl } from './avatar.js';
 
 export async function registerPublicProfileRoutes(fastify: FastifyInstance): Promise<void> {
   fastify.withTypeProvider<ZodTypeProvider>().get(
@@ -31,7 +24,6 @@ export async function registerPublicProfileRoutes(fastify: FastifyInstance): Pro
       },
     },
     async (request, reply) => {
-      const userId = (request.user as JwtPayload).id;
       const { username } = request.params;
 
       try {
