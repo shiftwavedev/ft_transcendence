@@ -45,10 +45,10 @@ export function ChatWidget() {
   };
 
   return (
-    <div className="fixed bottom-4 right-4 z-50">
+    <div className="fixed bottom-0 right-0 w-full z-50 p-2 md:bottom-4 md:right-4 md:w-auto md:p-0 flex flex-col items-end pointer-events-none">
       {/* Chat Window */}
       {isOpen && (
-        <div className="mb-2 w-80 h-96 bg-white rounded-lg shadow-xl border border-gray-200 flex flex-col">
+        <div className="mb-2 w-full h-[60vh] md:w-80 md:h-96 md:max-h-[80vh] bg-white rounded-lg shadow-xl border border-gray-200 flex flex-col pointer-events-auto">
           {/* Header */}
           <div className="px-4 py-3 bg-blue-600 text-white rounded-t-lg flex justify-between items-center">
             <div className="flex items-center gap-2">
@@ -89,7 +89,9 @@ export function ChatWidget() {
                       </Link>
                       <span className="text-xs text-gray-400">{formatTime(msg.createdAt)}</span>
                     </div>
-                    <p className="text-sm text-gray-800 break-words">{msg.content}</p>
+                    <p className="text-sm text-gray-800 break-words whitespace-pre-wrap">
+                      {msg.content}
+                    </p>
                   </div>
                 </div>
               ))
@@ -124,7 +126,7 @@ export function ChatWidget() {
       {/* Toggle Button */}
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="w-14 h-14 bg-blue-600 text-white rounded-full shadow-lg hover:bg-blue-700 flex items-center justify-center"
+        className="w-14 h-14 bg-blue-600 text-white rounded-full shadow-lg hover:bg-blue-700 flex items-center justify-center pointer-events-auto"
       >
         {isOpen ? (
           <span className="text-2xl">×</span>
