@@ -69,7 +69,7 @@ export async function registerChatRoutes(fastify: FastifyInstance): Promise<void
         },
       },
     },
-    async (request, reply) => {
+    async (_, reply) => {
       try {
         const messages = fastify.betterSqlite3
           .prepare(
