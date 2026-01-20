@@ -225,7 +225,7 @@ export const es = {
   userProfile: {
     loading: 'Cargando...',
     notFound: 'Usuario no encontrado',
-    friendsOfUser: 'Amigos de {firstname}',
+    friendsOfUser: 'Amigos de {username}',
     myFriends: 'Mis amigos',
     pendingRequests: 'Solicitudes pendientes',
     emptyStates: {
