@@ -66,7 +66,11 @@ export function useChat(): UseChatReturn {
 
         switch (data.type) {
           case 'chat_message':
-            setMessages((prev) => [...prev, data.payload as ChatMessage]);
+            setMessages((prev) => {
+              const msg = data.payload as ChatMessage;
+              if (prev.some((m) => m.id === msg.id)) return prev;
+              return [...prev, msg];
+            });
             break;
           case 'user_joined':
             // Optional: show notification
