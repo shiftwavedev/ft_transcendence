@@ -6,9 +6,9 @@ import { HomePage } from './pages/HomePage.tsx';
 import { LoginPage } from './pages/LoginPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { PrivacyPolicyPage } from './pages/PrivacyPolicyPage';
-import { ProfilePage } from './pages/ProfilePage';
+import { ProfilePage } from './pages/ProfilePage.tsx';
 import { RegisterPage } from './pages/RegisterPage';
-import { UserProfilePage } from './pages/UserProfilePage.tsx';
+import { SettingsPage } from './pages/SettingsPage';
 
 /**
  * Application router configuration with layouts
@@ -44,7 +44,7 @@ export const router = createBrowserRouter([
         children: [
           {
             index: true,
-            element: <ProfilePage />,
+            element: <SettingsPage />,
           },
         ],
       },
@@ -54,7 +54,7 @@ export const router = createBrowserRouter([
         children: [
           {
             index: true,
-            element: <UserProfilePage />,
+            element: <ProfilePage />,
           },
         ],
       },

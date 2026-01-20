@@ -3,5 +3,6 @@ export { HomePage } from './HomePage';
 export { LoginPage } from './LoginPage';
 export { NotFoundPage } from './NotFoundPage';
 export { PrivacyPolicyPage } from './PrivacyPolicyPage';
-export { ProfilePage } from './ProfilePage';
+export { SettingsPage } from './SettingsPage';
 export { RegisterPage } from './RegisterPage';
+export { ProfilePage } from './ProfilePage';
