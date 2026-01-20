@@ -221,4 +221,35 @@ export const fr = {
     privacyPolicy: 'Politique de Confidentialité',
     licensing: 'Licence',
   },
+  userProfile: {
+    loading: 'Chargement...',
+    notFound: 'Utilisateur non trouvé',
+    friendsOfUser: 'Amis de {firstname}',
+    myFriends: 'Mes amis',
+    pendingRequests: 'Demandes en attente',
+    emptyStates: {
+      noFriends: "Vous n'avez pas encore d'amis",
+      noPendingRequests: 'Aucune demande en attente',
+    },
+    actions: {
+      addFriend: 'Ajouter en ami',
+      removeFriend: 'Retirer des amis',
+      requestSent: 'Demande envoyée !',
+      friendRemoved: 'Ami retiré !',
+      error: 'Erreur : {message}',
+      requestFailed: 'Échec de la demande',
+      removeFailed: 'Échec de la suppression',
+    },
+  },
+  friendsList: {
+    table: {
+      userColumn: 'Utilisateur',
+      actionsColumn: 'Actions',
+    },
+    actions: {
+      remove: 'Retirer',
+      accept: 'Accepter',
+      reject: 'Refuser',
+    },
+  },
 };

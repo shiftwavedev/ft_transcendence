@@ -222,4 +222,35 @@ export const es = {
     privacyPolicy: 'Política de Privacidad',
     licensing: 'Licencia',
   },
+  userProfile: {
+    loading: 'Cargando...',
+    notFound: 'Usuario no encontrado',
+    friendsOfUser: 'Amigos de {firstname}',
+    myFriends: 'Mis amigos',
+    pendingRequests: 'Solicitudes pendientes',
+    emptyStates: {
+      noFriends: 'Aún no tienes amigos',
+      noPendingRequests: 'No hay solicitudes pendientes',
+    },
+    actions: {
+      addFriend: 'Agregar amigo',
+      removeFriend: 'Eliminar amigo',
+      requestSent: '¡Solicitud enviada!',
+      friendRemoved: '¡Amigo eliminado!',
+      error: 'Error: {message}',
+      requestFailed: 'Solicitud fallida',
+      removeFailed: 'Eliminación fallida',
+    },
+  },
+  friendsList: {
+    table: {
+      userColumn: 'Usuario',
+      actionsColumn: 'Acciones',
+    },
+    actions: {
+      remove: 'Eliminar',
+      accept: 'Aceptar',
+      reject: 'Rechazar',
+    },
+  },
 };

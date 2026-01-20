@@ -6,12 +6,14 @@ import { FriendsListTable } from '../components/friends/FriendsListTable';
 import { Button } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
 import { useAuth } from '../hooks/useAuth';
+import { useTranslation } from '../hooks/useTranslation';
 import { api } from '../lib/api';
 
 export function UserProfilePage() {
   const { user: currentUser } = useAuth();
   const { username } = useParams<{ username: string }>();
   const queryClient = useQueryClient();
+  const { t } = useTranslation();
 
   // 1. Fetch Public Profile
   const {
@@ -52,10 +54,16 @@ export function UserProfilePage() {
       queryClient.invalidateQueries({ queryKey: ['friends'] });
       queryClient.invalidateQueries({ queryKey: ['pendingFriends'] });
       queryClient.invalidateQueries({ queryKey: ['friendsOfUser'] });
-      alert('Demande envoyée !');
+      alert(t('userProfile.actions.requestSent'));
     },
     onError: (error) => {
-      alert(`Erreur: ${error instanceof Error ? error.message : 'Échec de la demande'}`);
+      const errorMessage =
+        error instanceof Error ? error.message : String(t('userProfile.actions.requestFailed'));
+      alert(
+        t('userProfile.actions.error', {
+          message: errorMessage,
+        })
+      );
     },
   });
 
@@ -65,17 +73,23 @@ export function UserProfilePage() {
       queryClient.invalidateQueries({ queryKey: ['friends'] });
       queryClient.invalidateQueries({ queryKey: ['pendingFriends'] });
       queryClient.invalidateQueries({ queryKey: ['friendsOfUser'] });
-      alert('Ami retiré !');
+      alert(t('userProfile.actions.friendRemoved'));
     },
     onError: (error) => {
-      alert(`Erreur: ${error instanceof Error ? error.message : 'Échec de la suppression'}`);
+      const errorMessage =
+        error instanceof Error ? error.message : String(t('userProfile.actions.removeFailed'));
+      alert(
+        t('userProfile.actions.error', {
+          message: errorMessage,
+        })
+      );
     },
   });
 
   if (isProfileLoading) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[calc(100vh-200px)]">
-        <div className="text-xl text-gray-500">Chargement...</div>
+        <div className="text-xl text-gray-500">{t('userProfile.loading')}</div>
       </div>
     );
   }
@@ -83,7 +97,7 @@ export function UserProfilePage() {
   if (profileError || !profile) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[calc(100vh-200px)]">
-        <div className="text-xl text-red-500">Utilisateur non trouvé</div>
+        <div className="text-xl text-red-500">{t('userProfile.notFound')}</div>
       </div>
     );
   }
@@ -116,7 +130,7 @@ export function UserProfilePage() {
                 onClick={() => removeFriendMutation.mutate(profile.id)}
                 disabled={removeFriendMutation.isPending}
               >
-                Retirer des amis
+                {t('userProfile.actions.removeFriend')}
               </Button>
             ) : (
               <Button
@@ -124,7 +138,7 @@ export function UserProfilePage() {
                 onClick={() => sendRequestMutation.mutate(profile.id)}
                 disabled={sendRequestMutation.isPending}
               >
-                Ajouter en ami
+                {t('userProfile.actions.addFriend')}
               </Button>
             )}
           </div>
@@ -136,14 +150,14 @@ export function UserProfilePage() {
         <div className="w-full flex flex-col gap-8">
           <Card className="w-full">
             <h2 className="text-2xl font-bold mb-6 text-gray-800 border-b pb-2">
-              Demandes en attente ({pendingData?.friendslist?.length || 0})
+              {t('userProfile.pendingRequests')} ({pendingData?.friendslist?.length || 0})
             </h2>
             <FriendsListTable friends={pendingData?.friendslist || []} mode="pending" />
           </Card>
 
           <Card className="w-full">
             <h2 className="text-2xl font-bold mb-6 text-gray-800 border-b pb-2">
-              Mes amis ({profileFriendsData?.friendslist?.length || 0})
+              {t('userProfile.myFriends')} ({profileFriendsData?.friendslist?.length || 0})
             </h2>
             <FriendsListTable friends={profileFriendsData?.friendslist || []} mode="friends" />
           </Card>
@@ -155,7 +169,8 @@ export function UserProfilePage() {
         <div className="w-full flex flex-col gap-8">
           <Card className="w-full">
             <h2 className="text-2xl font-bold mb-6 text-gray-800 border-b pb-2">
-              Amis de {profile.firstname} ({profileFriendsData?.friendslist?.length || 0})
+              {t('userProfile.friendsOfUser', { firstname: profile.firstname })} (
+              {profileFriendsData?.friendslist?.length || 0})
             </h2>
             <FriendsListTable
               friends={profileFriendsData?.friendslist || []}

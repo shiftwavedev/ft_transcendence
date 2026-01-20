@@ -1,6 +1,7 @@
 import type { UserProfile } from '@ft-transcendence/shared-types';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
+import { useTranslation } from '../../hooks/useTranslation';
 import { api } from '../../lib/api';
 import { Button } from '../ui/Button';
 
@@ -12,6 +13,7 @@ interface FriendsListTableProps {
 
 export function FriendsListTable({ friends, mode, readonly = false }: FriendsListTableProps) {
   const queryClient = useQueryClient();
+  const { t } = useTranslation();
 
   const removeMutation = useMutation({
     mutationFn: api.remove,
@@ -34,7 +36,9 @@ export function FriendsListTable({ friends, mode, readonly = false }: FriendsLis
   if (friends.length === 0) {
     return (
       <div className="text-center text-gray-500 py-4">
-        {mode === 'friends' ? "Vous n'avez pas encore d'amis" : 'Aucune demande en attente'}
+        {mode === 'friends'
+          ? t('userProfile.emptyStates.noFriends')
+          : t('userProfile.emptyStates.noPendingRequests')}
       </div>
     );
   }
@@ -44,9 +48,13 @@ export function FriendsListTable({ friends, mode, readonly = false }: FriendsLis
       <table className="w-full text-left border-collapse">
         <thead>
           <tr className="border-b border-gray-200">
-            <th className="py-3 px-4 font-semibold text-gray-700">Utilisateur</th>
+            <th className="py-3 px-4 font-semibold text-gray-700">
+              {t('friendsList.table.userColumn')}
+            </th>
             {!readonly && (
-              <th className="py-3 px-4 font-semibold text-gray-700 text-right">Actions</th>
+              <th className="py-3 px-4 font-semibold text-gray-700 text-right">
+                {t('friendsList.table.actionsColumn')}
+              </th>
             )}
           </tr>
         </thead>
@@ -74,7 +82,7 @@ export function FriendsListTable({ friends, mode, readonly = false }: FriendsLis
                       onClick={() => removeMutation.mutate(friend.id)}
                       disabled={removeMutation.isPending}
                     >
-                      Retirer
+                      {t('friendsList.actions.remove')}
                     </Button>
                   ) : (
                     <div className="flex justify-end gap-2">
@@ -85,7 +93,7 @@ export function FriendsListTable({ friends, mode, readonly = false }: FriendsLis
                         }
                         disabled={respondMutation.isPending}
                       >
-                        Accepter
+                        {t('friendsList.actions.accept')}
                       </Button>
                       <Button
                         variant="secondary"
@@ -94,7 +102,7 @@ export function FriendsListTable({ friends, mode, readonly = false }: FriendsLis
                         }
                         disabled={respondMutation.isPending}
                       >
-                        Refuser
+                        {t('friendsList.actions.reject')}
                       </Button>
                     </div>
                   )}

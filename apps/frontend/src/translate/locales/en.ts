@@ -223,4 +223,35 @@ export const en = {
     privacyPolicy: 'Privacy Policy',
     licensing: 'Licensing',
   },
+  userProfile: {
+    loading: 'Loading...',
+    notFound: 'User not found',
+    friendsOfUser: 'Friends of {firstname}',
+    myFriends: 'My friends',
+    pendingRequests: 'Pending requests',
+    emptyStates: {
+      noFriends: "You don't have any friends yet",
+      noPendingRequests: 'No pending requests',
+    },
+    actions: {
+      addFriend: 'Add friend',
+      removeFriend: 'Remove friend',
+      requestSent: 'Request sent!',
+      friendRemoved: 'Friend removed!',
+      error: 'Error: {message}',
+      requestFailed: 'Request failed',
+      removeFailed: 'Remove failed',
+    },
+  },
+  friendsList: {
+    table: {
+      userColumn: 'User',
+      actionsColumn: 'Actions',
+    },
+    actions: {
+      remove: 'Remove',
+      accept: 'Accept',
+      reject: 'Reject',
+    },
+  },
 };
