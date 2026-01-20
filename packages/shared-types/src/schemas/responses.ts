@@ -153,6 +153,11 @@ export const gdprExportResponseSchema = z.object({
         isActive: z.boolean(),
       })
     ),
+    friends: z.array(
+      z.object({
+        username: z.string(),
+      })
+    ),
     consents: z.array(
       z.object({
         id: z.number(),
