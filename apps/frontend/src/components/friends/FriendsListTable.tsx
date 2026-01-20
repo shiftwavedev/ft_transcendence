@@ -68,10 +68,7 @@ export function FriendsListTable({ friends, mode, readonly = false }: FriendsLis
                   className="w-10 h-10 rounded-full object-cover border border-gray-200"
                 />
                 <div>
-                  <div className="font-medium text-gray-900">
-                    {friend.firstname} {friend.lastname}
-                  </div>
-                  <div className="text-sm text-gray-500">@{friend.username}</div>
+                  <div className="font-medium text-gray-900">{friend.username}</div>
                 </div>
               </td>
               {!readonly && (
