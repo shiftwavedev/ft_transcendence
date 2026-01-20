@@ -115,10 +115,7 @@ export function UserProfilePage() {
           className="w-32 h-32 rounded-full object-cover border-4 border-white shadow-lg"
         />
         <div className="text-center">
-          <h1 className="text-3xl font-bold text-gray-800">
-            {profile.firstname} {profile.lastname}
-          </h1>
-          <p className="text-gray-500 text-lg">@{profile.username}</p>
+          <h1 className="text-3xl font-bold text-gray-800">{profile.username}</h1>
         </div>
 
         {/* Action Button (only if NOT my profile) */}
