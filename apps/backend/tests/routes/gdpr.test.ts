@@ -16,9 +16,9 @@ describe('GDPR Routes', () => {
     const hashedPassword = await bcrypt.hash('Test123!@#Password', 12);
     const userResult = app.betterSqlite3
       .prepare(
-        'INSERT INTO Users (firstname, lastname, username, password, email) VALUES (?, ?, ?, ?, ?)'
+        'INSERT INTO Users (firstname, lastname, username, password, email, avatar) VALUES (?, ?, ?, ?, ?, ?)'
       )
-      .run('John', 'Doe', 'testuser', hashedPassword, 'test@example.com');
+      .run('John', 'Doe', 'testuser', hashedPassword, 'test@example.com', null);
     userId = Number(userResult.lastInsertRowid);
 
     const payload = {
@@ -79,6 +79,8 @@ describe('GDPR Routes', () => {
       });
       expect(body.data.sessions).toHaveLength(1);
       expect(body.data.consents).toHaveLength(1);
+      expect(body.data.friends).toEqual([]);
+      expect(body.data.messages).toEqual([]);
     });
 
     it('should return 401 if not authenticated', async () => {

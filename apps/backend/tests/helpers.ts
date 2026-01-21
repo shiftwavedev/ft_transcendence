@@ -75,6 +75,22 @@ export async function buildTestServer(): Promise<FastifyInstance> {
       attemptedAtMs INTEGER NOT NULL,
       successful INTEGER NOT NULL
     );
+    CREATE TABLE IF NOT EXISTS Friendships (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      requesterId INTEGER NOT NULL,
+      addresseeId INTEGER NOT NULL,
+      status TEXT NOT NULL,
+      createdAtMs INTEGER NOT NULL,
+      FOREIGN KEY (requesterId) REFERENCES Users(id),
+      FOREIGN KEY (addresseeId) REFERENCES Users(id)
+    );
+    CREATE TABLE IF NOT EXISTS Messages (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      senderId INTEGER NOT NULL,
+      content TEXT NOT NULL,
+      createdAtMs INTEGER NOT NULL,
+      FOREIGN KEY (senderId) REFERENCES Users(id)
+    );
   `);
 
   fastify.decorate('betterSqlite3', db);

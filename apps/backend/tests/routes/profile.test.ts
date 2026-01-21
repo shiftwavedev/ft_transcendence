@@ -16,9 +16,9 @@ describe('Profile Routes', () => {
     const hashedPassword = await bcrypt.hash('Test123!@#Password', 12);
     const userResult = app.betterSqlite3
       .prepare(
-        'INSERT INTO Users (firstname, lastname, username, password, email) VALUES (?, ?, ?, ?, ?)'
+        'INSERT INTO Users (firstname, lastname, username, password, email, avatar) VALUES (?, ?, ?, ?, ?, ?)'
       )
-      .run('John', 'Doe', 'testuser', hashedPassword, 'test@example.com');
+      .run('John', 'Doe', 'testuser', hashedPassword, 'test@example.com', null);
     userId = Number(userResult.lastInsertRowid);
 
     const payload = {
