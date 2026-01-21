@@ -8,6 +8,8 @@ import {
 import type { FastifyInstance } from 'fastify';
 import type { ZodTypeProvider } from 'fastify-type-provider-zod';
 
+import { encrypt, decryptMessage } from '../utils/crypto.js';
+
 import { getAvatarUrl } from './avatar.js';
 
 interface MessageRow {
@@ -89,7 +91,7 @@ export async function registerChatRoutes(fastify: FastifyInstance): Promise<void
           senderId: m.senderId,
           senderUsername: m.username,
           senderAvatarUrl: getAvatarUrl(m.avatar),
-          content: m.content,
+          content: decryptMessage(m.content),
           createdAt: m.createdAtMs,
         }));
 
@@ -182,10 +184,12 @@ export async function registerChatRoutes(fastify: FastifyInstance): Promise<void
         const { content } = parsed.data;
         const now = Date.now();
 
+        const encryptedContent = encrypt(content);
+
         // Save message to database
         const result = fastify.betterSqlite3
           .prepare('INSERT INTO Messages (senderId, content, createdAtMs) VALUES (?, ?, ?)')
-          .run(user!.id, content, now);
+          .run(user!.id, encryptedContent, now);
 
         // Get user avatar
         const userRow = fastify.betterSqlite3
