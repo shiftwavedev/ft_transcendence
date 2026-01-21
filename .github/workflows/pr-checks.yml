@@ -76,6 +76,7 @@ jobs:
           NO_COLOR: 1
           FORCE_COLOR: '0'
         run: |
+          set -o pipefail
           cd apps/backend
           echo "## Backend Tests" >> $GITHUB_STEP_SUMMARY
           if pnpm test 2>&1 | tee test-output.txt; then
@@ -97,6 +98,7 @@ jobs:
           NO_COLOR: 1
           FORCE_COLOR: '0'
         run: |
+          set -o pipefail
           cd apps/backend
           echo "## Test Coverage" >> $GITHUB_STEP_SUMMARY
           pnpm test:coverage 2>&1 | tee coverage-output.txt
