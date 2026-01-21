@@ -158,6 +158,12 @@ export const gdprExportResponseSchema = z.object({
         username: z.string(),
       })
     ),
+    messages: z.array(
+      z.object({
+        message: z.string(),
+        createdAtMs: z.number(),
+      })
+    ),
     consents: z.array(
       z.object({
         id: z.number(),

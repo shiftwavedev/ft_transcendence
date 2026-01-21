@@ -3,6 +3,7 @@ import type {
   FriendsExport,
   GdprExportData,
   SessionExport,
+  MessagesExport,
   UserProfileExport,
 } from '@ft-transcendence/shared-types';
 import { type Database } from 'better-sqlite3';
@@ -93,17 +94,7 @@ interface FriendUserRecord {
   avatar: string | null;
 }
 
-/**
- * @brief Exports all friend relationships for GDPR compliance
- * @param userId - User ID to export friends for
- * @param db - Database instance (better-sqlite3)
- * @returns Array of friend relationships with user details
- * @throws Error if a friend user is not found in database
- * @security Only exports accepted friendships and public profile data
- * @since Phase 3 - User Interactions
- */
 export function exportFriends(userId: number, db: Database): FriendsExport[] {
-  // Récupérer toutes les relations d'amitié où l'utilisateur est impliqué
   const stmt = db.prepare<[number, number], FriendRecord>(
     `SELECT id, requesterId, addresseeId, status, createdAtMs 
      FROM Friendships 
@@ -112,9 +103,7 @@ export function exportFriends(userId: number, db: Database): FriendsExport[] {
   );
   const friendships = stmt.all(userId, userId) as FriendRecord[];
 
-  // Pour chaque relation, récupérer les informations de l'ami
   return friendships.map((friendship) => {
-    // Déterminer qui est l'ami (l'autre personne dans la relation)
     const friendUserId =
       friendship.requesterId === userId ? friendship.addresseeId : friendship.requesterId;
 
@@ -133,10 +122,33 @@ export function exportFriends(userId: number, db: Database): FriendsExport[] {
   });
 }
 
+interface MessagesUserRecord {
+  id: number;
+  senderId: number;
+  content: string;
+  createdAtMs: number;
+}
+
+export function exportMessages(userId: number, db: Database): MessagesExport[] {
+  const stmt = db.prepare<[number], MessagesUserRecord>(
+    `SELECT id, senderId, content, createdAtMs 
+     FROM Messages 
+     WHERE senderId = ?
+     ORDER BY createdAtMs DESC`
+  );
+  const messages = stmt.all(userId) as MessagesUserRecord[];
+
+  return messages.map((message) => ({
+    message: message.content,
+    createdAtMs: message.createdAtMs,
+  }));
+}
+
 export function exportAllUserData(userId: number, db: Database): GdprExportData {
   const profile = exportUserProfile(userId, db);
   const sessions = exportSessions(userId, db);
   const friends = exportFriends(userId, db);
+  const messages = exportMessages(userId, db);
   const consents = exportConsents(userId, db);
 
   return {
@@ -145,21 +157,7 @@ export function exportAllUserData(userId: number, db: Database): GdprExportData 
     profile,
     sessions,
     friends,
+    messages,
     consents,
   };
 }
-
-// interface FriendRecord {
-//   id: number;
-//   requesterId: number;
-//   addresseeId : number;
-//   status: boolean;
-//   createdAtMs: number;
-//   updatedAtMs: number;
-// }
-
-// interface FriendUserRecord {
-//   username: string;
-//   createdAt: number;
-//   initiatedByMe: boolean;
-// }
