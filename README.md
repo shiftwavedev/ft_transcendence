@@ -74,7 +74,6 @@ This project includes a Dev Container configuration to ensure a consistent devel
    ```
 
    Key variables to configure in `apps/backend/.env`:
-
    - `JWT_SECRET`, `COOKIE_SECRET`: Change these to strict random strings for security.
    - `CORS_ORIGINS`: Add your frontend URL (default: `http://localhost:3000`).
    - `PORT`: API server port (default: `8000`).
@@ -90,7 +89,6 @@ This project includes a Dev Container configuration to ensure a consistent devel
    ```
 
    Key variables in `apps/frontend/.env`:
-
    - `VITE_API_BASE`: URL of your backend API (default: `http://localhost:8000`).
    </details>
 
@@ -119,6 +117,17 @@ ft_transcendence/
 ├── packages/       # Shared libraries (types, config)
 └── ...
 ```
+
+## Dependencies Management
+
+This project uses **pnpm workspaces** with a **catalog system** to manage dependencies across the monorepo.
+
+**Working:**
+
+- **Catalog (`pnpm-workspace.yaml`)**: Defines versions for shared dependencies (typescript, zod, vite, etc.)
+- **`catalog:`**: Use in package.json for shared npm packages
+- **`workspace:*`**: Use only for internal monorepo packages (@ft-transcendence/\*)
+- **Explicit versions**: Use for package-specific dependencies
 
 ## Team
 
