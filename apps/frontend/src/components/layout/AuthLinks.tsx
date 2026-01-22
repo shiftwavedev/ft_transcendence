@@ -29,8 +29,11 @@ export function AuthLinks({ className = '' }: { className?: string }) {
   if (isAuthenticated && user) {
     return (
       <div className={`flex gap-4 ${className}`.trim()}>
+        <Link to={`/users/${user.username}`} className={LINK_CSS}>
+          {t('connection.myProfile')}
+        </Link>
         <Link to="/profile" className={LINK_CSS}>
-          {t('connection.profile')}
+          {t('connection.settings')}
         </Link>
         <button type="button" onClick={handleLogout} disabled={isLoggingOut} className={LINK_CSS}>
           {isLoggingOut ? `${t('connection.logout')}...` : t('connection.logout')}

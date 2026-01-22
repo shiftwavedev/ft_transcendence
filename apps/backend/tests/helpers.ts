@@ -18,6 +18,7 @@ import { registerAuthRoutes } from '../src/routes/auth.js';
 import { registerAvatarRoutes } from '../src/routes/avatar.js';
 import { registerGdprRoutes } from '../src/routes/gdpr.js';
 import { registerProfileRoutes } from '../src/routes/profile.js';
+import { registerPublicProfileRoutes } from '../src/routes/publicProfile.js';
 
 declare module 'fastify' {
   interface FastifyInstance {
@@ -73,6 +74,22 @@ export async function buildTestServer(): Promise<FastifyInstance> {
       ipAddress TEXT,
       attemptedAtMs INTEGER NOT NULL,
       successful INTEGER NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS Friendships (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      requesterId INTEGER NOT NULL,
+      addresseeId INTEGER NOT NULL,
+      status TEXT NOT NULL,
+      createdAtMs INTEGER NOT NULL,
+      FOREIGN KEY (requesterId) REFERENCES Users(id),
+      FOREIGN KEY (addresseeId) REFERENCES Users(id)
+    );
+    CREATE TABLE IF NOT EXISTS Messages (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      senderId INTEGER NOT NULL,
+      content TEXT NOT NULL,
+      createdAtMs INTEGER NOT NULL,
+      FOREIGN KEY (senderId) REFERENCES Users(id)
     );
   `);
 
@@ -172,6 +189,7 @@ export async function buildTestServer(): Promise<FastifyInstance> {
 
   await fastify.register(registerAuthRoutes);
   await fastify.register(registerProfileRoutes);
+  await fastify.register(registerPublicProfileRoutes);
   await fastify.register(registerAvatarRoutes);
   await fastify.register(registerGdprRoutes);
   await fastify.register(registerStaticPlugin);

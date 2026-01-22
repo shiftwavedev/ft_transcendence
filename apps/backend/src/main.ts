@@ -9,6 +9,7 @@ import helmet from '@fastify/helmet';
 import fjwt from '@fastify/jwt';
 import multipart from '@fastify/multipart';
 import rateLimit from '@fastify/rate-limit';
+import websockets from '@fastify/websocket';
 import fastifyBetterSqlite3 from '@punkish/fastify-better-sqlite3';
 import Database from 'better-sqlite3';
 import type { FastifyReply, FastifyRequest } from 'fastify';
@@ -23,10 +24,13 @@ import { initializeDatabase } from './db/init.js';
 import { registerStaticPlugin } from './plugins/static.js';
 import { registerAuthRoutes } from './routes/auth.js';
 import { registerAvatarRoutes } from './routes/avatar.js';
+import { registerChatRoutes } from './routes/chat.js';
 import { registerCsrfRoutes } from './routes/csrf.js';
+import { registerFriendsRoutes } from './routes/friends.js';
 import { registerGdprRoutes } from './routes/gdpr.js';
 import { registerHelloRoutes } from './routes/hello.js';
 import { registerProfileRoutes } from './routes/profile.js';
+import { registerPublicProfileRoutes } from './routes/publicProfile.js';
 import { getCorsOrigins, getRequiredEnv } from './utils/env.js';
 import { getHeaderString } from './utils/headers.js';
 
@@ -200,6 +204,9 @@ const buildServer = () => {
     },
   });
 
+  // Register WebSocket support  ← NEW
+  fastify.register(websockets); // ← NEW
+
   // Static files for avatars
   fastify.register(registerStaticPlugin);
 
@@ -237,8 +244,11 @@ const buildServer = () => {
   fastify.register(registerCsrfRoutes);
   fastify.register(registerAuthRoutes);
   fastify.register(registerProfileRoutes);
+  fastify.register(registerPublicProfileRoutes);
   fastify.register(registerAvatarRoutes);
+  fastify.register(registerFriendsRoutes);
   fastify.register(registerGdprRoutes);
+  fastify.register(registerChatRoutes);
 
   if (process.env.NODE_ENV !== 'production') {
     fastify.get('/get-cookies', async (request) => {

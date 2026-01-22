@@ -20,7 +20,8 @@ describe('gdpr-export utils', () => {
         lastname TEXT NOT NULL,
         username TEXT NOT NULL UNIQUE,
         password TEXT NOT NULL,
-        email TEXT UNIQUE
+        email TEXT UNIQUE,
+        avatar TEXT
       );
       CREATE TABLE IF NOT EXISTS RefreshSessions (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -40,6 +41,22 @@ describe('gdpr-export utils', () => {
         consentDate INTEGER NOT NULL,
         FOREIGN KEY (userId) REFERENCES Users(id)
       );
+      CREATE TABLE IF NOT EXISTS Friendships (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        requesterId INTEGER NOT NULL,
+        addresseeId INTEGER NOT NULL,
+        status TEXT NOT NULL,
+        createdAtMs INTEGER NOT NULL,
+        FOREIGN KEY (requesterId) REFERENCES Users(id),
+        FOREIGN KEY (addresseeId) REFERENCES Users(id)
+      );
+      CREATE TABLE IF NOT EXISTS Messages (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        senderId INTEGER NOT NULL,
+        content TEXT NOT NULL,
+        createdAtMs INTEGER NOT NULL,
+        FOREIGN KEY (senderId) REFERENCES Users(id)
+      );
     `);
   });
 
@@ -50,9 +67,9 @@ describe('gdpr-export utils', () => {
   describe('exportUserProfile', () => {
     it('should return user profile data correctly', () => {
       const stmt = db.prepare(
-        'INSERT INTO Users (firstname, lastname, username, password, email) VALUES (?, ?, ?, ?, ?)'
+        'INSERT INTO Users (firstname, lastname, username, password, email, avatar) VALUES (?, ?, ?, ?, ?, ?)'
       );
-      const result = stmt.run('John', 'Doe', 'johndoe', 'hashed', 'john@example.com');
+      const result = stmt.run('John', 'Doe', 'johndoe', 'hashed', 'john@example.com', 'avatar.jpg');
       const userId = Number(result.lastInsertRowid);
 
       const profile = exportUserProfile(userId, db);
@@ -63,6 +80,7 @@ describe('gdpr-export utils', () => {
         lastname: 'Doe',
         username: 'johndoe',
         email: 'john@example.com',
+        avatar: 'avatar.jpg',
       });
     });
 
@@ -74,9 +92,9 @@ describe('gdpr-export utils', () => {
   describe('exportSessions', () => {
     it('should return all sessions with isActive calculated', () => {
       const userStmt = db.prepare(
-        'INSERT INTO Users (firstname, lastname, username, password, email) VALUES (?, ?, ?, ?, ?)'
+        'INSERT INTO Users (firstname, lastname, username, password, email, avatar) VALUES (?, ?, ?, ?, ?, ?)'
       );
-      const userResult = userStmt.run('John', 'Doe', 'johndoe', 'hashed', 'john@example.com');
+      const userResult = userStmt.run('John', 'Doe', 'johndoe', 'hashed', 'john@example.com', null);
       const userId = Number(userResult.lastInsertRowid);
 
       const now = Date.now();
@@ -100,9 +118,9 @@ describe('gdpr-export utils', () => {
 
     it('should sort sessions by createdAtMs DESC', () => {
       const userStmt = db.prepare(
-        'INSERT INTO Users (firstname, lastname, username, password, email) VALUES (?, ?, ?, ?, ?)'
+        'INSERT INTO Users (firstname, lastname, username, password, email, avatar) VALUES (?, ?, ?, ?, ?, ?)'
       );
-      const userResult = userStmt.run('John', 'Doe', 'johndoe', 'hashed', 'john@example.com');
+      const userResult = userStmt.run('John', 'Doe', 'johndoe', 'hashed', 'john@example.com', null);
       const userId = Number(userResult.lastInsertRowid);
 
       const now = Date.now();
@@ -126,9 +144,9 @@ describe('gdpr-export utils', () => {
   describe('exportConsents', () => {
     it('should return all consents with boolean conversion', () => {
       const userStmt = db.prepare(
-        'INSERT INTO Users (firstname, lastname, username, password, email) VALUES (?, ?, ?, ?, ?)'
+        'INSERT INTO Users (firstname, lastname, username, password, email, avatar) VALUES (?, ?, ?, ?, ?, ?)'
       );
-      const userResult = userStmt.run('John', 'Doe', 'johndoe', 'hashed', 'john@example.com');
+      const userResult = userStmt.run('John', 'Doe', 'johndoe', 'hashed', 'john@example.com', null);
       const userId = Number(userResult.lastInsertRowid);
 
       const now = Date.now();
@@ -149,9 +167,9 @@ describe('gdpr-export utils', () => {
 
     it('should sort consents by consentDate DESC', () => {
       const userStmt = db.prepare(
-        'INSERT INTO Users (firstname, lastname, username, password, email) VALUES (?, ?, ?, ?, ?)'
+        'INSERT INTO Users (firstname, lastname, username, password, email, avatar) VALUES (?, ?, ?, ?, ?, ?)'
       );
-      const userResult = userStmt.run('John', 'Doe', 'johndoe', 'hashed', 'john@example.com');
+      const userResult = userStmt.run('John', 'Doe', 'johndoe', 'hashed', 'john@example.com', null);
       const userId = Number(userResult.lastInsertRowid);
 
       const now = Date.now();
@@ -171,11 +189,11 @@ describe('gdpr-export utils', () => {
   });
 
   describe('exportAllUserData', () => {
-    it('should return complete structure with exportedAt, userId, profile, sessions, consents', () => {
+    it('should return complete structure with exportedAt, userId, profile, sessions, consents, friends, messages', () => {
       const userStmt = db.prepare(
-        'INSERT INTO Users (firstname, lastname, username, password, email) VALUES (?, ?, ?, ?, ?)'
+        'INSERT INTO Users (firstname, lastname, username, password, email, avatar) VALUES (?, ?, ?, ?, ?, ?)'
       );
-      const userResult = userStmt.run('John', 'Doe', 'johndoe', 'hashed', 'john@example.com');
+      const userResult = userStmt.run('John', 'Doe', 'johndoe', 'hashed', 'john@example.com', null);
       const userId = Number(userResult.lastInsertRowid);
 
       const now = Date.now();
@@ -202,9 +220,12 @@ describe('gdpr-export utils', () => {
         lastname: 'Doe',
         username: 'johndoe',
         email: 'john@example.com',
+        avatar: null,
       });
       expect(exportData.sessions).toHaveLength(1);
       expect(exportData.consents).toHaveLength(1);
+      expect(exportData.friends).toEqual([]);
+      expect(exportData.messages).toEqual([]);
     });
   });
 });

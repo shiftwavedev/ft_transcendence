@@ -149,6 +149,23 @@ export interface ConsentExport {
 }
 
 /**
+ * Friend export data
+ * Used in backend GDPR export utility
+ */
+export interface FriendsExport {
+  username: string;
+}
+
+/**
+ * Messages export data
+ * Used in backend GDPR export utility
+ */
+export interface MessagesExport {
+  message: string;
+  createdAtMs: number;
+}
+
+/**
  * Complete GDPR export data structure
  * Contains all user data for GDPR compliance
  */
@@ -157,5 +174,7 @@ export interface GdprExportData {
   userId: number;
   profile: UserProfileExport;
   sessions: SessionExport[];
+  friends: FriendsExport[];
+  messages: MessagesExport[];
   consents: ConsentExport[];
 }

@@ -10,6 +10,9 @@ import {
   sessionsResponseSchema,
   successResponseSchema,
   userProfileSchema,
+  publicProfileResponseSchema,
+  friendsListResponseSchema,
+  // pendingRequestsResponseSchema,
 } from '@ft-transcendence/shared-types';
 
 import { ApiError, fetchValidated } from './apiError';
@@ -330,5 +333,102 @@ export const api = {
         ...(csrfToken && { 'X-CSRF-Token': csrfToken }),
       },
     });
+  },
+
+  /**
+   * Get all friends
+   */
+  getAll: async () => {
+    const response = await fetchValidated(`${API_BASE}/api/friends`, friendsListResponseSchema, {
+      method: 'GET',
+      credentials: 'include',
+    });
+    return response.data;
+  },
+
+  /**
+   * Get friends of a specific user by their ID
+   */
+  getFriendsOfUser: async (userId: number) => {
+    const response = await fetchValidated(
+      `${API_BASE}/api/friends/user/${userId}`,
+      friendsListResponseSchema,
+      {
+        method: 'GET',
+        credentials: 'include',
+      }
+    );
+    return response.data;
+  },
+
+  /**
+   * Send a friend request to invite someone
+   */
+
+  sendRequest: async (userId: number) => {
+    const csrfToken = await getOrFetchCsrfToken();
+    await fetchValidated(`${API_BASE}/api/friends/request`, successResponseSchema, {
+      method: 'POST',
+      credentials: 'include',
+      headers: {
+        'Content-Type': 'application/json',
+        ...(csrfToken && { 'X-CSRF-Token': csrfToken }),
+      },
+      body: JSON.stringify({ userId }),
+    });
+  },
+
+  respond: async (requesterId: number, accept: boolean) => {
+    const csrfToken = await getOrFetchCsrfToken();
+    await fetchValidated(`${API_BASE}/api/friends/respond`, successResponseSchema, {
+      method: 'PUT',
+      credentials: 'include',
+      headers: {
+        'Content-Type': 'application/json',
+        ...(csrfToken && { 'X-CSRF-Token': csrfToken }),
+      },
+      body: JSON.stringify({ requesterId, accept }),
+    });
+  },
+
+  remove: async (userId: number) => {
+    const csrfToken = await getOrFetchCsrfToken();
+    await fetchValidated(`${API_BASE}/api/friends/${userId}`, successResponseSchema, {
+      method: 'DELETE',
+      credentials: 'include',
+      headers: {
+        ...(csrfToken && { 'X-CSRF-Token': csrfToken }),
+      },
+    });
+  },
+
+  /**
+   * get the status
+   */
+  getPending: async () => {
+    const response = await fetchValidated(
+      `${API_BASE}/api/friends/pending`,
+      friendsListResponseSchema,
+      {
+        method: 'GET',
+        credentials: 'include',
+      }
+    );
+    return response.data;
+  },
+
+  /**
+   * Get public profile of a user by username
+   */
+  getUserProfile: async (username: string): Promise<UserProfile> => {
+    const response = await fetchValidated(
+      `${API_BASE}/api/users/${encodeURIComponent(username)}`,
+      publicProfileResponseSchema,
+      {
+        method: 'GET',
+        credentials: 'include',
+      }
+    );
+    return response.data;
   },
 };

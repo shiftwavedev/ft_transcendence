@@ -8,7 +8,8 @@ export const fr = {
     register: 'Inscription',
     login: 'Connexion',
     logout: 'Déconnexion',
-    profile: 'Profil',
+    settings: 'Paramètres',
+    myProfile: 'Profil',
   },
   pages: {
     home: {
@@ -65,7 +66,7 @@ export const fr = {
       description: "La page que vous recherchez n'existe pas.",
     },
     profil: {
-      title: 'Profil',
+      title: 'Parametres',
       tabs: {
         personalInformation: 'Informations',
         changePassword: 'Mot de passe',
@@ -200,6 +201,15 @@ export const fr = {
       },
     },
   },
+  chat: {
+    title: 'Chat',
+    placeholder: 'Écrivez un message...',
+    send: 'Envoyer',
+    noMessages: 'Aucun message. Commencez la conversation !',
+    connecting: 'Connexion...',
+    disconnected: 'Déconnecté',
+    error: 'Erreur de connexion',
+  },
   common: {
     error: 'Erreur : {message}',
     loading: 'Chargement...',
@@ -210,5 +220,36 @@ export const fr = {
     about: 'À propos',
     privacyPolicy: 'Politique de Confidentialité',
     licensing: 'Licence',
+  },
+  userProfile: {
+    loading: 'Chargement...',
+    notFound: 'Utilisateur non trouvé',
+    friendsOfUser: 'Amis de {username}',
+    myFriends: 'Mes amis',
+    pendingRequests: 'Demandes en attente',
+    emptyStates: {
+      noFriends: "Vous n'avez pas encore d'amis",
+      noPendingRequests: 'Aucune demande en attente',
+    },
+    actions: {
+      addFriend: 'Ajouter en ami',
+      removeFriend: 'Retirer des amis',
+      requestSent: 'Demande envoyée !',
+      friendRemoved: 'Ami retiré !',
+      error: 'Erreur : {message}',
+      requestFailed: 'Échec de la demande',
+      removeFailed: 'Échec de la suppression',
+    },
+  },
+  friendsList: {
+    table: {
+      userColumn: 'Utilisateur',
+      actionsColumn: 'Actions',
+    },
+    actions: {
+      remove: 'Retirer',
+      accept: 'Accepter',
+      reject: 'Refuser',
+    },
   },
 };

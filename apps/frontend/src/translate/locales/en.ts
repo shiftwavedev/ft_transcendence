@@ -8,7 +8,8 @@ export const en = {
     register: 'Sign up',
     login: 'Sign in',
     logout: 'Sign out',
-    profile: 'Profile',
+    settings: 'Settings',
+    myProfile: 'Profile',
   },
   pages: {
     home: {
@@ -65,7 +66,7 @@ export const en = {
       description: 'The page you are looking for does not exist.',
     },
     profil: {
-      title: 'Profile',
+      title: 'Settings',
       tabs: {
         personalInformation: 'Personal Information',
         changePassword: 'Change Password',
@@ -201,6 +202,15 @@ export const en = {
       },
     },
   },
+  chat: {
+    title: 'Chat',
+    placeholder: 'Type a message...',
+    send: 'Send',
+    noMessages: 'No messages yet. Start the conversation!',
+    connecting: 'Connecting...',
+    disconnected: 'Disconnected',
+    error: 'Connection error',
+  },
   common: {
     error: 'Error: {message}',
     loading: 'Loading...',
@@ -212,5 +222,36 @@ export const en = {
     about: 'About',
     privacyPolicy: 'Privacy Policy',
     licensing: 'Licensing',
+  },
+  userProfile: {
+    loading: 'Loading...',
+    notFound: 'User not found',
+    friendsOfUser: 'Friends of {username}',
+    myFriends: 'My friends',
+    pendingRequests: 'Pending requests',
+    emptyStates: {
+      noFriends: "You don't have any friends yet",
+      noPendingRequests: 'No pending requests',
+    },
+    actions: {
+      addFriend: 'Add friend',
+      removeFriend: 'Remove friend',
+      requestSent: 'Request sent!',
+      friendRemoved: 'Friend removed!',
+      error: 'Error: {message}',
+      requestFailed: 'Request failed',
+      removeFailed: 'Remove failed',
+    },
+  },
+  friendsList: {
+    table: {
+      userColumn: 'User',
+      actionsColumn: 'Actions',
+    },
+    actions: {
+      remove: 'Remove',
+      accept: 'Accept',
+      reject: 'Reject',
+    },
   },
 };
