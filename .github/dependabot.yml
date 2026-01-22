@@ -21,14 +21,8 @@ updates:
       - "automated"
 
     # Grouper les updates par catégorie
+    # Note: Les security updates sont automatiquement prioritaires (pas besoin de groupe)
     groups:
-      # Security (prioritaire)
-      security-updates:
-        patterns:
-          - "*"
-        update-types:
-          - "security"
-
       # TypeScript & Core
       typescript-core:
         patterns:
