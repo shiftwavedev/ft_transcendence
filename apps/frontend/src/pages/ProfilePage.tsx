@@ -166,7 +166,7 @@ export function ProfilePage() {
         <div className="w-full flex flex-col gap-8">
           <Card className="w-full">
             <h2 className="text-2xl font-bold mb-6 text-gray-800 border-b pb-2">
-              {t('userProfile.friendsOfUser', { user: profile.username })} (
+              {t('userProfile.friendsOfUser', { username: profile.username })} (
               {profileFriendsData?.friendslist?.length || 0})
             </h2>
             <FriendsListTable
