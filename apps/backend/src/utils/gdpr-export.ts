@@ -8,6 +8,8 @@ import type {
 } from '@ft-transcendence/shared-types';
 import { type Database } from 'better-sqlite3';
 
+import { decryptMessage } from './crypto.js';
+
 interface UserRecord {
   id: number;
   firstname: string;
@@ -139,7 +141,7 @@ export function exportMessages(userId: number, db: Database): MessagesExport[] {
   const messages = stmt.all(userId) as MessagesUserRecord[];
 
   return messages.map((message) => ({
-    message: message.content,
+    message: decryptMessage(message.content),
     createdAtMs: message.createdAtMs,
   }));
 }

@@ -19,7 +19,7 @@ const IV_LENGTH = 16;
  * @brief Gets the encryption key from environment
  * @returns 32-byte key for AES-256
  */
-function getEncryptionKey(): Buffer {
+export function getEncryptionKey(): Buffer {
   const key = process.env.ENCRYPTION_KEY;
   if (!key) {
     throw new Error('ENCRYPTION_KEY environment variable is required');
