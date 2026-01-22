@@ -3,7 +3,9 @@
 ## Contexte du projet
 Assistant de développement pour ft_transcendence, un site web multiplayer (en cours de développement).
 
-**Architecture:** Monorepo pnpm avec packages partagés
+**Architecture:** Monorepo pnpm avec packages partagés et catalog pour les versions
+
+**Package Manager:** pnpm 10.28.0+ (OBLIGATOIRE - ne jamais utiliser npm ou yarn)
 
 ## État actuel de l'implémentation
 
@@ -251,6 +253,115 @@ Exemple de commentaire (garder pour style)
  */
 ```
 
+## Gestion des dépendances (IMPORTANT)
+
+### Architecture pnpm catalog
+
+Ce projet utilise le système de **catalog pnpm** pour gérer les versions des dépendances partagées.
+
+**Fichier central:** `pnpm-workspace.yaml` contient le catalog avec toutes les versions communes
+
+### Conventions strictes
+
+#### Utiliser `catalog:` pour:
+- Dépendances npm externes partagées entre 2+ packages
+- Exemples: `typescript`, `zod`, `vite`, `vitest`, `@types/node`, etc.
+
+```json
+{
+  "dependencies": {
+    "zod": "catalog:",
+    "typescript": "catalog:"
+  }
+}
+```
+
+#### Utiliser `workspace:*` pour:
+- Packages internes du monorepo UNIQUEMENT
+- Exemples: `@ft-transcendence/shared-types`, `@ft-transcendence/tsconfig`
+
+```json
+{
+  "dependencies": {
+    "@ft-transcendence/shared-types": "workspace:*"
+  }
+}
+```
+
+#### Utiliser versions explicites pour:
+- Dépendances spécifiques à un seul package
+- Exemples: `fastify`, `react`, `prisma`
+
+```json
+{
+  "dependencies": {
+    "fastify": "5.6.2"
+  }
+}
+```
+
+### Ajouter une dépendance
+
+**Dépendance commune (2+ packages):**
+```bash
+# 1. Éditer pnpm-workspace.yaml
+catalog:
+  ma-nouvelle-lib: 1.2.3
+
+# 2. Dans le package.json concerné
+{
+  "dependencies": {
+    "ma-nouvelle-lib": "catalog:"
+  }
+}
+
+# 3. Installer
+pnpm install
+```
+
+**Dépendance spécifique à un package:**
+```bash
+# Aller dans le dossier du package
+cd apps/backend  # ou apps/frontend
+
+# Ajouter la dépendance
+pnpm add ma-lib@1.0.0
+
+# Ou ajouter en dev
+pnpm add -D ma-dev-lib@2.0.0
+```
+
+**Dépendance au niveau root (outils dev globaux):**
+```bash
+# À la racine du projet
+pnpm add -Dw prettier-plugin-xyz
+```
+
+### Mettre à jour une dépendance
+
+**Dépendance du catalog:**
+```bash
+# 1. Éditer pnpm-workspace.yaml
+catalog:
+  typescript: 5.10.0  # était 5.9.3
+
+# 2. Installer (appliqué partout automatiquement)
+pnpm install
+```
+
+**Dépendance spécifique:**
+```bash
+cd apps/backend
+pnpm update fastify@latest
+```
+
+### ❌ À NE JAMAIS FAIRE
+- ❌ Utiliser `npm install` ou `yarn` (utiliser UNIQUEMENT pnpm)
+- ❌ Utiliser `workspace:*` pour des packages npm externes
+- ❌ Dupliquer une version dans plusieurs package.json (utiliser le catalog)
+- ❌ Ajouter des dépendances de build/runtime dans le root package.json
+- ❌ Utiliser des versions floues (`^`, `~`, `latest`) - toujours fixer les versions
+
 ## Commandes de développement
 
 ### Démarrer le projet
@@ -272,6 +383,14 @@ pnpm lint:fix          # Fix auto
 pnpm format            # Prettier
 pnpm typecheck         # TypeScript check
 pnpm check             # Lint + typecheck + audit
+```
+
+### Gestion des dépendances
+```bash
+pnpm install           # Installer toutes les dépendances
+pnpm outdated          # Lister les dépendances obsolètes
+pnpm audit             # Audit de sécurité
+pnpm list --depth 0    # Lister les dépendances installées
 ```
 
 ### Base de données (Prisma)
@@ -298,6 +417,9 @@ npx prisma studio      # GUI DB
 - Committer .env (ajouter à .gitignore)
 - Logguer mots de passe/tokens
 - Utiliser `any` en TypeScript (préférer `unknown`)
+- **Utiliser npm ou yarn** (utiliser UNIQUEMENT pnpm)
+- **Utiliser `workspace:*` pour packages npm externes** (utiliser `catalog:`)
+- **Dupliquer versions entre package.json** (utiliser catalog dans pnpm-workspace.yaml)
 
 ## Points d'attention évaluation
 1. **Tous les membres doivent pouvoir expliquer:**
