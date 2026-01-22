@@ -89,7 +89,7 @@ export function decryptMessage(content: string): string {
     try {
       return decrypt(content);
     } catch (err) {
-      return content;
+      console.error('[crypto] decryptMessage() failed to decrypt:', err);
     }
   }
   return content;
