@@ -77,7 +77,7 @@ export function ChatWidget() {
                   <img
                     src={msg.senderAvatarUrl}
                     alt={msg.senderUsername}
-                    className="w-8 h-8 rounded-full flex-shrink-0"
+                    className="w-8 h-8 rounded-full shrink-0"
                   />
                   <div className="flex-1 min-w-0">
                     <div className="flex items-baseline gap-2">
@@ -89,7 +89,7 @@ export function ChatWidget() {
                       </Link>
                       <span className="text-xs text-gray-400">{formatTime(msg.createdAt)}</span>
                     </div>
-                    <p className="text-sm text-gray-800 break-words whitespace-pre-wrap">
+                    <p className="text-sm text-gray-800 break-normal whitespace-pre-wrap">
                       {msg.content}
                     </p>
                   </div>
