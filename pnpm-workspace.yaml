@@ -2,3 +2,37 @@ packages:
   - 'apps/*'
   - 'packages/*'
   - 'packages/config/*'
+
+catalog:
+  # TypeScript & Core
+  typescript: 5.9.3
+  tsx: 4.21.0
+  zod: 4.3.5
+
+  # Types
+  '@types/node': 25.0.10
+  '@types/react': 19.2.8
+  '@types/react-dom': 19.2.3
+
+  # Build Tools
+  vite: 7.3.1
+  '@vitejs/plugin-react': 5.1.2
+
+  # Styling
+  tailwindcss: 4.1.18
+  '@tailwindcss/vite': 4.1.18
+
+  # React Query
+  '@tanstack/react-query': 5.90.17
+  '@tanstack/react-query-devtools': 5.91.2
+
+  # Testing
+  vitest: 4.0.17
+  '@vitest/coverage-v8': 4.0.17
+
+  # Linting
+  '@eslint/js': 9.39.2
+  '@typescript-eslint/eslint-plugin': 8.53.1
+  '@typescript-eslint/parser': 8.53.1
+  'eslint-config-prettier': 10.1.8
+  'eslint-plugin-import': 2.32.0

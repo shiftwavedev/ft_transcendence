@@ -13,9 +13,9 @@
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
-    "typescript": "*"
+    "typescript": "catalog:"
   },
   "dependencies": {
-    "zod": "4.3.5"
+    "zod": "catalog:"
   }
 }

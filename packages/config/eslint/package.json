@@ -8,11 +8,11 @@
     ".": "./index.js"
   },
   "dependencies": {
-    "@eslint/js": "9.16.0",
-    "@typescript-eslint/eslint-plugin": "8.18.1",
-    "@typescript-eslint/parser": "8.18.1",
-    "eslint-config-prettier": "9.1.0",
-    "eslint-plugin-import": "2.31.0"
+    "@eslint/js": "catalog:",
+    "@typescript-eslint/eslint-plugin": "catalog:",
+    "@typescript-eslint/parser": "catalog:",
+    "eslint-config-prettier": "catalog:",
+    "eslint-plugin-import": "catalog:"
   },
   "peerDependencies": {
     "eslint": "^9.0.0",
