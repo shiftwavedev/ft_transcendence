@@ -1,7 +1,7 @@
 version: 2
 
 updates:
-  # Npm/pnpm dependencies - Security updates only
+  # Root workspace: Dépendances npm
   - package-ecosystem: "npm"
     directory: "/"
     schedule:
@@ -10,39 +10,80 @@ updates:
       time: "06:00"
       timezone: "Europe/Paris"
 
-    # Only open PRs for security updates and critical fixes
-    open-pull-requests-limit: 5
-
-    # Target dev branch for dependency updates
+    open-pull-requests-limit: 10
     target-branch: "dev"
 
-    # Labels for PR categorization
+    # Important: increase pour compatibilité pnpm catalog
+    versioning-strategy: "increase"
+
     labels:
       - "dependencies"
-      - "security"
+      - "automated"
 
-    # Only security updates (ignore patch/minor/major for regular deps)
-    # This config prioritizes security fixes
-    ignore:
-      # Ignore all non-security updates for production dependencies
-      - dependency-name: "*"
-        update-types: ["version-update:semver-patch", "version-update:semver-minor", "version-update:semver-major"]
-
-    # Group security updates together
+    # Grouper les updates par catégorie
     groups:
+      # Security (prioritaire)
       security-updates:
         patterns:
           - "*"
         update-types:
-          - "major"
+          - "security"
 
-    # Commit message prefix
+      # TypeScript & Core
+      typescript-core:
+        patterns:
+          - "typescript"
+          - "tsx"
+          - "@types/*"
+
+      # Build tools
+      build-tools:
+        patterns:
+          - "vite"
+          - "@vitejs/*"
+          - "vitest"
+          - "@vitest/*"
+
+      # Linting
+      linting:
+        patterns:
+          - "eslint"
+          - "@eslint/*"
+          - "@typescript-eslint/*"
+          - "eslint-*"
+          - "prettier"
+
+      # Styling
+      styling:
+        patterns:
+          - "tailwindcss"
+          - "@tailwindcss/*"
+
+    # Ignorer les major updates (review manuelle requise)
+    ignore:
+      # React - breaking changes
+      - dependency-name: "react"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "react-dom"
+        update-types: ["version-update:semver-major"]
+
+      # Fastify - migration manuelle
+      - dependency-name: "fastify"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@fastify/*"
+        update-types: ["version-update:semver-major"]
+
+      # Prisma - migration schema
+      - dependency-name: "prisma"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@prisma/client"
+        update-types: ["version-update:semver-major"]
+
     commit-message:
-      prefix: "security"
-      prefix-development: "chore"
+      prefix: "deps"
       include: "scope"
 
-  # GitHub Actions dependencies
+  # GitHub Actions
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
@@ -52,12 +93,11 @@ updates:
       timezone: "Europe/Paris"
 
     open-pull-requests-limit: 3
-
     target-branch: "dev"
 
     labels:
       - "dependencies"
-      - "github-actions"
+      - "ci"
 
     commit-message:
       prefix: "ci"
