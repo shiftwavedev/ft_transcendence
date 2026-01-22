@@ -10,10 +10,15 @@ interface UseChatReturn {
   error: string | null;
 }
 
+interface UseChatOptions {
+  isAuthenticated?: boolean;
+}
+
 /**
  * Hook for managing WebSocket chat connection
  */
-export function useChat(): UseChatReturn {
+export function useChat(options: UseChatOptions = {}): UseChatReturn {
+  const { isAuthenticated = false } = options;
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [status, setStatus] = useState<ConnectionStatus>('disconnected');
   const [error, setError] = useState<string | null>(null);
@@ -44,7 +49,6 @@ export function useChat(): UseChatReturn {
     setStatus('connecting');
     setError(null);
 
-    // Determine WebSocket URL
     const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
     const wsUrl = `${protocol}//${window.location.host}/ws/chat`;
 
@@ -54,15 +58,15 @@ export function useChat(): UseChatReturn {
     socket.onopen = () => {
       setStatus('connected');
       setError(null);
-      loadHistory();
+
+      if (isAuthenticated) {
+        loadHistory();
+      }
     };
 
     socket.onmessage = (event) => {
-      console.log('📥 Message received from server:', event.data); // ← AÑADIR
-
       try {
         const data = JSON.parse(event.data);
-        console.log('📥 Parsed server message:', data); // ← AÑADIR
 
         switch (data.type) {
           case 'chat_message':
@@ -103,7 +107,7 @@ export function useChat(): UseChatReturn {
       setStatus('error');
       setError('Connection error');
     };
-  }, [loadHistory]);
+  }, [loadHistory, isAuthenticated]);
 
   // Send message
   const sendMessage = useCallback((content: string) => {

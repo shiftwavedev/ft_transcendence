@@ -12,7 +12,7 @@ import { useTranslation } from '../../hooks/useTranslation';
 export function ChatWidget() {
   const { t } = useTranslation();
   const { isAuthenticated } = useAuth();
-  const { messages, sendMessage, status } = useChat();
+  const { messages, sendMessage, status } = useChat({ isAuthenticated });
   const [isOpen, setIsOpen] = useState(false);
   const [inputValue, setInputValue] = useState('');
   const messagesEndRef = useRef<HTMLDivElement>(null);
