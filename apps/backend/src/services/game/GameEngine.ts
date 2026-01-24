@@ -1,14 +1,24 @@
-import type { GameState } from '@ft-transcendence/shared-types';
+import type { GameState, CellValue } from '@ft-transcendence/shared-types';
 
 export abstract class GameEngine {
-  protected state: GameState | null;
+  protected state: GameState;
   protected boardSize: number;
   protected winCondition: number;
 
   protected constructor() {
     this.boardSize = 3;
     this.winCondition = 3;
-    this.state = null;
+    this.state = {
+      board: this.createEmptyBoard(),
+      currentPlayer: -1,
+      players: [],
+      status: 'waiting',
+      winner: null,
+      winningLine: null,
+      moveHistory: [],
+      createdAt: 0,
+      lastMoveAt: 0,
+    };
   }
 
   abstract validateMove(playerId: number, row: number, col: number): boolean;
@@ -16,12 +26,17 @@ export abstract class GameEngine {
   abstract checkWinner(): { winner: number | null; line: [number, number][] | null };
   abstract getNextPlayer(): number;
 
-  getState(): GameState | null {
-    if (!this.state) return null;
+  createEmptyBoard(): CellValue[][] {
+    return Array(this.boardSize)
+      .fill(null)
+      .map(() => Array(this.boardSize).fill(null));
+  }
+
+  getState(): GameState {
     return { ...this.state };
   }
 
   isGameOver(): boolean {
-    return this.state?.status === 'finished' || this.state?.status === 'abandoned';
+    return this.state.status === 'finished' || this.state.status === 'abandoned';
   }
 }
