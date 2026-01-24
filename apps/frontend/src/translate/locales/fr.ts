@@ -12,11 +12,17 @@ export const fr = {
     myProfile: 'Profil',
   },
   pages: {
+    game: {
+      title: 'ft_transcendence',
+      welcome: 'Bienvenue',
+      loading: 'Chargement...',
+      subtitle: 'Joue au Morpion',
+    },
     home: {
       title: 'ft_transcendence',
       welcome: 'Bienvenue',
       loading: 'Chargement...',
-      subtitle: "Bienvenue dans l'expérience de jeu ultime",
+      subtitle: 'Joue au Tic-Tac-Toe',
       welcomeBack: 'Bienvenue, {username} !',
       readyToPlay: 'Prêt à jouer ?',
       startGame: 'Commencer le jeu',

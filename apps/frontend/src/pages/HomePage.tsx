@@ -30,7 +30,9 @@ export function HomePage() {
             </h2>
             <p className="text-gray-600 mb-6">{t('pages.home.readyToPlay')}</p>
             <div className="space-x-4">
-              <Button variant="primary">{t('pages.home.startGame')}</Button>
+              <Link to="/game">
+                <Button variant="primary">{t('pages.home.startGame')}</Button>
+              </Link>
               <Button variant="secondary" onClick={() => logout()}>
                 {t('connection.logout')}
               </Button>
