@@ -32,6 +32,20 @@ export const en = {
       returningPlayer: 'Returning Player?',
       returningPlayerDesc: 'Sign in to continue your journey',
       signIn: 'Sign In',
+      gameSelection: {
+        title: 'Game Settings',
+        mode: {
+          title: 'Game Mode',
+          oneVsOne: '1 vs 1',
+          battleRoyale: '1 vs 1 vs 1',
+        },
+        visibility: {
+          title: 'Visibility',
+          private: 'Private',
+          public: 'Public',
+        },
+        submit: 'Send',
+      },
     },
     login: {
       title: 'Welcome back',

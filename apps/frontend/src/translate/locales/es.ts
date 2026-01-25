@@ -32,6 +32,20 @@ export const es = {
       returningPlayer: '¿Jugador que regresa?',
       returningPlayerDesc: 'Inicia sesión para continuar tu viaje',
       signIn: 'Iniciar Sesión',
+      gameSelection: {
+        title: 'Configuración de la partida',
+        mode: {
+          title: 'Modo de juego',
+          oneVsOne: '1 contra 1',
+          battleRoyale: '1 contra 1 contra 1',
+        },
+        visibility: {
+          title: 'Visibilidad',
+          private: 'Privada',
+          public: 'Pública',
+        },
+        submit: 'Enviar',
+      },
     },
     login: {
       title: 'Bienvenido de nuevo',

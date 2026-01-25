@@ -1,5 +1,7 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 
+import { GameSelectionModal } from '../components/game/GameSelectionModal';
 import { Header } from '../components/layout/Header';
 import { Button } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
@@ -12,6 +14,9 @@ import { useTranslation } from '../hooks/useTranslation';
 export function HomePage() {
   const { user, isAuthenticated, logout } = useAuth();
   const { t } = useTranslation();
+  const [open, setOpen] = useState(false);
+  const handleOpen = () => setOpen(true);
+  const handleClose = () => setOpen(false);
 
   return (
     <div className="flex-1">
@@ -29,10 +34,12 @@ export function HomePage() {
               {t('pages.home.welcomeBack', { username: user?.username || '' })}
             </h2>
             <p className="text-gray-600 mb-6">{t('pages.home.readyToPlay')}</p>
-            <div className="space-x-4">
-              <Link to="/game">
-                <Button variant="primary">{t('pages.home.startGame')}</Button>
-              </Link>
+            <div className="flex justify-center gap-4">
+              <Button variant="primary" onClick={handleOpen}>
+                {t('pages.home.startGame')}
+              </Button>
+              <GameSelectionModal open={open} onClose={handleClose} />
+
               <Button variant="secondary" onClick={() => logout()}>
                 {t('connection.logout')}
               </Button>
