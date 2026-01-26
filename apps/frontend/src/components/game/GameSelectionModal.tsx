@@ -1,21 +1,32 @@
 import Box from '@mui/material/Box';
 import Modal from '@mui/material/Modal';
+// import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { Link } from 'react-router-dom';
 
+// import { useAuth } from '../../hooks/useAuth';
 import { useTranslation } from '../../hooks/useTranslation';
+// import { api } from '../../lib/api';
 import { Button } from '../ui/Button';
 
 interface GameSelectionModalProps {
   open: boolean;
-  onClose: () => void;
+  onSubmit: () => void;
 }
 
-export function GameSelectionModal({ open, onClose }: GameSelectionModalProps) {
+export function GameSelectionModal({ open, onSubmit }: GameSelectionModalProps) {
   const { t } = useTranslation();
+  // const { user: currentUser } = useAuth();
+
+  // const { data: settingGameData } = useQuery({
+  //   queryKey: ['settingsGame'],
+  //   queryFn: api.getSettings,
+  //   enabled: !!currentUser,
+  // });
 
   return (
     <Modal
       open={open}
-      onClose={onClose}
+      onSubmit={onSubmit}
       aria-labelledby="modal-modal-title"
       aria-describedby="modal-modal-description"
     >
@@ -92,9 +103,11 @@ export function GameSelectionModal({ open, onClose }: GameSelectionModalProps) {
           </fieldset>
 
           <div className="pt-4 flex justify-end">
-            <Button variant="primary" onClick={onClose} fullWidth>
-              {t('pages.home.gameSelection.submit')}
-            </Button>
+            <Link to="/game">
+              <Button variant="primary" onClick={onSubmit} fullWidth>
+                {t('pages.home.gameSelection.submit')}
+              </Button>
+            </Link>
           </div>
         </div>
       </Box>
