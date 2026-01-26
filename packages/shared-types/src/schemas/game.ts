@@ -41,3 +41,35 @@ export const gameStateSchema = z.object({
   lastMoveAt: z.number(),
 });
 export type GameState = z.infer<typeof gameStateSchema>;
+
+/**
+ * Schéma pour la création d'une partie
+ */
+export const createGameSchema = z.object({
+  mode: z.enum(['1v1', '1v1v1']),
+  visibility: z.enum(['public', 'private']),
+  roomName: z.string().min(1).max(50),
+});
+
+export type createGame = z.infer<typeof createGameSchema>;
+
+/**
+ * Schéma pour valider les messages envoyés par les clients WebSocket
+ * Utilise discriminatedUnion sur le champ 'type' pour typage précis
+ */
+export const gameClientMessageSchema = z.discriminatedUnion('type', [
+  // Message: Jouer un coup
+  z.object({
+    type: z.literal('move'),
+    payload: z.object({
+      row: z.number().int().min(0),
+      col: z.number().int().min(0),
+    }),
+  }),
+  // Message: Quitter la partie
+  z.object({
+    type: z.literal('leave'),
+  }),
+]);
+
+export type GameClientMessage = z.infer<typeof gameClientMessageSchema>;

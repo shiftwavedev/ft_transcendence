@@ -1,44 +1,11 @@
 import type { WebSocket } from '@fastify/websocket';
+import { createGameSchema, gameClientMessageSchema } from '@ft-transcendence/shared-types';
 import type { JwtPayload } from '@ft-transcendence/shared-types';
 import type { FastifyInstance } from 'fastify';
-import type { ZodTypeProvider } from 'fastify-type-provider-zod';
-import { z } from 'zod';
+import { type ZodTypeProvider } from 'fastify-type-provider-zod';
+//import { hasZodFastifySchemaValidationErrors } from 'fastify-type-provider-zod';
 
 import { GameManager } from '../services/game/GameManager.js';
-
-// ============================================================================
-// Schémas de Validation Zod
-// ============================================================================
-
-/**
- * Schéma pour la création d'une partie
- */
-const createGameSchema = z.object({
-  mode: z.enum(['1v1', '1v1v1']),
-});
-
-/**
- * Schéma pour valider les messages envoyés par les clients WebSocket
- * Utilise discriminatedUnion sur le champ 'type' pour typage précis
- */
-const gameClientMessageSchema = z.discriminatedUnion('type', [
-  // Message: Jouer un coup
-  z.object({
-    type: z.literal('move'),
-    payload: z.object({
-      row: z.number().int().min(0),
-      col: z.number().int().min(0),
-    }),
-  }),
-  // Message: Quitter la partie
-  z.object({
-    type: z.literal('leave'),
-  }),
-]);
-
-// ============================================================================
-// Enregistrement des Routes
-// ============================================================================
 
 /**
  * Enregistre toutes les routes liées au jeu (REST + WebSocket)
@@ -70,16 +37,18 @@ export async function registerGameRoutes(fastify: FastifyInstance): Promise<void
     },
     async (request, reply) => {
       const user = request.user as JwtPayload;
-      const { mode } = request.body;
+      const { mode, visibility, roomName } = request.body;
 
       // Créer la salle via GameManager
-      const room = gameManager.createRoom(mode, user.id);
+      const room = gameManager.createRoom(mode, user.id, visibility, roomName);
 
       return reply.send({
         statusCode: 200,
         data: {
           roomId: room.roomId,
           mode: room.mode,
+          visibility: room.getVisibility(),
+          roomName: room.getRoomName(),
         },
       });
     }
