@@ -1,47 +1,11 @@
 import type { WebSocket } from '@fastify/websocket';
+import { createGameSchema, gameClientMessageSchema } from '@ft-transcendence/shared-types';
 import type { JwtPayload } from '@ft-transcendence/shared-types';
 import type { FastifyInstance } from 'fastify';
 import { type ZodTypeProvider } from 'fastify-type-provider-zod';
 //import { hasZodFastifySchemaValidationErrors } from 'fastify-type-provider-zod';
-import { z } from 'zod';
 
 import { GameManager } from '../services/game/GameManager.js';
-
-// ============================================================================
-// Schémas de Validation Zod
-// ============================================================================
-
-/**
- * Schéma pour la création d'une partie
- */
-const createGameSchema = z.object({
-  mode: z.enum(['1v1', '1v1v1']),
-  visibility: z.enum(['public', 'private']),
-  roomName: z.string().min(1).max(50),
-});
-
-/**
- * Schéma pour valider les messages envoyés par les clients WebSocket
- * Utilise discriminatedUnion sur le champ 'type' pour typage précis
- */
-const gameClientMessageSchema = z.discriminatedUnion('type', [
-  // Message: Jouer un coup
-  z.object({
-    type: z.literal('move'),
-    payload: z.object({
-      row: z.number().int().min(0),
-      col: z.number().int().min(0),
-    }),
-  }),
-  // Message: Quitter la partie
-  z.object({
-    type: z.literal('leave'),
-  }),
-]);
-
-// ============================================================================
-// Enregistrement des Routes
-// ============================================================================
 
 /**
  * Enregistre toutes les routes liées au jeu (REST + WebSocket)
