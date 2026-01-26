@@ -12,6 +12,12 @@ export const en = {
     myProfile: 'Profile',
   },
   pages: {
+    game: {
+      title: 'ft_transcendence',
+      welcome: 'Welcome',
+      loading: 'Loading...',
+      subtitle: 'Play Tic-Tac-Toe',
+    },
     home: {
       title: 'ft_transcendence',
       welcome: 'Welcome',

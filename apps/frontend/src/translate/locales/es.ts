@@ -12,6 +12,12 @@ export const es = {
     myProfile: 'Perfil',
   },
   pages: {
+    game: {
+      title: 'ft_transcendence',
+      welcome: 'Bienvenido',
+      loading: 'Cargando...',
+      subtitle: 'Juega al Tres en Raya',
+    },
     home: {
       title: 'ft_transcendence',
       welcome: 'Bienvenido',
