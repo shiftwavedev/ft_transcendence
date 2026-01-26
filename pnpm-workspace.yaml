@@ -23,7 +23,7 @@ catalog:
   '@tailwindcss/vite': 4.1.18
 
   # React Query
-  '@tanstack/react-query': 5.90.17
+  '@tanstack/react-query': 5.90.20
   '@tanstack/react-query-devtools': 5.91.2
 
   # Testing
