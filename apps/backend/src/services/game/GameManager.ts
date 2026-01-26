@@ -41,14 +41,21 @@ export class GameManager {
    * Crée une nouvelle salle de jeu
    * @param mode - Mode de jeu ('1v1' ou '1v1v1')
    * @param creatorId - ID de l'utilisateur créateur
+   * @param visibility - Visibilité de la salle ('public' ou 'private')
+   * @param roomName - Nom de la salle
    * @returns La nouvelle GameRoom créée
    */
-  createRoom(mode: GameMode, creatorId: number): GameRoom {
+  createRoom(
+    mode: GameMode,
+    creatorId: number,
+    visibility: 'public' | 'private',
+    roomName: string
+  ): GameRoom {
     // Générer un ID unique court (ex: "A3F8B2C1")
     const roomId = randomUUID().slice(0, 8).toUpperCase();
 
     // Créer la salle
-    const room = new GameRoom(roomId, mode, creatorId);
+    const room = new GameRoom(roomId, mode, creatorId, visibility, roomName);
 
     // Stocker dans la Map
     this.rooms.set(roomId, room);
@@ -106,8 +113,22 @@ export class GameManager {
    */
   getAvailableRooms(
     mode?: GameMode
-  ): { roomId: string; mode: GameMode; players: number; maxPlayers: number }[] {
-    const available: { roomId: string; mode: GameMode; players: number; maxPlayers: number }[] = [];
+  ): {
+    roomId: string;
+    mode: GameMode;
+    players: number;
+    maxPlayers: number;
+    visibility: 'public' | 'private';
+    roomName: string;
+  }[] {
+    const available: {
+      roomId: string;
+      mode: GameMode;
+      players: number;
+      maxPlayers: number;
+      visibility: 'public' | 'private';
+      roomName: string;
+    }[] = [];
 
     for (const [roomId, room] of this.rooms) {
       // Ne lister que les salles en attente de joueurs
@@ -119,6 +140,8 @@ export class GameManager {
             mode: room.mode,
             players: room.getPlayerCount(),
             maxPlayers: room.maxPlayers,
+            visibility: room.getVisibility(),
+            roomName: room.getRoomName(),
           });
         }
       }

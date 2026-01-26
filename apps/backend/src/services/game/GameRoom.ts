@@ -35,6 +35,8 @@ export class GameRoom {
 
   private players: Map<number, ConnectedPlayer> = new Map();
   private creatorId: number; // ID de l'utilisateur qui a créé la salle ==> YASSINE
+  private visibility: 'public' | 'private'; // Visibilité de la salle ==> YASSINE
+  private roomName: string; // Nom de la salle ==> YASSINE
 
   /**
    * Constructeur - Initialise une nouvelle salle de jeu
@@ -42,15 +44,31 @@ export class GameRoom {
    * @param mode - Mode de jeu ('1v1' ou '1v1v1')
    * @param creatorId - ID de l'utilisateur qui a créé la salle
    */
-  constructor(roomId: string, mode: GameMode, creatorId: number) {
+  constructor(
+    roomId: string,
+    mode: GameMode,
+    creatorId: number,
+    visibility: 'public' | 'private',
+    roomName: string
+  ) {
     this.roomId = roomId;
     this.mode = mode;
     this.maxPlayers = mode === '1v1' ? 2 : 3;
     this.creatorId = creatorId;
+    this.visibility = visibility;
+    this.roomName = roomName;
   }
 
   getCreatorId(): number {
     return this.creatorId;
+  }
+
+  getVisibility(): 'public' | 'private' {
+    return this.visibility;
+  }
+
+  getRoomName(): string {
+    return this.roomName;
   }
 
   /**

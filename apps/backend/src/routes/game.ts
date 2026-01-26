@@ -1,7 +1,8 @@
 import type { WebSocket } from '@fastify/websocket';
 import type { JwtPayload } from '@ft-transcendence/shared-types';
 import type { FastifyInstance } from 'fastify';
-import type { ZodTypeProvider } from 'fastify-type-provider-zod';
+import { type ZodTypeProvider } from 'fastify-type-provider-zod';
+//import { hasZodFastifySchemaValidationErrors } from 'fastify-type-provider-zod';
 import { z } from 'zod';
 
 import { GameManager } from '../services/game/GameManager.js';
@@ -15,6 +16,8 @@ import { GameManager } from '../services/game/GameManager.js';
  */
 const createGameSchema = z.object({
   mode: z.enum(['1v1', '1v1v1']),
+  visibility: z.enum(['public', 'private']),
+  roomName: z.string().min(1).max(50),
 });
 
 /**
@@ -70,16 +73,18 @@ export async function registerGameRoutes(fastify: FastifyInstance): Promise<void
     },
     async (request, reply) => {
       const user = request.user as JwtPayload;
-      const { mode } = request.body;
+      const { mode, visibility, roomName } = request.body;
 
       // Créer la salle via GameManager
-      const room = gameManager.createRoom(mode, user.id);
+      const room = gameManager.createRoom(mode, user.id, visibility, roomName);
 
       return reply.send({
         statusCode: 200,
         data: {
           roomId: room.roomId,
           mode: room.mode,
+          visibility: room.getVisibility(),
+          roomName: room.getRoomName(),
         },
       });
     }
