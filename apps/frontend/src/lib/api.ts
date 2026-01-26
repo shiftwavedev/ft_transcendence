@@ -431,4 +431,9 @@ export const api = {
     );
     return response.data;
   },
+
+  /**
+   * Get setting game for room
+   */
+  // getSettings: async ()
 };

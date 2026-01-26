@@ -38,7 +38,7 @@ export function HomePage() {
               <Button variant="primary" onClick={handleOpen}>
                 {t('pages.home.startGame')}
               </Button>
-              <GameSelectionModal open={open} onClose={handleClose} />
+              <GameSelectionModal open={open} onSubmit={handleClose} />
 
               <Button variant="secondary" onClick={() => logout()}>
                 {t('connection.logout')}
