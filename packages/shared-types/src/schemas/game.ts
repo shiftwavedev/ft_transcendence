@@ -54,6 +54,21 @@ export const createGameSchema = z.object({
 export type CreateGame = z.infer<typeof createGameSchema>;
 
 /**
+ * Schéma pour la réponse de création d'une partie
+ */
+export const createGameResponseSchema = z.object({
+  statusCode: z.number(),
+  data: z.object({
+    roomId: z.string(),
+    mode: z.enum(['1v1', '1v1v1']),
+    visibility: z.enum(['public', 'private']),
+    roomName: z.string(),
+  }),
+});
+
+export type CreateGameResponse = z.infer<typeof createGameResponseSchema>;
+
+/**
  * Schéma pour valider les messages envoyés par les clients WebSocket
  * Utilise discriminatedUnion sur le champ 'type' pour typage précis
  */
