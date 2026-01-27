@@ -21,6 +21,7 @@ import {
 } from 'fastify-type-provider-zod';
 
 import { initializeDatabase } from './db/init.js';
+import { prisma } from './db/prisma.js';
 import { registerStaticPlugin } from './plugins/static.js';
 import { registerAuthRoutes } from './routes/auth.js';
 import { registerAvatarRoutes } from './routes/avatar.js';
@@ -152,6 +153,15 @@ const buildServer = () => {
         error: 'Unauthorized: hook',
       });
     }
+  });
+
+  // Register Prisma Client as a Fastify decorator
+  fastify.decorate('prisma', prisma);
+
+  // Add Prisma disconnect hook on server close
+  fastify.addHook('onClose', async () => {
+    await prisma.$disconnect();
+    fastify.log.info('Prisma Client disconnected');
   });
 
   fastify.register(fastifyBetterSqlite3, fastifyBetterSqlite3Opts);

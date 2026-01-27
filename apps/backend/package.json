@@ -24,6 +24,8 @@
     "@fastify/static": "9.0.0",
     "@fastify/websocket": "11.2.0",
     "@ft-transcendence/shared-types": "workspace:*",
+    "@libsql/client": "0.17.0",
+    "@prisma/adapter-libsql": "7.3.0",
     "@prisma/client": "7.1.0",
     "@punkish/fastify-better-sqlite3": "2.0.0",
     "bcrypt": "6.0.0",
