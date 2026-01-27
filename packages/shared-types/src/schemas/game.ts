@@ -51,7 +51,7 @@ export const createGameSchema = z.object({
   roomName: z.string().min(1).max(50),
 });
 
-export type createGame = z.infer<typeof createGameSchema>;
+export type CreateGame = z.infer<typeof createGameSchema>;
 
 /**
  * Schéma pour valider les messages envoyés par les clients WebSocket

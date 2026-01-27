@@ -1,4 +1,4 @@
-import type { RegisterInfos, UserProfile } from '@ft-transcendence/shared-types';
+import type { RegisterInfos, UserProfile, CreateGame } from '@ft-transcendence/shared-types';
 import {
   avatarDeleteResponseSchema,
   avatarUploadResponseSchema,
@@ -12,10 +12,12 @@ import {
   userProfileSchema,
   publicProfileResponseSchema,
   friendsListResponseSchema,
+  createGameSchema,
   // pendingRequestsResponseSchema,
 } from '@ft-transcendence/shared-types';
 
 import { ApiError, fetchValidated } from './apiError';
+// import { settings } from 'node:cluster';
 
 const API_BASE = import.meta.env.VITE_API_BASE || '';
 
@@ -435,5 +437,12 @@ export const api = {
   /**
    * Get setting game for room
    */
-  // getSettings: async ()
+  getSettings: async (data: CreateGame): Promise<CreateGame> => {
+    const response = await fetchValidated(`$(API_BASE)/api/game/create`, createGameSchema, {
+      method: 'POST',
+      credentials: 'include',
+      body: JSON.stringify({ data }),
+    });
+    return response;
+  },
 };

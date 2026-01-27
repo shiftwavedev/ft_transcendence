@@ -1,3 +1,4 @@
+// import type { CreateGame } from '@ft-transcendence/shared-types';
 import Box from '@mui/material/Box';
 import Modal from '@mui/material/Modal';
 // import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -5,7 +6,8 @@ import { Link } from 'react-router-dom';
 
 // import { useAuth } from '../../hooks/useAuth';
 import { useTranslation } from '../../hooks/useTranslation';
-// import { api } from '../../lib/api';
+import { api } from '../../lib/api';
+import { queryClient } from '../../lib/queryClient';
 import { Button } from '../ui/Button';
 
 interface GameSelectionModalProps {
@@ -17,11 +19,16 @@ export function GameSelectionModal({ open, onSubmit }: GameSelectionModalProps) 
   const { t } = useTranslation();
   // const { user: currentUser } = useAuth();
 
-  // const { data: settingGameData } = useQuery({
-  //   queryKey: ['settingsGame'],
-  //   queryFn: api.getSettings,
-  //   enabled: !!currentUser,
-  // });
+  const submitMutation = useMutation({
+    mutationFn: api.getSettings,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['settings'] });
+    },
+    onError: (error) => {
+      const errorMessage = error instanceof Error ? error.message : 'erreur de submit function';
+      console.error(errorMessage);
+    },
+  });
 
   return (
     <Modal
@@ -104,7 +111,7 @@ export function GameSelectionModal({ open, onSubmit }: GameSelectionModalProps) 
 
           <div className="pt-4 flex justify-end">
             <Link to="/game">
-              <Button variant="primary" onClick={onSubmit} fullWidth>
+              <Button variant="primary" onClick={() => submitMutation.mutate()} fullWidth>
                 {t('pages.home.gameSelection.submit')}
               </Button>
             </Link>
