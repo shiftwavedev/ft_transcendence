@@ -1,4 +1,9 @@
-import type { RegisterInfos, UserProfile, CreateGame } from '@ft-transcendence/shared-types';
+import type {
+  RegisterInfos,
+  UserProfile,
+  CreateGame,
+  CreateGameResponse,
+} from '@ft-transcendence/shared-types';
 import {
   avatarDeleteResponseSchema,
   avatarUploadResponseSchema,
@@ -12,7 +17,7 @@ import {
   userProfileSchema,
   publicProfileResponseSchema,
   friendsListResponseSchema,
-  createGameSchema,
+  createGameResponseSchema,
   // pendingRequestsResponseSchema,
 } from '@ft-transcendence/shared-types';
 
@@ -435,14 +440,21 @@ export const api = {
   },
 
   /**
-   * Get setting game for room
+   * Create a new game room
    */
-  getSettings: async (data: CreateGame): Promise<CreateGame> => {
-    const response = await fetchValidated(`$(API_BASE)/api/game/create`, createGameSchema, {
+  createGame: async (data: CreateGame): Promise<CreateGameResponse['data']> => {
+    const csrfToken = await getOrFetchCsrfToken();
+
+    const response = await fetchValidated(`${API_BASE}/api/game/create`, createGameResponseSchema, {
       method: 'POST',
       credentials: 'include',
-      body: JSON.stringify({ data }),
+      headers: {
+        'Content-Type': 'application/json',
+        ...(csrfToken && { 'X-CSRF-Token': csrfToken }),
+      },
+      body: JSON.stringify(data),
     });
-    return response;
+
+    return response.data;
   },
 };
