@@ -17,8 +17,8 @@ export class TicTacToe2Players extends GameEngine {
       board: this.createEmptyBoard(),
       currentPlayer: 0,
       players: [
-        { userId: player1Id, username: player1Username, symbol: 'X', connected: true },
-        { userId: player2Id, username: player2Username, symbol: 'O', connected: true },
+        { userId: player1Id, username: player1Username, symbol: 'X', connected: true, score: 0 },
+        { userId: player2Id, username: player2Username, symbol: 'O', connected: true, score: 0 },
       ],
       status: 'playing',
       winner: null,
@@ -73,12 +73,31 @@ export class TicTacToe2Players extends GameEngine {
     // Vérifier victoire
     const result = this.checkWinner();
     if (result.winner !== null) {
-      this.state.status = 'finished';
-      this.state.winner = result.winner;
-      this.state.winningLine = result.line;
+      // Trouver le gagnant de la manche
+      const winnerPlayer = this.state.players.find((p) => p.userId === result.winner);
+      if (winnerPlayer) {
+        // Incrémenter le score
+        winnerPlayer.score = (winnerPlayer.score || 0) + 1;
+
+        // Vérifier condition de victoire du BO3 (2 victoires)
+        if (winnerPlayer.score >= 2) {
+          this.state.status = 'finished';
+          this.state.winner = result.winner;
+          this.state.winningLine = result.line;
+        } else {
+          // La partie continue (Manche suivante)
+          this.state.board = this.createEmptyBoard();
+          this.state.winningLine = null;
+          this.state.moveHistory = [];
+          // Le perdant commence la manche suivante (ou on garde l'alternance)
+          // Ici on laisse le checkWinner logic decider ou changement de joueur
+        }
+      }
     } else if (this.isBoardFull()) {
-      this.state.status = 'finished';
-      this.state.winner = null; // Match nul
+      // Match nul pour la manche : on recommence la manche sans changer les scores
+      this.state.board = this.createEmptyBoard();
+      this.state.winningLine = null;
+      this.state.moveHistory = [];
     } else {
       this.state.currentPlayer = this.getNextPlayer();
     }
@@ -125,8 +144,8 @@ export class TicTacToe2Players extends GameEngine {
       const cellC = board[c![0]]![c![1]];
 
       if (cellA && cellA === cellB && cellB === cellC) {
-        const winnerIndex = this.state.players.findIndex((p) => p.symbol === cellA);
-        return { winner: winnerIndex, line };
+        const winnerPlayer = this.state.players.find((p) => p.symbol === cellA);
+        return { winner: winnerPlayer ? winnerPlayer.userId : null, line };
       }
     }
 

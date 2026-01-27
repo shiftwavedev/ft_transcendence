@@ -16,6 +16,7 @@ export const playerInfoSchema = z.object({
   username: z.string(),
   symbol: playerSymbolSchema,
   connected: z.boolean(),
+  score: z.number(),
 });
 export type PlayerInfo = z.infer<typeof playerInfoSchema>;
 
