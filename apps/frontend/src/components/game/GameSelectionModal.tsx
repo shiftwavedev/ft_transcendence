@@ -54,7 +54,7 @@ export function GameSelectionModal({ open, userName, onSubmit }: GameSelectionMo
       aria-labelledby="modal-modal-title"
       aria-describedby="modal-modal-description"
     >
-      <Box className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] bg-white rounded-xl shadow-2xl p-6 border border-gray-100 outline-none">
+      <Box className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-11/12 max-w-[500px] bg-white rounded-xl shadow-2xl p-6 border border-gray-100 outline-none">
         <h3 className="text-xl font-bold text-gray-900 mb-6 text-center">
           {t('pages.home.gameSelection.title')}
         </h3>

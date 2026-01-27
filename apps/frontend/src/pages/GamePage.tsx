@@ -3,6 +3,7 @@ import { useParams } from 'react-router-dom';
 import { GameCanvas } from '../components/game/GameCanvas';
 import { GameOverlay } from '../components/game/GameOverlay';
 import { GameScoreboard } from '../components/game/GameScoreboard';
+import { GameStatistics } from '../components/game/GameStatistics';
 import { GameStatus } from '../components/game/GameStatus';
 import { Header } from '../components/layout/Header';
 import { Card } from '../components/ui/Card';
@@ -49,12 +50,14 @@ export function GamePage() {
         >
           <GameStatus status={status} gameState={gameState} gameMode={gameMode} error={error} />
 
-          <div className="flex flex-col lg:flex-row gap-12 items-center justify-center">
+          <div className="flex flex-col xl:flex-row gap-8 items-center xl:items-start justify-center">
             {/* Left Sidebar: Score & Players */}
-            <GameScoreboard gameState={gameState} />
+            <div className="w-full max-w-md xl:w-72 order-2 xl:order-1">
+              <GameScoreboard gameState={gameState} />
+            </div>
 
-            {/* Right Side: Game Board */}
-            <div className="flex-1 flex flex-col items-center justify-center">
+            {/* Center: Game Board */}
+            <div className="flex-1 w-full order-1 xl:order-2 flex flex-col items-center">
               <div className="flex justify-center w-full relative">
                 <GameOverlay gameState={gameState} currentUserId={user?.id} />
 
@@ -66,6 +69,11 @@ export function GamePage() {
                   playerIndex={playerIndex}
                 />
               </div>
+            </div>
+
+            {/* Right Sidebar: Statistics */}
+            <div className="w-full max-w-md xl:w-72 order-3">
+              <GameStatistics gameState={gameState} />
             </div>
           </div>
         </Card>

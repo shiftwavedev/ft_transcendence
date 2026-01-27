@@ -16,8 +16,8 @@ export abstract class GameEngine {
       winner: null,
       winningLine: null,
       moveHistory: [],
-      createdAt: 0,
-      lastMoveAt: 0,
+      createdAt: Date.now(),
+      lastMoveAt: Date.now(),
     };
   }
 

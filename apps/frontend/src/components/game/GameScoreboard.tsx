@@ -8,7 +8,7 @@ export function GameScoreboard({ gameState }: GameScoreboardProps) {
   if (!gameState) return null;
 
   return (
-    <div className="w-full lg:w-72 flex flex-col gap-6">
+    <div className="w-full xl:w-72 flex flex-col gap-6">
       <div className="bg-white p-6 rounded-xl shadow-sm border border-slate-100">
         <h3 className="text-xl font-bold mb-6 text-slate-800 border-b border-slate-100 pb-4">
           Scores (BO3)
