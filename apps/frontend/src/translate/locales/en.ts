@@ -17,6 +17,7 @@ export const en = {
       welcome: 'Welcome',
       loading: 'Loading...',
       subtitle: 'Play Tic-Tac-Toe',
+      player: 'Player',
     },
     home: {
       title: 'ft_transcendence',
@@ -45,6 +46,7 @@ export const en = {
           public: 'Public',
         },
         submit: 'Send',
+        roomName: 'Room Name',
       },
     },
     login: {

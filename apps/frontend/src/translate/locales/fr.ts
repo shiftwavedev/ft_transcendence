@@ -17,6 +17,7 @@ export const fr = {
       welcome: 'Bienvenue',
       loading: 'Chargement...',
       subtitle: 'Joue au Morpion',
+      player: 'Joueur',
     },
     home: {
       title: 'ft_transcendence',
@@ -45,6 +46,7 @@ export const fr = {
           public: 'Publique',
         },
         submit: 'Envoyer',
+        roomName: 'Nom de la Partie',
       },
     },
     login: {

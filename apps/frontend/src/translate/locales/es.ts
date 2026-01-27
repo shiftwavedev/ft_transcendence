@@ -17,6 +17,7 @@ export const es = {
       welcome: 'Bienvenido',
       loading: 'Cargando...',
       subtitle: 'Juega al Tres en Raya',
+      player: 'Jugador',
     },
     home: {
       title: 'ft_transcendence',
@@ -45,6 +46,7 @@ export const es = {
           public: 'Pública',
         },
         submit: 'Enviar',
+        roomName: 'nombre de la habitación',
       },
     },
     login: {
