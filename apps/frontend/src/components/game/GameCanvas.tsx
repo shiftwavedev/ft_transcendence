@@ -20,10 +20,14 @@ export function GameCanvas({ roomId, mode, gameState, onCellClick, playerIndex }
     return mode === '1v1v1' ? 4 : 3;
   }, [mode, gameState]);
 
-  const cellSize = 150; // Adjusted cell size for better fit
+  // Calculate cell size to maximize board usage within the 800x800 canvas
+  const padding = 40; // Total padding (20px each side)
+  const canvasSize = 800;
+  const cellSize = (canvasSize - padding) / gridSize;
+
   const totalSize = cellSize * gridSize;
-  const startX = (800 - totalSize) / 2;
-  const startY = (800 - totalSize) / 2;
+  const startX = (canvasSize - totalSize) / 2;
+  const startY = (canvasSize - totalSize) / 2;
 
   const handleClick = (e: React.MouseEvent<HTMLCanvasElement>) => {
     const canvas = canvasRef.current;
@@ -65,8 +69,9 @@ export function GameCanvas({ roomId, mode, gameState, onCellClick, playerIndex }
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
     // Draw Grid
-    ctx.strokeStyle = '#000';
-    ctx.lineWidth = 2;
+    ctx.strokeStyle = '#cbd5e1'; // slate-300
+    ctx.lineCap = 'round';
+    ctx.lineWidth = 3;
 
     for (let row = 0; row < gridSize; row++) {
       for (let col = 0; col < gridSize; col++) {
@@ -78,7 +83,8 @@ export function GameCanvas({ roomId, mode, gameState, onCellClick, playerIndex }
 
     // Draw game state (symbols)
     if (gameState?.board) {
-      ctx.font = 'bold 60px Arial';
+      const fontSize = Math.floor(cellSize * 0.4);
+      ctx.font = `bold ${fontSize}px Arial`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
 
@@ -90,23 +96,28 @@ export function GameCanvas({ roomId, mode, gameState, onCellClick, playerIndex }
             const centerY = startY + row * cellSize + cellSize / 2;
 
             // Color based on symbol
+            // X: Indigo, O: Rose, Y: Emerald
             if (symbol === 'X') {
-              ctx.fillStyle = '#3b82f6'; // blue
+              ctx.fillStyle = '#6366f1';
             } else if (symbol === 'O') {
-              ctx.fillStyle = '#ef4444'; // red
+              ctx.fillStyle = '#f43f5e';
             } else if (symbol === 'Y') {
-              ctx.fillStyle = '#10b981'; // green
+              ctx.fillStyle = '#10b981';
             }
 
+            ctx.shadowColor = 'rgba(0, 0, 0, 0.1)';
+            ctx.shadowBlur = 4;
             ctx.fillText(symbol, centerX, centerY);
+            ctx.shadowColor = 'transparent';
           }
         }
       }
 
       // Draw winning line if exists
       if (gameState.winningLine && gameState.winningLine.length > 0) {
-        ctx.strokeStyle = '#fbbf24'; // yellow
-        ctx.lineWidth = 4;
+        ctx.strokeStyle = '#f59e0b'; // amber-500
+        ctx.lineWidth = 8;
+        ctx.lineCap = 'round';
         ctx.beginPath();
 
         const firstCell = gameState.winningLine[0];
@@ -128,7 +139,7 @@ export function GameCanvas({ roomId, mode, gameState, onCellClick, playerIndex }
     <canvas
       ref={canvasRef}
       onClick={handleClick}
-      className="max-w-full h-auto border border-gray-300 rounded shadow-md"
+      className="max-w-full h-auto bg-white border-2 border-slate-200 rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.04)]"
     />
   );
 }

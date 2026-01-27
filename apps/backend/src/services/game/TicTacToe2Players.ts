@@ -85,19 +85,17 @@ export class TicTacToe2Players extends GameEngine {
           this.state.winner = result.winner;
           this.state.winningLine = result.line;
         } else {
-          // La partie continue (Manche suivante)
-          this.state.board = this.createEmptyBoard();
-          this.state.winningLine = null;
-          this.state.moveHistory = [];
-          // Le perdant commence la manche suivante (ou on garde l'alternance)
-          // Ici on laisse le checkWinner logic decider ou changement de joueur
+          // La partie continue, mais on attend avant de reset le board
+          // On set le winner temporairement pour que le frontend puisse l'afficher
+          this.state.winner = result.winner;
+          this.state.winningLine = result.line;
+          // Le board sera reset via startNextRound() appelé par GameRoom après délai
         }
       }
     } else if (this.isBoardFull()) {
-      // Match nul pour la manche : on recommence la manche sans changer les scores
-      this.state.board = this.createEmptyBoard();
-      this.state.winningLine = null;
-      this.state.moveHistory = [];
+      // Match nul : on attend aussi
+      // On ne change pas le winner (null) mais on laisse le board tel quel
+      // Le reset se fera via startNextRound()
     } else {
       this.state.currentPlayer = this.getNextPlayer();
     }
@@ -156,7 +154,21 @@ export class TicTacToe2Players extends GameEngine {
     return (this.state.currentPlayer + 1) % 2;
   }
 
-  private isBoardFull(): boolean {
+  public isBoardFull(): boolean {
     return this.state.board.every((row) => row.every((cell) => cell !== null));
+  }
+
+  startNextRound(): void {
+    if (this.state.status !== 'playing') return;
+
+    // Reset du board pour la manche suivante
+    this.state.board = this.createEmptyBoard();
+    this.state.winningLine = null;
+    this.state.winner = null; // Important: reset du winner de la manche précédente
+    this.state.moveHistory = [];
+
+    // Changement de joueur pour commencer (perdant commence, ou alternance simple)
+    // Ici on fait simple: le joueur suivant commence
+    this.state.currentPlayer = this.getNextPlayer();
   }
 }
