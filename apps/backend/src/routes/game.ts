@@ -3,7 +3,6 @@ import { createGameSchema, gameClientMessageSchema } from '@ft-transcendence/sha
 import type { JwtPayload } from '@ft-transcendence/shared-types';
 import type { FastifyInstance } from 'fastify';
 import { type ZodTypeProvider } from 'fastify-type-provider-zod';
-//import { hasZodFastifySchemaValidationErrors } from 'fastify-type-provider-zod';
 
 import { GameManager } from '../services/game/GameManager.js';
 
@@ -14,6 +13,9 @@ import { GameManager } from '../services/game/GameManager.js';
 export async function registerGameRoutes(fastify: FastifyInstance): Promise<void> {
   // Récupérer l'instance singleton du gestionnaire de salles
   const gameManager = GameManager.getInstance();
+
+  // Initialiser la référence à la base de données
+  gameManager.setDatabase(fastify.betterSqlite3);
 
   // ==========================================================================
   // REST API - POST /api/game/create
@@ -41,7 +43,6 @@ export async function registerGameRoutes(fastify: FastifyInstance): Promise<void
 
       // Créer la salle via GameManager
       const room = gameManager.createRoom(mode, user.id, visibility, roomName);
-      console.log('JE RENTRE ICI ZZZZZZZZZ');
       console.log(request.body);
 
       return reply.send({

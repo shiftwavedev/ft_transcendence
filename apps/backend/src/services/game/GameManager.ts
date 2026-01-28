@@ -1,6 +1,7 @@
 import { randomUUID } from 'crypto';
 
 import type { WebSocket } from '@fastify/websocket';
+import type { Database } from 'better-sqlite3';
 
 import { GameRoom } from './GameRoom.js';
 import type { GameMode } from './GameRoom.js';
@@ -14,6 +15,7 @@ import type { GameMode } from './GameRoom.js';
  * - Gérer l'ajout/suppression de joueurs dans les salles
  * - Nettoyer les salles vides
  * - Lister les salles disponibles pour le lobby
+ * - Persister les données de jeu dans la base de données
  */
 export class GameManager {
   private static instance: GameManager;
@@ -21,10 +23,29 @@ export class GameManager {
   // Map de toutes les salles actives (roomId -> GameRoom)
   private rooms: Map<string, GameRoom> = new Map();
 
+  // Référence à la base de données
+  private db: Database | null = null;
+
   /**
    * Constructeur privé (pattern Singleton)
    */
   private constructor() {}
+
+  /**
+   * Initialise la référence à la base de données
+   * @param db - Instance better-sqlite3
+   */
+  setDatabase(db: Database): void {
+    this.db = db;
+  }
+
+  /**
+   * Récupère la référence à la base de données
+   * @returns L'instance de la base de données ou null
+   */
+  getDatabase(): Database | null {
+    return this.db;
+  }
 
   /**
    * Récupère l'instance unique du GameManager
@@ -53,9 +74,20 @@ export class GameManager {
   ): GameRoom {
     // Générer un ID unique court (ex: "A3F8B2C1")
     const roomId = randomUUID().slice(0, 8).toUpperCase();
+    const createdAtMs = Date.now();
+
+    // Insérer dans la table Games
+    if (this.db) {
+      this.db
+        .prepare(
+          `INSERT INTO Games (roomId, mode, status, createdAtMs)
+           VALUES (?, ?, 'waiting', ?)`
+        )
+        .run(roomId, mode, createdAtMs);
+    }
 
     // Créer la salle
-    const room = new GameRoom(roomId, mode, creatorId, visibility, roomName);
+    const room = new GameRoom(roomId, mode, creatorId, visibility, roomName, this.db);
 
     // Stocker dans la Map
     this.rooms.set(roomId, room);
@@ -111,9 +143,7 @@ export class GameManager {
    *
    * 🔴 DÉPENDANCE BD (Frontend): Utilisé par GameLobbyPage pour afficher les salles
    */
-  getAvailableRooms(
-    mode?: GameMode
-  ): {
+  getAvailableRooms(mode?: GameMode): {
     roomId: string;
     mode: GameMode;
     players: number;

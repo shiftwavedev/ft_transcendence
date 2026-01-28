@@ -1,6 +1,6 @@
 import type { WebSocket } from '@fastify/websocket';
-// 🔴 DÉPENDANCE BD: Import des classes du moteur de jeu
 import type { GameState } from '@ft-transcendence/shared-types';
+import type { Database } from 'better-sqlite3';
 
 import type { GameEngine } from './GameEngine.js';
 import { TicTacToe2Players } from './TicTacToe2Players.js';
@@ -30,26 +30,32 @@ export class GameRoom {
   public readonly mode: GameMode;
   public readonly maxPlayers: number;
 
-  // 🔴 DÉPENDANCE BD: Instance du moteur de jeu (TicTacToe2Players ou TicTacToe3Players)
+  // Instance du moteur de jeu (TicTacToe2Players ou TicTacToe3Players)
   private engine: GameEngine | null = null;
 
   private players: Map<number, ConnectedPlayer> = new Map();
-  private creatorId: number; // ID de l'utilisateur qui a créé la salle ==> YASSINE
-  private visibility: 'public' | 'private'; // Visibilité de la salle ==> YASSINE
-  private roomName: string; // Nom de la salle ==> YASSINE
+  private creatorId: number;
+  private visibility: 'public' | 'private';
+  private roomName: string;
+  private db: Database | null = null;
+  private moveNumber: number = 0; // Compteur de coups pour GameMoves
 
   /**
    * Constructeur - Initialise une nouvelle salle de jeu
    * @param roomId - Identifiant unique de la salle
    * @param mode - Mode de jeu ('1v1' ou '1v1v1')
    * @param creatorId - ID de l'utilisateur qui a créé la salle
+   * @param visibility - Visibilité de la salle
+   * @param roomName - Nom de la salle
+   * @param db - Référence à la base de données
    */
   constructor(
     roomId: string,
     mode: GameMode,
     creatorId: number,
     visibility: 'public' | 'private',
-    roomName: string
+    roomName: string,
+    db: Database | null = null
   ) {
     this.roomId = roomId;
     this.mode = mode;
@@ -57,6 +63,7 @@ export class GameRoom {
     this.creatorId = creatorId;
     this.visibility = visibility;
     this.roomName = roomName;
+    this.db = db;
   }
 
   getCreatorId(): number {
@@ -88,6 +95,24 @@ export class GameRoom {
     // Ajouter le joueur
     this.players.set(userId, { socket, userId, username });
 
+    // Insérer dans GamePlayers
+    if (this.db) {
+      const symbols = ['X', 'O', 'Y'];
+      const symbol = symbols[this.players.size - 1];
+      const gameRow = this.db.prepare('SELECT id FROM Games WHERE roomId = ?').get(this.roomId) as
+        | { id: number }
+        | undefined;
+
+      if (gameRow) {
+        this.db
+          .prepare(
+            `INSERT INTO GamePlayers (gameId, userId, symbol, joinedAtMs)
+             VALUES (?, ?, ?, ?)`
+          )
+          .run(gameRow.id, userId, symbol, Date.now());
+      }
+    }
+
     // Démarrer la partie si tous les joueurs sont présents
     if (this.players.size === this.maxPlayers) {
       this.startGame();
@@ -116,14 +141,12 @@ export class GameRoom {
 
   /**
    * Démarre la partie une fois que tous les joueurs sont présents
-   * 🔴 DÉPENDANCE BD: Instancie TicTacToe2Players ou TicTacToe3Players
    */
   private startGame(): void {
     const playerList = Array.from(this.players.values());
 
     // Créer l'instance du moteur de jeu selon le mode
     if (this.mode === '1v1') {
-      // 🔴 DÉPENDANCE BD: TicTacToe2Players
       this.engine = new TicTacToe2Players(
         playerList[0]!.userId,
         playerList[0]!.username,
@@ -131,7 +154,6 @@ export class GameRoom {
         playerList[1]!.username
       );
     } else {
-      // 🔴 DÉPENDANCE BD: TicTacToe3Players
       this.engine = new TicTacToe3Players(
         playerList[0]!.userId,
         playerList[0]!.username,
@@ -140,6 +162,16 @@ export class GameRoom {
         playerList[2]!.userId,
         playerList[2]!.username
       );
+    }
+
+    // Mettre à jour le status de la partie dans la BD
+    if (this.db) {
+      this.db
+        .prepare(
+          `UPDATE Games SET status = 'playing', startedAtMs = ?
+           WHERE roomId = ?`
+        )
+        .run(Date.now(), this.roomId);
     }
 
     // Diffuser l'événement de début de partie
@@ -151,27 +183,50 @@ export class GameRoom {
    * @param userId - ID du joueur qui joue
    * @param row - Ligne du coup (0-indexed)
    * @param col - Colonne du coup (0-indexed)
-   *
-   * 🔴 DÉPENDANCE BD: Appelle GameEngine.makeMove()
    */
   handleMove(userId: number, row: number, col: number): void {
     if (!this.engine) return;
 
     try {
-      // 🔴 DÉPENDANCE BD: makeMove() valide et applique le coup
       const newState = this.engine.makeMove(userId, row, col);
+
+      // Insérer le coup dans GameMoves
+      if (this.db) {
+        this.moveNumber++;
+        const gameRow = this.db
+          .prepare('SELECT id FROM Games WHERE roomId = ?')
+          .get(this.roomId) as { id: number } | undefined;
+
+        if (gameRow) {
+          this.db
+            .prepare(
+              `INSERT INTO GameMoves (gameId, playerId, moveNumber, row, col, timestamp)
+               VALUES (?, ?, ?, ?, ?, ?)`
+            )
+            .run(gameRow.id, userId, this.moveNumber, row, col, Date.now());
+        }
+      }
 
       // Diffuser le nouvel état à tous les joueurs
       this.broadcastState('game_update', newState);
 
       // Vérifier si la partie est terminée
-      // 🔴 DÉPENDANCE BD: isGameOver()
       if (this.engine.isGameOver()) {
         this.broadcastState('game_end', newState);
+
+        // Mettre à jour la table Games avec le résultat final
+        if (this.db) {
+          const winnerId = newState.winner;
+          const boardState = JSON.stringify(newState.board);
+          this.db
+            .prepare(
+              `UPDATE Games SET status = 'finished', winnerId = ?, boardState = ?, endedAtMs = ?
+               WHERE roomId = ?`
+            )
+            .run(winnerId, boardState, Date.now(), this.roomId);
+        }
       } else if (newState.winner !== null || this.engine.isBoardFull()) {
         // MANCHE TERMINÉE MAIS PAS MATCH : Délai avant prochaine manche
-        // On ne fait rien ici pour le coup immédiat, le client voit le winner
-        // On déclenche le reset après 3 secondes
         setTimeout(() => {
           if (this.engine && !this.engine.isGameOver()) {
             this.engine.startNextRound();
