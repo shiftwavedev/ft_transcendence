@@ -104,7 +104,9 @@ CREATE INDEX IF NOT EXISTS idx_messages_created ON Messages(createdAtMs DESC);
 CREATE TABLE IF NOT EXISTS Games (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     roomId TEXT UNIQUE NOT NULL,
+    roomName TEXT UNIQUE NOT NULL,
     mode TEXT NOT NULL CHECK (mode IN ('1v1', '1v1v1')),
+    visibility TEXT NOT NULL DEFAULT 'public' CHECK (visibility IN ('public', 'private')),
     status TEXT NOT NULL DEFAULT 'waiting' CHECK (status IN ('waiting', 'playing', 'finished', 'abandoned')),
     winnerId INTEGER REFERENCES Users(id),
     boardState TEXT,  -- JSON du board final

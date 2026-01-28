@@ -59,12 +59,26 @@ export class GameManager {
   }
 
   /**
-   * Crée une nouvelle salle de jeu
+   * Récupère une salle existante par son nom
+   * @param roomName - Nom de la salle
+   * @returns La GameRoom ou undefined si non trouvée
+   */
+  getRoomByName(roomName: string): GameRoom | undefined {
+    for (const room of this.rooms.values()) {
+      if (room.getRoomName() === roomName) {
+        return room;
+      }
+    }
+    return undefined;
+  }
+
+  /**
+   * Crée une nouvelle salle de jeu ou retourne une salle existante avec le même nom
    * @param mode - Mode de jeu ('1v1' ou '1v1v1')
    * @param creatorId - ID de l'utilisateur créateur
    * @param visibility - Visibilité de la salle ('public' ou 'private')
    * @param roomName - Nom de la salle
-   * @returns La nouvelle GameRoom créée
+   * @returns La GameRoom existante ou nouvellement créée
    */
   createRoom(
     mode: GameMode,
@@ -72,6 +86,12 @@ export class GameManager {
     visibility: 'public' | 'private',
     roomName: string
   ): GameRoom {
+    // Vérifier si une salle avec ce nom existe déjà
+    const existingRoom = this.getRoomByName(roomName);
+    if (existingRoom) {
+      return existingRoom;
+    }
+
     // Générer un ID unique court (ex: "A3F8B2C1")
     const roomId = randomUUID().slice(0, 8).toUpperCase();
     const createdAtMs = Date.now();
@@ -80,10 +100,10 @@ export class GameManager {
     if (this.db) {
       this.db
         .prepare(
-          `INSERT INTO Games (roomId, mode, status, createdAtMs)
-           VALUES (?, ?, 'waiting', ?)`
+          `INSERT INTO Games (roomId, roomName, mode, visibility, status, createdAtMs)
+           VALUES (?, ?, ?, ?, 'waiting', ?)`
         )
-        .run(roomId, mode, createdAtMs);
+        .run(roomId, roomName, mode, visibility, createdAtMs);
     }
 
     // Créer la salle
