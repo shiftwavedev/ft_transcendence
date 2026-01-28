@@ -3,6 +3,7 @@ import fCookie from '@fastify/cookie';
 import cors from '@fastify/cors';
 import fjwt from '@fastify/jwt';
 import multipart from '@fastify/multipart';
+import { PrismaLibSql } from '@prisma/adapter-libsql';
 import Database from 'better-sqlite3';
 import type { Database as DatabaseType } from 'better-sqlite3';
 import type { FastifyInstance, FastifyRequest, FastifyReply } from 'fastify';
@@ -13,6 +14,7 @@ import {
   type ZodTypeProvider,
 } from 'fastify-type-provider-zod';
 
+import { PrismaClient } from '../src/generated/prisma/client.js';
 import { registerStaticPlugin } from '../src/plugins/static.js';
 import { registerAuthRoutes } from '../src/routes/auth.js';
 import { registerAvatarRoutes } from '../src/routes/avatar.js';
@@ -38,8 +40,10 @@ export async function buildTestServer(): Promise<FastifyInstance> {
   fastify.setValidatorCompiler(validatorCompiler);
   fastify.setSerializerCompiler(serializerCompiler);
 
-  // Create in-memory SQLite database for isolated testing
-  const db = new Database(':memory:');
+  // Create temporary file-based SQLite database for isolated testing
+  // Using a file allows both better-sqlite3 and Prisma to share the same database
+  const testDbPath = `./test-${Date.now()}-${Math.random().toString(36).substr(2, 9)}.db`;
+  const db = new Database(testDbPath);
   db.exec(`
     CREATE TABLE IF NOT EXISTS Users (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -94,6 +98,29 @@ export async function buildTestServer(): Promise<FastifyInstance> {
   `);
 
   fastify.decorate('betterSqlite3', db);
+
+  // Create Prisma client with adapter pointing to the same database file
+  // Both better-sqlite3 and Prisma now share the same database
+  const adapter = new PrismaLibSql({ url: `file:${testDbPath}` });
+  const prisma = new PrismaClient({
+    adapter,
+    log: process.env.DEBUG ? ['query', 'error', 'warn'] : [],
+  });
+
+  fastify.decorate('prisma', prisma);
+
+  // Cleanup Prisma and test database on server close
+  fastify.addHook('onClose', async () => {
+    await prisma.$disconnect();
+    db.close();
+    // Clean up test database file
+    try {
+      const fs = await import('node:fs/promises');
+      await fs.unlink(testDbPath);
+    } catch {
+      // Ignore errors if file doesn't exist
+    }
+  });
 
   // Register CORS plugin for test environment
   await fastify.register(cors, {
