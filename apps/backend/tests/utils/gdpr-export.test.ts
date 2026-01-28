@@ -1,6 +1,8 @@
+import { PrismaLibSql } from '@prisma/adapter-libsql';
 import type { Database } from 'better-sqlite3';
 import DatabaseLib from 'better-sqlite3';
 
+import { PrismaClient } from '../../src/generated/prisma/client.js';
 import {
   exportAllUserData,
   exportConsents,
@@ -10,9 +12,16 @@ import {
 
 describe('gdpr-export utils', () => {
   let db: Database;
+  let prisma: PrismaClient;
+  let testDbPath: string;
 
-  beforeEach(() => {
-    db = new DatabaseLib(':memory:');
+  beforeEach(async () => {
+    testDbPath = `./test-gdpr-${Date.now()}-${Math.random().toString(36).substr(2, 9)}.db`;
+    db = new DatabaseLib(testDbPath);
+
+    // Enable foreign key constraints
+    db.pragma('foreign_keys = ON');
+
     db.exec(`
       CREATE TABLE IF NOT EXISTS Users (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -32,14 +41,14 @@ describe('gdpr-export utils', () => {
         createdAtMs INTEGER NOT NULL,
         revokedAtMs INTEGER,
         userAgent TEXT,
-        FOREIGN KEY (userId) REFERENCES Users(id)
+        FOREIGN KEY (userId) REFERENCES Users(id) ON DELETE CASCADE
       );
       CREATE TABLE IF NOT EXISTS UserConsents (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         userId INTEGER NOT NULL,
         consentGiven INTEGER NOT NULL,
         consentDate INTEGER NOT NULL,
-        FOREIGN KEY (userId) REFERENCES Users(id)
+        FOREIGN KEY (userId) REFERENCES Users(id) ON DELETE CASCADE
       );
       CREATE TABLE IF NOT EXISTS Friendships (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -47,32 +56,45 @@ describe('gdpr-export utils', () => {
         addresseeId INTEGER NOT NULL,
         status TEXT NOT NULL,
         createdAtMs INTEGER NOT NULL,
-        FOREIGN KEY (requesterId) REFERENCES Users(id),
-        FOREIGN KEY (addresseeId) REFERENCES Users(id)
+        updatedAtMs INTEGER,
+        FOREIGN KEY (requesterId) REFERENCES Users(id) ON DELETE CASCADE,
+        FOREIGN KEY (addresseeId) REFERENCES Users(id) ON DELETE CASCADE
       );
       CREATE TABLE IF NOT EXISTS Messages (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         senderId INTEGER NOT NULL,
         content TEXT NOT NULL,
         createdAtMs INTEGER NOT NULL,
-        FOREIGN KEY (senderId) REFERENCES Users(id)
+        FOREIGN KEY (senderId) REFERENCES Users(id) ON DELETE CASCADE
       );
     `);
+
+    // Create Prisma client with adapter pointing to the same database file
+    const adapter = new PrismaLibSql({ url: `file:${testDbPath}` });
+    prisma = new PrismaClient({ adapter, log: [] });
   });
 
-  afterEach(() => {
+  afterEach(async () => {
+    await prisma.$disconnect();
     db.close();
+    // Clean up test database file
+    try {
+      const fs = await import('node:fs/promises');
+      await fs.unlink(testDbPath);
+    } catch {
+      // Ignore errors if file doesn't exist
+    }
   });
 
   describe('exportUserProfile', () => {
-    it('should return user profile data correctly', () => {
+    it('should return user profile data correctly', async () => {
       const stmt = db.prepare(
         'INSERT INTO Users (firstname, lastname, username, password, email, avatar) VALUES (?, ?, ?, ?, ?, ?)'
       );
       const result = stmt.run('John', 'Doe', 'johndoe', 'hashed', 'john@example.com', 'avatar.jpg');
       const userId = Number(result.lastInsertRowid);
 
-      const profile = exportUserProfile(userId, db);
+      const profile = await exportUserProfile(userId, prisma);
 
       expect(profile).toEqual({
         id: userId,
@@ -84,13 +106,13 @@ describe('gdpr-export utils', () => {
       });
     });
 
-    it('should throw error if user not found', () => {
-      expect(() => exportUserProfile(999, db)).toThrow('User not found');
+    it('should throw error if user not found', async () => {
+      await expect(exportUserProfile(999, prisma)).rejects.toThrow('User not found');
     });
   });
 
   describe('exportSessions', () => {
-    it('should return all sessions with isActive calculated', () => {
+    it('should return all sessions with isActive calculated', async () => {
       const userStmt = db.prepare(
         'INSERT INTO Users (firstname, lastname, username, password, email, avatar) VALUES (?, ?, ?, ?, ?, ?)'
       );
@@ -108,7 +130,7 @@ describe('gdpr-export utils', () => {
       sessionStmt.run(userId, 'jti2', 'hash2', past, now - 10000, null);
       sessionStmt.run(userId, 'jti3', 'hash3', future, now - 3000, now - 1000);
 
-      const sessions = exportSessions(userId, db);
+      const sessions = await exportSessions(userId, prisma);
 
       expect(sessions).toHaveLength(3);
       expect(sessions[0]?.isActive).toBe(false); // revoked
@@ -116,7 +138,7 @@ describe('gdpr-export utils', () => {
       expect(sessions[2]?.isActive).toBe(false); // past expiry
     });
 
-    it('should sort sessions by createdAtMs DESC', () => {
+    it('should sort sessions by createdAtMs DESC', async () => {
       const userStmt = db.prepare(
         'INSERT INTO Users (firstname, lastname, username, password, email, avatar) VALUES (?, ?, ?, ?, ?, ?)'
       );
@@ -133,7 +155,7 @@ describe('gdpr-export utils', () => {
       sessionStmt.run(userId, 'jti2', 'hash2', future, now - 5000, null);
       sessionStmt.run(userId, 'jti3', 'hash3', future, now - 2000, null);
 
-      const sessions = exportSessions(userId, db);
+      const sessions = await exportSessions(userId, prisma);
 
       expect(sessions).toHaveLength(3);
       expect(sessions[0]?.createdAtMs).toBeGreaterThan(sessions[1]?.createdAtMs ?? 0);
@@ -142,7 +164,7 @@ describe('gdpr-export utils', () => {
   });
 
   describe('exportConsents', () => {
-    it('should return all consents with boolean conversion', () => {
+    it('should return all consents with boolean conversion', async () => {
       const userStmt = db.prepare(
         'INSERT INTO Users (firstname, lastname, username, password, email, avatar) VALUES (?, ?, ?, ?, ?, ?)'
       );
@@ -157,7 +179,7 @@ describe('gdpr-export utils', () => {
       consentStmt.run(userId, 0, now - 5000);
       consentStmt.run(userId, 1, now - 2000);
 
-      const consents = exportConsents(userId, db);
+      const consents = await exportConsents(userId, prisma);
 
       expect(consents).toHaveLength(3);
       expect(consents[0]?.consentGiven).toBe(true);
@@ -165,7 +187,7 @@ describe('gdpr-export utils', () => {
       expect(consents[2]?.consentGiven).toBe(true);
     });
 
-    it('should sort consents by consentDate DESC', () => {
+    it('should sort consents by consentDate DESC', async () => {
       const userStmt = db.prepare(
         'INSERT INTO Users (firstname, lastname, username, password, email, avatar) VALUES (?, ?, ?, ?, ?, ?)'
       );
@@ -180,7 +202,7 @@ describe('gdpr-export utils', () => {
       consentStmt.run(userId, 1, now - 5000);
       consentStmt.run(userId, 1, now - 2000);
 
-      const consents = exportConsents(userId, db);
+      const consents = await exportConsents(userId, prisma);
 
       expect(consents).toHaveLength(3);
       expect(consents[0]?.consentDate).toBeGreaterThan(consents[1]?.consentDate ?? 0);
@@ -189,7 +211,7 @@ describe('gdpr-export utils', () => {
   });
 
   describe('exportAllUserData', () => {
-    it('should return complete structure with exportedAt, userId, profile, sessions, consents, friends, messages', () => {
+    it('should return complete structure with exportedAt, userId, profile, sessions, consents, friends, messages', async () => {
       const userStmt = db.prepare(
         'INSERT INTO Users (firstname, lastname, username, password, email, avatar) VALUES (?, ?, ?, ?, ?, ?)'
       );
@@ -209,7 +231,7 @@ describe('gdpr-export utils', () => {
       );
       consentStmt.run(userId, 1, now);
 
-      const exportData = exportAllUserData(userId, db);
+      const exportData = await exportAllUserData(userId, prisma);
 
       expect(exportData).toHaveProperty('exportedAt');
       expect(exportData.exportedAt).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/);

@@ -89,6 +89,7 @@ export async function buildTestServer(): Promise<FastifyInstance> {
       addresseeId INTEGER NOT NULL,
       status TEXT NOT NULL,
       createdAtMs INTEGER NOT NULL,
+      updatedAtMs INTEGER,
       FOREIGN KEY (requesterId) REFERENCES Users(id) ON DELETE CASCADE,
       FOREIGN KEY (addresseeId) REFERENCES Users(id) ON DELETE CASCADE
     );
