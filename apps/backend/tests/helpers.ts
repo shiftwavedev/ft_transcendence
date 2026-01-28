@@ -44,6 +44,10 @@ export async function buildTestServer(): Promise<FastifyInstance> {
   // Using a file allows both better-sqlite3 and Prisma to share the same database
   const testDbPath = `./test-${Date.now()}-${Math.random().toString(36).substr(2, 9)}.db`;
   const db = new Database(testDbPath);
+
+  // Enable foreign key constraints in SQLite (required for cascade deletes)
+  db.pragma('foreign_keys = ON');
+
   db.exec(`
     CREATE TABLE IF NOT EXISTS Users (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -63,14 +67,14 @@ export async function buildTestServer(): Promise<FastifyInstance> {
       createdAtMs INTEGER NOT NULL,
       revokedAtMs INTEGER,
       userAgent TEXT,
-      FOREIGN KEY (userId) REFERENCES Users(id)
+      FOREIGN KEY (userId) REFERENCES Users(id) ON DELETE CASCADE
     );
     CREATE TABLE IF NOT EXISTS UserConsents (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       userId INTEGER NOT NULL,
       consentGiven INTEGER NOT NULL,
       consentDate INTEGER NOT NULL,
-      FOREIGN KEY (userId) REFERENCES Users(id)
+      FOREIGN KEY (userId) REFERENCES Users(id) ON DELETE CASCADE
     );
     CREATE TABLE IF NOT EXISTS LoginAttempts (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -85,15 +89,15 @@ export async function buildTestServer(): Promise<FastifyInstance> {
       addresseeId INTEGER NOT NULL,
       status TEXT NOT NULL,
       createdAtMs INTEGER NOT NULL,
-      FOREIGN KEY (requesterId) REFERENCES Users(id),
-      FOREIGN KEY (addresseeId) REFERENCES Users(id)
+      FOREIGN KEY (requesterId) REFERENCES Users(id) ON DELETE CASCADE,
+      FOREIGN KEY (addresseeId) REFERENCES Users(id) ON DELETE CASCADE
     );
     CREATE TABLE IF NOT EXISTS Messages (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       senderId INTEGER NOT NULL,
       content TEXT NOT NULL,
       createdAtMs INTEGER NOT NULL,
-      FOREIGN KEY (senderId) REFERENCES Users(id)
+      FOREIGN KEY (senderId) REFERENCES Users(id) ON DELETE CASCADE
     );
   `);
 
