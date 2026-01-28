@@ -1,4 +1,4 @@
-import type { CellValue, GameState } from '@ft-transcendence/shared-types';
+import type { GameState } from '@ft-transcendence/shared-types';
 
 import { GameEngine } from './GameEngine.js';
 
@@ -27,12 +27,6 @@ export class TicTacToe2Players extends GameEngine {
       createdAt: Date.now(),
       lastMoveAt: Date.now(),
     };
-  }
-
-  createEmptyBoard(): CellValue[][] {
-    return Array(this.boardSize)
-      .fill(null)
-      .map(() => Array(this.boardSize).fill(null));
   }
 
   validateMove(playerId: number, row: number, col: number): boolean {

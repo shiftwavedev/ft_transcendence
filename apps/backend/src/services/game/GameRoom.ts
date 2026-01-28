@@ -4,7 +4,7 @@ import type { GameState } from '@ft-transcendence/shared-types';
 
 import type { GameEngine } from './GameEngine.js';
 import { TicTacToe2Players } from './TicTacToe2Players.js';
-//import { TicTacToe3Players } from './TicTacToe3Players.js';
+import { TicTacToe3Players } from './TicTacToe3Players.js';
 export type GameMode = '1v1' | '1v1v1';
 
 /**
@@ -130,15 +130,17 @@ export class GameRoom {
         playerList[1]!.userId,
         playerList[1]!.username
       );
+    } else {
+      // 🔴 DÉPENDANCE BD: TicTacToe3Players
+      this.engine = new TicTacToe3Players(
+        playerList[0]!.userId,
+        playerList[0]!.username,
+        playerList[1]!.userId,
+        playerList[1]!.username,
+        playerList[2]!.userId,
+        playerList[2]!.username
+      );
     }
-    // else {
-    //   // 🔴 DÉPENDANCE BD: TicTacToe3Players
-    //   this.engine = new TicTacToe3Players(
-    //     playerList[0]!.userId, playerList[0]!.username,
-    //     playerList[1]!.userId, playerList[1]!.username,
-    //     playerList[2]!.userId, playerList[2]!.username
-    //   );
-    // }
 
     // Diffuser l'événement de début de partie
     this.broadcastState('game_start');
