@@ -27,6 +27,7 @@ import { registerAvatarRoutes } from './routes/avatar.js';
 import { registerChatRoutes } from './routes/chat.js';
 import { registerCsrfRoutes } from './routes/csrf.js';
 import { registerFriendsRoutes } from './routes/friends.js';
+import { registerGameRoutes } from './routes/game.js';
 import { registerGdprRoutes } from './routes/gdpr.js';
 import { registerHelloRoutes } from './routes/hello.js';
 import { registerProfileRoutes } from './routes/profile.js';
@@ -249,6 +250,7 @@ const buildServer = () => {
   fastify.register(registerFriendsRoutes);
   fastify.register(registerGdprRoutes);
   fastify.register(registerChatRoutes);
+  fastify.register(registerGameRoutes);
 
   if (process.env.NODE_ENV !== 'production') {
     fastify.get('/get-cookies', async (request) => {

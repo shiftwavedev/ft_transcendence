@@ -16,8 +16,8 @@ export abstract class GameEngine {
       winner: null,
       winningLine: null,
       moveHistory: [],
-      createdAt: 0,
-      lastMoveAt: 0,
+      createdAt: Date.now(),
+      lastMoveAt: Date.now(),
     };
   }
 
@@ -25,6 +25,8 @@ export abstract class GameEngine {
   abstract makeMove(playerId: number, row: number, col: number): GameState;
   abstract checkWinner(): { winner: number | null; line: [number, number][] | null };
   abstract getNextPlayer(): number;
+  abstract startNextRound(): void;
+  abstract isBoardFull(): boolean;
 
   createEmptyBoard(): CellValue[][] {
     return Array(this.boardSize)

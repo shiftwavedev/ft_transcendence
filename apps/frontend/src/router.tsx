@@ -32,7 +32,7 @@ export const router = createBrowserRouter([
         element: <RegisterPage />,
       },
       {
-        path: 'game',
+        path: 'game/:roomId',
         element: <GamePage />,
       },
       {

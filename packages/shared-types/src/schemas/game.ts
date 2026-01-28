@@ -16,6 +16,7 @@ export const playerInfoSchema = z.object({
   username: z.string(),
   symbol: playerSymbolSchema,
   connected: z.boolean(),
+  score: z.number(),
 });
 export type PlayerInfo = z.infer<typeof playerInfoSchema>;
 
@@ -51,7 +52,22 @@ export const createGameSchema = z.object({
   roomName: z.string().min(1).max(50),
 });
 
-export type createGame = z.infer<typeof createGameSchema>;
+export type CreateGame = z.infer<typeof createGameSchema>;
+
+/**
+ * Schéma pour la réponse de création d'une partie
+ */
+export const createGameResponseSchema = z.object({
+  statusCode: z.number(),
+  data: z.object({
+    roomId: z.string(),
+    mode: z.enum(['1v1', '1v1v1']),
+    visibility: z.enum(['public', 'private']),
+    roomName: z.string(),
+  }),
+});
+
+export type CreateGameResponse = z.infer<typeof createGameResponseSchema>;
 
 /**
  * Schéma pour valider les messages envoyés par les clients WebSocket

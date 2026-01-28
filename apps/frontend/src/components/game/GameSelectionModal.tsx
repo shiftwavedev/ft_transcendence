@@ -1,27 +1,51 @@
+import type { CreateGame, CreateGameResponse } from '@ft-transcendence/shared-types';
 import Box from '@mui/material/Box';
 import Modal from '@mui/material/Modal';
-// import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Link } from 'react-router-dom';
+import { useMutation } from '@tanstack/react-query';
+import { useNavigate } from 'react-router-dom';
 
-// import { useAuth } from '../../hooks/useAuth';
 import { useTranslation } from '../../hooks/useTranslation';
-// import { api } from '../../lib/api';
+import { api } from '../../lib/api';
+import { queryClient } from '../../lib/queryClient';
 import { Button } from '../ui/Button';
 
 interface GameSelectionModalProps {
   open: boolean;
+  userName: string;
   onSubmit: () => void;
 }
 
-export function GameSelectionModal({ open, onSubmit }: GameSelectionModalProps) {
+export function GameSelectionModal({ open, userName, onSubmit }: GameSelectionModalProps) {
   const { t } = useTranslation();
-  // const { user: currentUser } = useAuth();
+  const navigate = useNavigate();
 
-  // const { data: settingGameData } = useQuery({
-  //   queryKey: ['settingsGame'],
-  //   queryFn: api.getSettings,
-  //   enabled: !!currentUser,
-  // });
+  const submitMutation = useMutation({
+    mutationFn: api.createGame,
+    onSuccess: (data: CreateGameResponse['data']) => {
+      queryClient.invalidateQueries({ queryKey: ['mode'] });
+      sessionStorage.setItem('gameMode', data.mode);
+      sessionStorage.setItem('roomName', data.roomName);
+      navigate(`/game/${data.roomId}`);
+    },
+    onError: (error) => {
+      const errorMessage = error instanceof Error ? error.message : 'Failed to create game';
+      console.error(errorMessage);
+    },
+  });
+
+  const onCreateGame = () => {
+    const form = document.getElementById('myFormGame') as HTMLFormElement | null;
+    if (!form) return;
+
+    const formData = new FormData(form);
+    const values = {
+      mode: formData.get('Mode') as '1v1' | '1v1v1',
+      visibility: formData.get('Visibility') as 'public' | 'private',
+      roomName: (formData.get('roomName') as string) || userName,
+    };
+    const infosRoom: CreateGame = values as CreateGame;
+    return submitMutation.mutate(infosRoom);
+  };
 
   return (
     <Modal
@@ -30,12 +54,12 @@ export function GameSelectionModal({ open, onSubmit }: GameSelectionModalProps) 
       aria-labelledby="modal-modal-title"
       aria-describedby="modal-modal-description"
     >
-      <Box className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] bg-white rounded-xl shadow-2xl p-6 border border-gray-100 outline-none">
+      <Box className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-11/12 max-w-[500px] bg-white rounded-xl shadow-2xl p-6 border border-gray-100 outline-none">
         <h3 className="text-xl font-bold text-gray-900 mb-6 text-center">
           {t('pages.home.gameSelection.title')}
         </h3>
 
-        <div className="space-y-6">
+        <form className="space-y-6" id="myFormGame">
           <fieldset className="border border-gray-200 rounded-lg p-4">
             <legend className="text-sm font-semibold text-gray-700 px-2">
               {t('pages.home.gameSelection.mode.title')}
@@ -77,39 +101,55 @@ export function GameSelectionModal({ open, onSubmit }: GameSelectionModalProps) 
               <div className="flex items-center">
                 <input
                   type="radio"
-                  id="Private"
+                  id="private"
                   name="Visibility"
-                  value="Private"
+                  value="private"
                   className="w-4 h-4 text-blue-600 border-gray-300 focus:ring-blue-500"
                 />
-                <label htmlFor="Private" className="ml-2 text-sm text-gray-700">
+                <label htmlFor="private" className="ml-2 text-sm text-gray-700">
                   {t('pages.home.gameSelection.visibility.private')}
                 </label>
               </div>
               <div className="flex items-center">
                 <input
                   type="radio"
-                  id="Public"
+                  id="public"
                   name="Visibility"
-                  value="Public"
+                  value="public"
                   className="w-4 h-4 text-blue-600 border-gray-300 focus:ring-blue-500"
                   defaultChecked
                 />
-                <label htmlFor="Public" className="ml-2 text-sm text-gray-700">
+                <label htmlFor="public" className="ml-2 text-sm text-gray-700">
                   {t('pages.home.gameSelection.visibility.public')}
                 </label>
               </div>
             </div>
           </fieldset>
 
-          <div className="pt-4 flex justify-end">
-            <Link to="/game">
-              <Button variant="primary" onClick={onSubmit} fullWidth>
-                {t('pages.home.gameSelection.submit')}
-              </Button>
-            </Link>
+          <div className="border border-gray-200 rounded-lg p-4">
+            <label htmlFor="roomName" className="block text-sm font-semibold text-gray-700 mb-2">
+              {t('pages.home.gameSelection.roomName')}
+            </label>
+            <input
+              type="text"
+              id="roomName"
+              name="roomName"
+              required
+              minLength={1}
+              maxLength={50}
+              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+              placeholder={userName}
+            />
           </div>
-        </div>
+
+          <div className="pt-4 flex justify-end">
+            {/* <Link to="/game"> */}
+            <Button variant="primary" onClick={() => onCreateGame()} fullWidth>
+              {t('pages.home.gameSelection.submit')}
+            </Button>
+            {/* </Link> */}
+          </div>
+        </form>
       </Box>
     </Modal>
   );

@@ -166,6 +166,16 @@ export class GameRoom {
       // 🔴 DÉPENDANCE BD: isGameOver()
       if (this.engine.isGameOver()) {
         this.broadcastState('game_end', newState);
+      } else if (newState.winner !== null || this.engine.isBoardFull()) {
+        // MANCHE TERMINÉE MAIS PAS MATCH : Délai avant prochaine manche
+        // On ne fait rien ici pour le coup immédiat, le client voit le winner
+        // On déclenche le reset après 3 secondes
+        setTimeout(() => {
+          if (this.engine && !this.engine.isGameOver()) {
+            this.engine.startNextRound();
+            this.broadcastState('game_update', this.engine.getState());
+          }
+        }, 3000);
       }
     } catch (error) {
       // Coup invalide - notifier uniquement le joueur concerné
