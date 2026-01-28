@@ -221,4 +221,306 @@ describe('Profile Routes', () => {
       expect(sessionWithoutUserAgent?.userAgent).toBeNull();
     });
   });
+
+  describe('GET /api/profile', () => {
+    it('should return user profile', async () => {
+      const response = await app.inject({
+        method: 'GET',
+        url: '/api/profile',
+        headers: {
+          authorization: `Bearer ${authToken}`,
+        },
+      });
+
+      expect(response.statusCode).toBe(200);
+      const body = JSON.parse(response.body);
+      expect(body.statusCode).toBe(200);
+      expect(body.profil).toEqual({
+        firstname: 'John',
+        lastname: 'Doe',
+        username: 'testuser',
+        email: 'test@example.com',
+        avatar: null,
+        avatarUrl: '/avatars/default.webp',
+      });
+    });
+
+    it('should return 401 if not authenticated', async () => {
+      const response = await app.inject({
+        method: 'GET',
+        url: '/api/profile',
+      });
+
+      expect(response.statusCode).toBe(401);
+    });
+  });
+
+  describe('PUT /api/edit', () => {
+    it('should update user profile successfully', async () => {
+      const response = await app.inject({
+        method: 'PUT',
+        url: '/api/edit',
+        headers: {
+          authorization: `Bearer ${authToken}`,
+          'x-csrf-token': 'test',
+        },
+        cookies: { csrfToken: 'test' },
+        payload: {
+          firstname: 'Jane',
+          lastname: 'Smith',
+          username: 'janesmith',
+          email: 'jane@test.com',
+        },
+      });
+
+      expect(response.statusCode).toBe(200);
+      const body = JSON.parse(response.body);
+      expect(body.message).toBe('Profile updated successfully');
+      expect(body.data.firstname).toBe('Jane');
+      expect(body.data.lastname).toBe('Smith');
+      expect(body.data.username).toBe('janesmith');
+      expect(body.data.email).toBe('jane@test.com');
+
+      const user = await app.prisma.users.findUnique({ where: { id: userId } });
+      expect(user?.firstname).toBe('Jane');
+      expect(user?.lastname).toBe('Smith');
+    });
+
+    it('should return 409 if username is already taken', async () => {
+      await app.prisma.users.create({
+        data: {
+          firstname: 'Other',
+          lastname: 'User',
+          username: 'existinguser',
+          password: await bcrypt.hash('pass', 12),
+          email: 'other@test.com',
+        },
+      });
+
+      const response = await app.inject({
+        method: 'PUT',
+        url: '/api/edit',
+        headers: {
+          authorization: `Bearer ${authToken}`,
+          'x-csrf-token': 'test',
+        },
+        cookies: { csrfToken: 'test' },
+        payload: {
+          username: 'existinguser',
+        },
+      });
+
+      expect(response.statusCode).toBe(409);
+      const body = JSON.parse(response.body);
+      expect(body.error).toBe('Username or email already used');
+    });
+
+    it('should return 200 with no changes when empty payload', async () => {
+      const response = await app.inject({
+        method: 'PUT',
+        url: '/api/edit',
+        headers: {
+          authorization: `Bearer ${authToken}`,
+          'x-csrf-token': 'test',
+        },
+        cookies: { csrfToken: 'test' },
+        payload: {},
+      });
+
+      expect(response.statusCode).toBe(200);
+      const body = JSON.parse(response.body);
+      expect(body.message).toBe('No changes provided');
+    });
+  });
+
+  describe('PUT /api/change-password', () => {
+    it('should change password successfully', async () => {
+      const response = await app.inject({
+        method: 'PUT',
+        url: '/api/change-password',
+        headers: {
+          authorization: `Bearer ${authToken}`,
+          'x-csrf-token': 'test',
+        },
+        cookies: { csrfToken: 'test' },
+        payload: {
+          oldPassword: 'Test123!@#Password',
+          newPassword: 'CompletelyDifferent123!@#',
+          newPasswordConfirm: 'CompletelyDifferent123!@#',
+        },
+      });
+
+      expect(response.statusCode).toBe(200);
+      const body = JSON.parse(response.body);
+      expect(body.message).toBe('Password changed successfully');
+
+      const user = await app.prisma.users.findUnique({ where: { id: userId } });
+      const validPassword = await bcrypt.compare('CompletelyDifferent123!@#', user!.password);
+      expect(validPassword).toBe(true);
+    });
+
+    it('should return 400 if current password is incorrect', async () => {
+      const response = await app.inject({
+        method: 'PUT',
+        url: '/api/change-password',
+        headers: {
+          authorization: `Bearer ${authToken}`,
+          'x-csrf-token': 'test',
+        },
+        cookies: { csrfToken: 'test' },
+        payload: {
+          oldPassword: 'WrongPassword123!@#',
+          newPassword: 'CompletelyDifferent123!@#',
+          newPasswordConfirm: 'CompletelyDifferent123!@#',
+        },
+      });
+
+      expect(response.statusCode).toBe(400);
+      const body = JSON.parse(response.body);
+      expect(body.error).toBe('Current password is incorrect');
+    });
+
+    it('should return 400 if new passwords do not match', async () => {
+      const response = await app.inject({
+        method: 'PUT',
+        url: '/api/change-password',
+        headers: {
+          authorization: `Bearer ${authToken}`,
+          'x-csrf-token': 'test',
+        },
+        cookies: { csrfToken: 'test' },
+        payload: {
+          oldPassword: 'Test123!@#Password',
+          newPassword: 'CompletelyDifferent123!@#',
+          newPasswordConfirm: 'DoesNotMatch123!@#',
+        },
+      });
+
+      expect(response.statusCode).toBe(400);
+      const body = JSON.parse(response.body);
+      expect(body.error).toBeDefined();
+    });
+  });
+
+  describe('DELETE /api/sessions/others', () => {
+    beforeEach(async () => {
+      const now = Date.now();
+      await app.prisma.refreshSessions.create({
+        data: {
+          userId,
+          jti: 'current-session',
+          tokenHash: 'hash-current',
+          expiresAtMs: now + 10000,
+          createdAtMs: now,
+          revokedAtMs: null,
+        },
+      });
+      await app.prisma.refreshSessions.create({
+        data: {
+          userId,
+          jti: 'other-session-1',
+          tokenHash: 'hash-other-1',
+          expiresAtMs: now + 10000,
+          createdAtMs: now,
+          revokedAtMs: null,
+        },
+      });
+      await app.prisma.refreshSessions.create({
+        data: {
+          userId,
+          jti: 'other-session-2',
+          tokenHash: 'hash-other-2',
+          expiresAtMs: now + 10000,
+          createdAtMs: now,
+          revokedAtMs: null,
+        },
+      });
+    });
+
+    it('should revoke all sessions except current', async () => {
+      const refreshToken = app.jwt.sign({
+        id: userId,
+        username: 'testuser',
+        typ: 'refresh',
+        jti: 'current-session',
+      });
+
+      const response = await app.inject({
+        method: 'DELETE',
+        url: '/api/sessions/others',
+        headers: {
+          authorization: `Bearer ${authToken}`,
+          'x-csrf-token': 'test',
+        },
+        cookies: {
+          csrfToken: 'test',
+          refreshToken,
+        },
+      });
+
+      expect(response.statusCode).toBe(200);
+      const body = JSON.parse(response.body);
+      expect(body.message).toBe('Other sessions revoked successfully');
+      expect(body.data.revokedCount).toBe(2);
+
+      const sessions = await app.prisma.refreshSessions.findMany({
+        where: { userId, revokedAtMs: null },
+      });
+      expect(sessions).toHaveLength(1);
+      expect(sessions[0]?.jti).toBe('current-session');
+    });
+  });
+
+  describe('DELETE /api/sessions/:jti', () => {
+    beforeEach(async () => {
+      const now = Date.now();
+      await app.prisma.refreshSessions.create({
+        data: {
+          userId,
+          jti: 'session-to-delete',
+          tokenHash: 'hash-to-delete',
+          expiresAtMs: now + 10000,
+          createdAtMs: now,
+          revokedAtMs: null,
+        },
+      });
+    });
+
+    it('should revoke specific session', async () => {
+      const response = await app.inject({
+        method: 'DELETE',
+        url: '/api/sessions/session-to-delete',
+        headers: {
+          authorization: `Bearer ${authToken}`,
+          'x-csrf-token': 'test',
+        },
+        cookies: { csrfToken: 'test' },
+      });
+
+      expect(response.statusCode).toBe(200);
+      const body = JSON.parse(response.body);
+      expect(body.message).toBe('Session revoked successfully');
+
+      const session = await app.prisma.refreshSessions.findFirst({
+        where: { jti: 'session-to-delete' },
+      });
+      expect(session?.revokedAtMs).not.toBeNull();
+    });
+
+    it('should return 404 if session not found', async () => {
+      const response = await app.inject({
+        method: 'DELETE',
+        url: '/api/sessions/nonexistent-jti',
+        headers: {
+          authorization: `Bearer ${authToken}`,
+          'x-csrf-token': 'test',
+        },
+        cookies: { csrfToken: 'test' },
+      });
+
+      expect(response.statusCode).toBe(404);
+      const body = JSON.parse(response.body);
+      expect(body.error).toBe('Session not found');
+    });
+  });
 });
