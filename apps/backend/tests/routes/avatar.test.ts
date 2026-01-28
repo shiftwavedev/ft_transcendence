@@ -57,12 +57,17 @@ describe('Avatar Routes', () => {
 
   beforeEach(async () => {
     const hashedPassword = await bcrypt.hash('Test123!@#Password', 12);
-    const userResult = app.betterSqlite3
-      .prepare(
-        'INSERT INTO Users (firstname, lastname, username, password, email, avatar) VALUES (?, ?, ?, ?, ?, ?)'
-      )
-      .run('John', 'Doe', 'testuser', hashedPassword, 'test@example.com', null);
-    userId = Number(userResult.lastInsertRowid);
+    const user = await app.prisma.users.create({
+      data: {
+        firstname: 'John',
+        lastname: 'Doe',
+        username: 'testuser',
+        password: hashedPassword,
+        email: 'test@example.com',
+        avatar: null,
+      },
+    });
+    userId = user.id;
 
     const payload = {
       id: userId,
@@ -80,9 +85,9 @@ describe('Avatar Routes', () => {
       // File might not exist
     }
 
-    app.betterSqlite3.prepare('DELETE FROM RefreshSessions').run();
-    app.betterSqlite3.prepare('DELETE FROM UserConsents').run();
-    app.betterSqlite3.prepare('DELETE FROM Users').run();
+    await app.prisma.refreshSessions.deleteMany({});
+    await app.prisma.userConsents.deleteMany({});
+    await app.prisma.users.deleteMany({});
   });
 
   afterAll(async () => {
@@ -243,9 +248,10 @@ describe('Avatar Routes', () => {
 
     it('should successfully delete avatar and set to null', async () => {
       // First set an avatar in the database
-      app.betterSqlite3
-        .prepare('UPDATE Users SET avatar = ? WHERE id = ?')
-        .run(`${userId}.webp`, userId);
+      await app.prisma.users.update({
+        where: { id: userId },
+        data: { avatar: `${userId}.webp` },
+      });
 
       // Create a dummy avatar file
       await fs.writeFile(path.join(AVATARS_DIR, `${userId}.webp`), 'dummy');
@@ -268,10 +274,11 @@ describe('Avatar Routes', () => {
       expect(body.message).toBe('Avatar deleted successfully');
 
       // Verify database was updated
-      const user = app.betterSqlite3
-        .prepare('SELECT avatar FROM Users WHERE id = ?')
-        .get(userId) as { avatar: string | null };
-      expect(user.avatar).toBeNull();
+      const user = await app.prisma.users.findUnique({
+        where: { id: userId },
+        select: { avatar: true },
+      });
+      expect(user?.avatar).toBeNull();
 
       // Verify file was deleted
       await expect(fs.access(path.join(AVATARS_DIR, `${userId}.webp`))).rejects.toThrow();
@@ -317,9 +324,10 @@ describe('Avatar Routes', () => {
     });
 
     it('should return custom avatar URL when avatar is set', async () => {
-      app.betterSqlite3
-        .prepare('UPDATE Users SET avatar = ? WHERE id = ?')
-        .run(`${userId}.webp`, userId);
+      await app.prisma.users.update({
+        where: { id: userId },
+        data: { avatar: `${userId}.webp` },
+      });
 
       const response = await app.inject({
         method: 'GET',
@@ -340,9 +348,10 @@ describe('Avatar Routes', () => {
 
     it('should sanitize path traversal attempts in avatar URL', async () => {
       // Simulate a malicious avatar value in database
-      app.betterSqlite3
-        .prepare('UPDATE Users SET avatar = ? WHERE id = ?')
-        .run('../../../etc/passwd', userId);
+      await app.prisma.users.update({
+        where: { id: userId },
+        data: { avatar: '../../../etc/passwd' },
+      });
 
       const response = await app.inject({
         method: 'GET',

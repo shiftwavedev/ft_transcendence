@@ -10,8 +10,6 @@ import fjwt from '@fastify/jwt';
 import multipart from '@fastify/multipart';
 import rateLimit from '@fastify/rate-limit';
 import websockets from '@fastify/websocket';
-import fastifyBetterSqlite3 from '@punkish/fastify-better-sqlite3';
-import Database from 'better-sqlite3';
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import Fastify from 'fastify';
 import {
@@ -20,7 +18,6 @@ import {
   type ZodTypeProvider,
 } from 'fastify-type-provider-zod';
 
-import { initializeDatabase } from './db/init.js';
 import { prisma } from './db/prisma.js';
 import { registerStaticPlugin } from './plugins/static.js';
 import { registerAuthRoutes } from './routes/auth.js';
@@ -80,11 +77,6 @@ const buildServer = () => {
     max: 100,
     timeWindow: '1 minute',
   });
-
-  const fastifyBetterSqlite3Opts = {
-    class: Database,
-    pathToDb: './db.sqlite',
-  };
 
   fastify.decorate('authenticate', async (request: FastifyRequest, reply: FastifyReply) => {
     try {
@@ -179,11 +171,8 @@ const buildServer = () => {
     fastify.log.info('Prisma Client disconnected');
   });
 
-  fastify.register(fastifyBetterSqlite3, fastifyBetterSqlite3Opts);
+  // Session cleanup: remove expired sessions older than 7 days past expiry
   fastify.ready().then(() => {
-    initializeDatabase(fastify.betterSqlite3);
-
-    // Session cleanup: remove expired sessions older than 7 days past expiry
     const cleanupExpiredSessions = async () => {
       const cutoff = Date.now() - 7 * 24 * 60 * 60 * 1000;
       const result = await prisma.refreshSessions.deleteMany({

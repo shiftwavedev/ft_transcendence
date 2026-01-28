@@ -14,12 +14,17 @@ describe('Profile Routes', () => {
 
   beforeEach(async () => {
     const hashedPassword = await bcrypt.hash('Test123!@#Password', 12);
-    const userResult = app.betterSqlite3
-      .prepare(
-        'INSERT INTO Users (firstname, lastname, username, password, email, avatar) VALUES (?, ?, ?, ?, ?, ?)'
-      )
-      .run('John', 'Doe', 'testuser', hashedPassword, 'test@example.com', null);
-    userId = Number(userResult.lastInsertRowid);
+    const user = await app.prisma.users.create({
+      data: {
+        firstname: 'John',
+        lastname: 'Doe',
+        username: 'testuser',
+        password: hashedPassword,
+        email: 'test@example.com',
+        avatar: null,
+      },
+    });
+    userId = user.id;
 
     const payload = {
       id: userId,
@@ -29,10 +34,10 @@ describe('Profile Routes', () => {
     authToken = app.jwt.sign(payload);
   });
 
-  afterEach(() => {
-    app.betterSqlite3.prepare('DELETE FROM RefreshSessions').run();
-    app.betterSqlite3.prepare('DELETE FROM UserConsents').run();
-    app.betterSqlite3.prepare('DELETE FROM Users').run();
+  afterEach(async () => {
+    await app.prisma.refreshSessions.deleteMany({});
+    await app.prisma.userConsents.deleteMany({});
+    await app.prisma.users.deleteMany({});
   });
 
   afterAll(async () => {
@@ -40,16 +45,25 @@ describe('Profile Routes', () => {
   });
 
   describe('DELETE /api/delete-account', () => {
-    beforeEach(() => {
+    beforeEach(async () => {
       const now = Date.now();
-      app.betterSqlite3
-        .prepare(
-          'INSERT INTO RefreshSessions (userId, jti, tokenHash, expiresAtMs, createdAtMs, revokedAtMs) VALUES (?, ?, ?, ?, ?, ?)'
-        )
-        .run(userId, 'jti1', 'hash1', now + 10000, now, null);
-      app.betterSqlite3
-        .prepare('INSERT INTO UserConsents (userId, consentGiven, consentDate) VALUES (?, ?, ?)')
-        .run(userId, 1, now);
+      await app.prisma.refreshSessions.create({
+        data: {
+          userId,
+          jti: 'jti1',
+          tokenHash: 'hash1',
+          expiresAtMs: now + 10000,
+          createdAtMs: now,
+          revokedAtMs: null,
+        },
+      });
+      await app.prisma.userConsents.create({
+        data: {
+          userId,
+          consentGiven: 1,
+          consentDate: now,
+        },
+      });
     });
 
     it('should delete UserConsents, RefreshSessions, and Users in cascade', async () => {
@@ -71,17 +85,13 @@ describe('Profile Routes', () => {
 
       expect(response.statusCode).toBe(200);
 
-      const user = app.betterSqlite3.prepare('SELECT * FROM Users WHERE id = ?').get(userId);
-      expect(user).toBeUndefined();
+      const user = await app.prisma.users.findUnique({ where: { id: userId } });
+      expect(user).toBeNull();
 
-      const sessions = app.betterSqlite3
-        .prepare('SELECT * FROM RefreshSessions WHERE userId = ?')
-        .all(userId);
+      const sessions = await app.prisma.refreshSessions.findMany({ where: { userId } });
       expect(sessions).toHaveLength(0);
 
-      const consents = app.betterSqlite3
-        .prepare('SELECT * FROM UserConsents WHERE userId = ?')
-        .all(userId);
+      const consents = await app.prisma.userConsents.findMany({ where: { userId } });
       expect(consents).toHaveLength(0);
     });
 
@@ -132,24 +142,36 @@ describe('Profile Routes', () => {
       const body = JSON.parse(response.body);
       expect(body.error).toBe('Password is incorrect');
 
-      const user = app.betterSqlite3.prepare('SELECT * FROM Users WHERE id = ?').get(userId);
+      const user = await app.prisma.users.findUnique({ where: { id: userId } });
       expect(user).toBeDefined();
     });
   });
 
   describe('GET /api/sessions', () => {
-    beforeEach(() => {
+    beforeEach(async () => {
       const now = Date.now();
-      app.betterSqlite3
-        .prepare(
-          'INSERT INTO RefreshSessions (userId, jti, tokenHash, expiresAtMs, createdAtMs, revokedAtMs, userAgent) VALUES (?, ?, ?, ?, ?, ?, ?)'
-        )
-        .run(userId, 'jti1', 'hash1', now + 10000, now - 5000, null, 'Mozilla/5.0 Test Browser');
-      app.betterSqlite3
-        .prepare(
-          'INSERT INTO RefreshSessions (userId, jti, tokenHash, expiresAtMs, createdAtMs, revokedAtMs, userAgent) VALUES (?, ?, ?, ?, ?, ?, ?)'
-        )
-        .run(userId, 'jti2', 'hash2', now + 10000, now - 3000, null, null);
+      await app.prisma.refreshSessions.create({
+        data: {
+          userId,
+          jti: 'jti1',
+          tokenHash: 'hash1',
+          expiresAtMs: now + 10000,
+          createdAtMs: now - 5000,
+          revokedAtMs: null,
+          userAgent: 'Mozilla/5.0 Test Browser',
+        },
+      });
+      await app.prisma.refreshSessions.create({
+        data: {
+          userId,
+          jti: 'jti2',
+          tokenHash: 'hash2',
+          expiresAtMs: now + 10000,
+          createdAtMs: now - 3000,
+          revokedAtMs: null,
+          userAgent: null,
+        },
+      });
     });
 
     it('should return userAgent for each session', async () => {

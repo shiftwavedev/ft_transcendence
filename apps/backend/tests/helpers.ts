@@ -4,8 +4,6 @@ import cors from '@fastify/cors';
 import fjwt from '@fastify/jwt';
 import multipart from '@fastify/multipart';
 import { PrismaLibSql } from '@prisma/adapter-libsql';
-import Database from 'better-sqlite3';
-import type { Database as DatabaseType } from 'better-sqlite3';
 import type { FastifyInstance, FastifyRequest, FastifyReply } from 'fastify';
 import Fastify from 'fastify';
 import {
@@ -22,15 +20,21 @@ import { registerGdprRoutes } from '../src/routes/gdpr.js';
 import { registerProfileRoutes } from '../src/routes/profile.js';
 import { registerPublicProfileRoutes } from '../src/routes/publicProfile.js';
 
+import { createTestDatabase } from './utils/testDatabase.js';
+
 declare module 'fastify' {
   interface FastifyInstance {
-    betterSqlite3: DatabaseType;
     authenticate(request: FastifyRequest, reply: FastifyReply): Promise<void>;
   }
 }
 
 /**
  * @brief Creates a fully configured Fastify server instance for testing
+ * @returns Promise resolving to configured Fastify instance with Prisma
+ * @since 2026-01-28
+ *
+ * Uses Prisma migrations as single source of truth for test database schema.
+ * Creates isolated file-based SQLite database for each test run.
  */
 export async function buildTestServer(): Promise<FastifyInstance> {
   const fastify = Fastify({
@@ -41,83 +45,23 @@ export async function buildTestServer(): Promise<FastifyInstance> {
   fastify.setSerializerCompiler(serializerCompiler);
 
   // Create temporary file-based SQLite database for isolated testing
-  // Using a file allows both better-sqlite3 and Prisma to share the same database
   const testDbPath = `./test-${Date.now()}-${Math.random().toString(36).substr(2, 9)}.db`;
-  const db = new Database(testDbPath);
 
-  // Enable foreign key constraints in SQLite (required for cascade deletes)
-  db.pragma('foreign_keys = ON');
-
-  db.exec(`
-    CREATE TABLE IF NOT EXISTS Users (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      firstname TEXT NOT NULL,
-      lastname TEXT NOT NULL,
-      username TEXT NOT NULL UNIQUE,
-      password TEXT NOT NULL,
-      email TEXT UNIQUE,
-      avatar TEXT
-    );
-    CREATE TABLE IF NOT EXISTS RefreshSessions (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      userId INTEGER NOT NULL,
-      jti TEXT NOT NULL UNIQUE,
-      tokenHash TEXT NOT NULL UNIQUE,
-      expiresAtMs INTEGER NOT NULL,
-      createdAtMs INTEGER NOT NULL,
-      revokedAtMs INTEGER,
-      userAgent TEXT,
-      FOREIGN KEY (userId) REFERENCES Users(id) ON DELETE CASCADE
-    );
-    CREATE TABLE IF NOT EXISTS UserConsents (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      userId INTEGER NOT NULL,
-      consentGiven INTEGER NOT NULL,
-      consentDate INTEGER NOT NULL,
-      FOREIGN KEY (userId) REFERENCES Users(id) ON DELETE CASCADE
-    );
-    CREATE TABLE IF NOT EXISTS LoginAttempts (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      username TEXT NOT NULL,
-      ipAddress TEXT,
-      attemptedAtMs INTEGER NOT NULL,
-      successful INTEGER NOT NULL
-    );
-    CREATE TABLE IF NOT EXISTS Friendships (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      requesterId INTEGER NOT NULL,
-      addresseeId INTEGER NOT NULL,
-      status TEXT NOT NULL,
-      createdAtMs INTEGER NOT NULL,
-      updatedAtMs INTEGER,
-      FOREIGN KEY (requesterId) REFERENCES Users(id) ON DELETE CASCADE,
-      FOREIGN KEY (addresseeId) REFERENCES Users(id) ON DELETE CASCADE
-    );
-    CREATE TABLE IF NOT EXISTS Messages (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      senderId INTEGER NOT NULL,
-      content TEXT NOT NULL,
-      createdAtMs INTEGER NOT NULL,
-      FOREIGN KEY (senderId) REFERENCES Users(id) ON DELETE CASCADE
-    );
-  `);
-
-  fastify.decorate('betterSqlite3', db);
-
-  // Create Prisma client with adapter pointing to the same database file
-  // Both better-sqlite3 and Prisma now share the same database
+  // Create Prisma client
   const adapter = new PrismaLibSql({ url: `file:${testDbPath}` });
   const prisma = new PrismaClient({
     adapter,
     log: process.env.DEBUG ? ['query', 'error', 'warn'] : [],
   });
 
+  // Create schema using Prisma migrations (single source of truth)
+  await createTestDatabase(prisma);
+
   fastify.decorate('prisma', prisma);
 
   // Cleanup Prisma and test database on server close
   fastify.addHook('onClose', async () => {
     await prisma.$disconnect();
-    db.close();
     // Clean up test database file
     try {
       const fs = await import('node:fs/promises');
