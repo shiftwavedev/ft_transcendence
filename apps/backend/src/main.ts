@@ -114,11 +114,19 @@ const buildServer = () => {
             refreshPayload.id === accessPayload.id
           ) {
             const now = Date.now();
-            const sessionCheck = fastify.betterSqlite3
-              .prepare(
-                'SELECT id FROM RefreshSessions WHERE jti = ? AND userId = ? AND revokedAtMs IS NULL AND expiresAtMs > ? LIMIT 1'
-              )
-              .get(refreshPayload.jti, accessPayload.id, now) as { id: number } | undefined;
+            const sessionCheck = await prisma.refreshSessions.findFirst({
+              where: {
+                jti: refreshPayload.jti,
+                userId: accessPayload.id,
+                revokedAtMs: null,
+                expiresAtMs: {
+                  gt: now,
+                },
+              },
+              select: {
+                id: true,
+              },
+            });
 
             if (!sessionCheck) {
               return reply.code(401).send({
@@ -135,11 +143,18 @@ const buildServer = () => {
 
       // Fallback!!: check if user has at least one active session
       const now = Date.now();
-      const activeSession = fastify.betterSqlite3
-        .prepare(
-          'SELECT id FROM RefreshSessions WHERE userId = ? AND revokedAtMs IS NULL AND expiresAtMs > ? LIMIT 1'
-        )
-        .get(accessPayload.id, now) as { id: number } | undefined;
+      const activeSession = await prisma.refreshSessions.findFirst({
+        where: {
+          userId: accessPayload.id,
+          revokedAtMs: null,
+          expiresAtMs: {
+            gt: now,
+          },
+        },
+        select: {
+          id: true,
+        },
+      });
 
       if (!activeSession) {
         return reply.code(401).send({
@@ -169,27 +184,44 @@ const buildServer = () => {
     initializeDatabase(fastify.betterSqlite3);
 
     // Session cleanup: remove expired sessions older than 7 days past expiry
-    const cleanupExpiredSessions = () => {
+    const cleanupExpiredSessions = async () => {
       const cutoff = Date.now() - 7 * 24 * 60 * 60 * 1000;
-      const result = fastify.betterSqlite3
-        .prepare('DELETE FROM RefreshSessions WHERE expiresAtMs < ?')
-        .run(cutoff);
-      if (result.changes > 0) {
-        fastify.log.info({ deletedSessions: result.changes }, 'Cleaned up expired sessions');
+      const result = await prisma.refreshSessions.deleteMany({
+        where: {
+          expiresAtMs: {
+            lt: cutoff,
+          },
+        },
+      });
+      if (result.count > 0) {
+        fastify.log.info({ deletedSessions: result.count }, 'Cleaned up expired sessions');
       }
 
       // Also cleanup old login attempts (older than 30 days)
       const loginCutoff = Date.now() - 30 * 24 * 60 * 60 * 1000;
-      fastify.betterSqlite3
-        .prepare('DELETE FROM LoginAttempts WHERE attemptedAtMs < ?')
-        .run(loginCutoff);
+      await prisma.loginAttempts.deleteMany({
+        where: {
+          attemptedAtMs: {
+            lt: loginCutoff,
+          },
+        },
+      });
     };
 
     // Run cleanup on startup
-    cleanupExpiredSessions();
+    cleanupExpiredSessions().catch((err) => {
+      fastify.log.error(err, 'Failed to cleanup expired sessions on startup');
+    });
 
     // Schedule cleanup every 24 hours
-    setInterval(cleanupExpiredSessions, 24 * 60 * 60 * 1000);
+    setInterval(
+      () => {
+        cleanupExpiredSessions().catch((err) => {
+          fastify.log.error(err, 'Failed to cleanup expired sessions');
+        });
+      },
+      24 * 60 * 60 * 1000
+    );
   });
 
   fastify.register(fCookie, {
