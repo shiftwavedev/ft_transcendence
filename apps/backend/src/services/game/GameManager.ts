@@ -73,6 +73,33 @@ export class GameManager {
   }
 
   /**
+   * Vérifie si un joueur était dans une partie via le roomName (pour reconnexion)
+   * @param roomName - Nom de la salle
+   * @param userId - ID du joueur
+   * @returns Le roomId si le joueur peut se reconnecter, null sinon
+   */
+  canPlayerReconnect(roomName: string, userId: number): string | null {
+    if (!this.db) return null;
+
+    // Chercher les parties actives par roomName (la plus récente d'abord)
+    const gameRow = this.db
+      .prepare(
+        `SELECT g.id, g.roomId FROM Games g
+         INNER JOIN GamePlayers gp ON gp.gameId = g.id
+         WHERE g.roomName = ? AND g.status IN ('waiting', 'playing') AND gp.userId = ?
+         ORDER BY g.createdAtMs DESC LIMIT 1`
+      )
+      .get(roomName, userId) as { id: number; roomId: string } | undefined;
+
+    if (!gameRow) return null;
+
+    // Vérifier que la room existe encore en mémoire
+    if (!this.rooms.has(gameRow.roomId)) return null;
+
+    return gameRow.roomId;
+  }
+
+  /**
    * Crée une nouvelle salle de jeu ou retourne une salle existante avec le même nom
    * @param mode - Mode de jeu ('1v1' ou '1v1v1')
    * @param creatorId - ID de l'utilisateur créateur
@@ -86,13 +113,39 @@ export class GameManager {
     visibility: 'public' | 'private',
     roomName: string
   ): GameRoom {
-    // Vérifier si une salle avec ce nom existe déjà
+    // Vérifier si une salle avec ce nom existe déjà en mémoire
     const existingRoom = this.getRoomByName(roomName);
     if (existingRoom) {
       return existingRoom;
     }
 
-    // Générer un ID unique court (ex: "A3F8B2C1")
+    // Vérifier si une partie ACTIVE avec ce roomName existe dans la BD mais pas en mémoire
+    if (this.db) {
+      const existingGame = this.db
+        .prepare(
+          `SELECT id, roomId, mode FROM Games
+           WHERE roomName = ? AND status IN ('waiting', 'playing')
+           ORDER BY createdAtMs DESC LIMIT 1`
+        )
+        .get(roomName) as { id: number; roomId: string; mode: string } | undefined;
+
+      if (existingGame) {
+        // La partie existe et est active - recréer la room en mémoire
+        const room = new GameRoom(
+          existingGame.roomId,
+          existingGame.mode as GameMode,
+          creatorId,
+          visibility,
+          roomName,
+          this.db,
+          () => this.deleteRoom(existingGame.roomId)
+        );
+        this.rooms.set(existingGame.roomId, room);
+        return room;
+      }
+    }
+
+    // Créer une nouvelle partie
     const roomId = randomUUID().slice(0, 8).toUpperCase();
     const createdAtMs = Date.now();
 
@@ -106,8 +159,10 @@ export class GameManager {
         .run(roomId, roomName, mode, visibility, createdAtMs);
     }
 
-    // Créer la salle
-    const room = new GameRoom(roomId, mode, creatorId, visibility, roomName, this.db);
+    // Créer la salle avec callback de nettoyage
+    const room = new GameRoom(roomId, mode, creatorId, visibility, roomName, this.db, () =>
+      this.deleteRoom(roomId)
+    );
 
     // Stocker dans la Map
     this.rooms.set(roomId, room);

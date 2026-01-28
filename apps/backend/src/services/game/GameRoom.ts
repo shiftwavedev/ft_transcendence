@@ -39,6 +39,7 @@ export class GameRoom {
   private roomName: string;
   private db: Database | null = null;
   private moveNumber: number = 0; // Compteur de coups pour GameMoves
+  private onGameEnd: (() => void) | null = null; // Callback appelé quand la partie se termine
 
   /**
    * Constructeur - Initialise une nouvelle salle de jeu
@@ -48,6 +49,7 @@ export class GameRoom {
    * @param visibility - Visibilité de la salle
    * @param roomName - Nom de la salle
    * @param db - Référence à la base de données
+   * @param onGameEnd - Callback appelé quand la partie se termine
    */
   constructor(
     roomId: string,
@@ -55,7 +57,8 @@ export class GameRoom {
     creatorId: number,
     visibility: 'public' | 'private',
     roomName: string,
-    db: Database | null = null
+    db: Database | null = null,
+    onGameEnd: (() => void) | null = null
   ) {
     this.roomId = roomId;
     this.mode = mode;
@@ -64,6 +67,7 @@ export class GameRoom {
     this.visibility = visibility;
     this.roomName = roomName;
     this.db = db;
+    this.onGameEnd = onGameEnd;
   }
 
   getCreatorId(): number {
@@ -79,20 +83,63 @@ export class GameRoom {
   }
 
   /**
-   * Ajoute un joueur à la salle
+   * Récupère les infos d'un joueur depuis la BD (pour vérifier s'il était dans la partie)
+   * @param userId - ID du joueur
+   * @returns Les infos du joueur ou null s'il n'était pas dans la partie
+   */
+  private getPlayerFromDb(userId: number): { symbol: string } | null {
+    if (!this.db) return null;
+
+    const gameRow = this.db.prepare('SELECT id FROM Games WHERE roomId = ?').get(this.roomId) as
+      | { id: number }
+      | undefined;
+
+    if (!gameRow) return null;
+
+    const playerRow = this.db
+      .prepare('SELECT symbol FROM GamePlayers WHERE gameId = ? AND userId = ?')
+      .get(gameRow.id, userId) as { symbol: string } | undefined;
+
+    return playerRow ?? null;
+  }
+
+  /**
+   * Ajoute un joueur à la salle (ou le reconnecte s'il était déjà dans la partie)
    * @param socket - WebSocket du joueur
    * @param userId - ID du joueur
    * @param username - Nom du joueur
-   * @returns true si ajouté avec succès, false si salle pleine ou joueur déjà présent
+   * @returns true si ajouté/reconnecté avec succès, false sinon
    */
   addPlayer(socket: WebSocket, userId: number, username: string): boolean {
-    // Vérifier si la salle est pleine
-    if (this.players.size >= this.maxPlayers) return false;
-
-    // Vérifier si le joueur est déjà dans la salle
+    // 1. Vérifier si le joueur est déjà connecté (doublon de connexion)
     if (this.players.has(userId)) return false;
 
-    // Ajouter le joueur
+    // 2. Vérifier si c'est une reconnexion (joueur était dans GamePlayers)
+    const existingPlayer = this.getPlayerFromDb(userId);
+    if (existingPlayer) {
+      // Reconnexion: ajouter le joueur à la Map en mémoire
+      this.players.set(userId, { socket, userId, username });
+
+      // Si le jeu est en cours, marquer le joueur comme connecté
+      if (this.engine) {
+        const state = this.engine.getState();
+        const player = state.players.find((p) => p.userId === userId);
+        if (player) {
+          player.connected = true;
+        }
+      } else {
+        // Le jeu n'a pas encore démarré, vérifier si on peut le démarrer
+        if (this.players.size === this.maxPlayers) {
+          this.startGame();
+        }
+      }
+      return true;
+    }
+
+    // 3. Nouveau joueur: vérifier si la salle est pleine
+    if (this.players.size >= this.maxPlayers) return false;
+
+    // Ajouter le joueur à la Map en mémoire
     this.players.set(userId, { socket, userId, username });
 
     // Insérer dans GamePlayers
@@ -214,16 +261,87 @@ export class GameRoom {
       if (this.engine.isGameOver()) {
         this.broadcastState('game_end', newState);
 
-        // Mettre à jour la table Games avec le résultat final
+        // Mettre à jour les statistiques et nettoyer la partie
         if (this.db) {
           const winnerId = newState.winner;
-          const boardState = JSON.stringify(newState.board);
-          this.db
-            .prepare(
-              `UPDATE Games SET status = 'finished', winnerId = ?, boardState = ?, endedAtMs = ?
-               WHERE roomId = ?`
-            )
-            .run(winnerId, boardState, Date.now(), this.roomId);
+          const now = Date.now();
+
+          // Récupérer l'ID de la partie
+          const gameRow = this.db
+            .prepare('SELECT id FROM Games WHERE roomId = ?')
+            .get(this.roomId) as { id: number } | undefined;
+
+          if (gameRow) {
+            // Mettre à jour PlayerStats pour chaque joueur
+            const gamePlayers = this.db
+              .prepare('SELECT userId FROM GamePlayers WHERE gameId = ?')
+              .all(gameRow.id) as { userId: number }[];
+
+            for (const { userId: playerId } of gamePlayers) {
+              // Vérifier si le joueur a déjà des stats
+              const existingStats = this.db
+                .prepare('SELECT id FROM PlayerStats WHERE userId = ?')
+                .get(playerId) as { id: number } | undefined;
+
+              if (!existingStats) {
+                // Créer une entrée PlayerStats
+                this.db
+                  .prepare(
+                    `INSERT INTO PlayerStats (userId, gamesPlayed, gamesWon, gamesLost, gamesDraw, winStreak, bestWinStreak, lastPlayedAtMs)
+                     VALUES (?, 0, 0, 0, 0, 0, 0, ?)`
+                  )
+                  .run(playerId, now);
+              }
+
+              // Déterminer le résultat pour ce joueur
+              if (winnerId === null) {
+                // Match nul
+                this.db
+                  .prepare(
+                    `UPDATE PlayerStats SET
+                       gamesPlayed = gamesPlayed + 1,
+                       gamesDraw = gamesDraw + 1,
+                       winStreak = 0,
+                       lastPlayedAtMs = ?
+                     WHERE userId = ?`
+                  )
+                  .run(now, playerId);
+              } else if (winnerId === playerId) {
+                // Victoire
+                this.db
+                  .prepare(
+                    `UPDATE PlayerStats SET
+                       gamesPlayed = gamesPlayed + 1,
+                       gamesWon = gamesWon + 1,
+                       winStreak = winStreak + 1,
+                       bestWinStreak = MAX(bestWinStreak, winStreak + 1),
+                       lastPlayedAtMs = ?
+                     WHERE userId = ?`
+                  )
+                  .run(now, playerId);
+              } else {
+                // Défaite
+                this.db
+                  .prepare(
+                    `UPDATE PlayerStats SET
+                       gamesPlayed = gamesPlayed + 1,
+                       gamesLost = gamesLost + 1,
+                       winStreak = 0,
+                       lastPlayedAtMs = ?
+                     WHERE userId = ?`
+                  )
+                  .run(now, playerId);
+              }
+            }
+
+            // Supprimer la partie (GamePlayers et GameMoves seront supprimés par CASCADE)
+            this.db.prepare('DELETE FROM Games WHERE id = ?').run(gameRow.id);
+          }
+        }
+
+        // Appeler le callback de fin de partie pour nettoyer la room en mémoire
+        if (this.onGameEnd) {
+          this.onGameEnd();
         }
       } else if (newState.winner !== null || this.engine.isBoardFull()) {
         // MANCHE TERMINÉE MAIS PAS MATCH : Délai avant prochaine manche
