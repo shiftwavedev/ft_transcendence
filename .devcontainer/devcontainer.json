@@ -46,15 +46,23 @@
     "NODE_ENV": "development",
     "DB_PATH": "/workspace/.data/db.sqlite"
   },
+  "runArgs": [
+    "-p", "3000:3000",
+    "-p", "8000:8000",
+    "-p", "9229:9229",
+    "-p", "51212:51212"
+  ],
   "forwardPorts": [3000, 8000, 9229, 51212],
   "portsAttributes": {
     "3000": {
       "label": "Frontend",
-      "onAutoForward": "notify"
+      "onAutoForward": "notify",
+      "visibility": "public"
     },
     "8000": {
       "label": "Backend",
-      "onAutoForward": "notify"
+      "onAutoForward": "notify",
+      "visibility": "public"
     },
     "9229": {
       "label": "Node Debugger",
