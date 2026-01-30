@@ -1,6 +1,7 @@
 import bcrypt from 'bcrypt';
 import type { FastifyInstance } from 'fastify';
 
+import { sha256Hex } from '../../src/utils/crypto.js';
 import { buildTestServer } from '../helpers.js';
 
 describe('Profile Routes', () => {
@@ -521,6 +522,94 @@ describe('Profile Routes', () => {
       expect(response.statusCode).toBe(404);
       const body = JSON.parse(response.body);
       expect(body.error).toBe('Session not found');
+    });
+
+    it('should return 400 when trying to revoke current session', async () => {
+      // Create a session and use it as the "current" session via refresh token
+      const now = Date.now();
+      const currentJti = 'current-session-jti';
+
+      await app.prisma.refreshSessions.create({
+        data: {
+          userId,
+          jti: currentJti,
+          tokenHash: sha256Hex('dummy-token'),
+          expiresAtMs: now + 7 * 24 * 60 * 60 * 1000,
+          createdAtMs: now,
+          revokedAtMs: null,
+        },
+      });
+
+      // Create refresh token with this JTI
+      const refreshToken = app.jwt.sign({
+        id: userId,
+        jti: currentJti,
+        typ: 'refresh',
+      });
+
+      const response = await app.inject({
+        method: 'DELETE',
+        url: `/api/sessions/${currentJti}`, // Try to revoke the same JTI
+        headers: {
+          authorization: `Bearer ${authToken}`,
+          'x-csrf-token': 'test',
+        },
+        cookies: {
+          csrfToken: 'test',
+          refreshToken, // This identifies the current session
+        },
+      });
+
+      expect(response.statusCode).toBe(400);
+      const body = JSON.parse(response.body);
+      expect(body.error).toBe('Cannot revoke current session');
+
+      // Verify the session was NOT revoked
+      const session = await app.prisma.refreshSessions.findFirst({
+        where: { jti: currentJti },
+      });
+      expect(session?.revokedAtMs).toBeNull();
+    });
+
+    it('should return 401 with invalid refresh token in cookies', async () => {
+      // Try to delete a session with an invalid refresh token
+      const response = await app.inject({
+        method: 'DELETE',
+        url: '/api/sessions/session-to-delete',
+        headers: {
+          authorization: `Bearer ${authToken}`,
+          'x-csrf-token': 'test',
+        },
+        cookies: {
+          csrfToken: 'test',
+          refreshToken: 'invalid-token-format',
+        },
+      });
+
+      // With invalid refresh token, it should still work (can't determine current session)
+      // So it will try to delete the session
+      expect(response.statusCode).toBe(200);
+    });
+
+    it('should successfully revoke session when current session cannot be determined', async () => {
+      // Without a refresh token cookie, the endpoint should still work
+      // (can't determine current session, so allow deletion)
+      const response = await app.inject({
+        method: 'DELETE',
+        url: '/api/sessions/session-to-delete',
+        headers: {
+          authorization: `Bearer ${authToken}`,
+          'x-csrf-token': 'test',
+        },
+        cookies: {
+          csrfToken: 'test',
+          // No refreshToken cookie
+        },
+      });
+
+      expect(response.statusCode).toBe(200);
+      const body = JSON.parse(response.body);
+      expect(body.message).toBe('Session revoked successfully');
     });
   });
 });

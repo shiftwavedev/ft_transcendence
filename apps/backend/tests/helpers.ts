@@ -16,6 +16,7 @@ import { PrismaClient } from '../src/generated/prisma/client.js';
 import { registerStaticPlugin } from '../src/plugins/static.js';
 import { registerAuthRoutes } from '../src/routes/auth.js';
 import { registerAvatarRoutes } from '../src/routes/avatar.js';
+import { registerChatRoutes } from '../src/routes/chat.js';
 import { registerCsrfRoutes } from '../src/routes/csrf.js';
 import { registerFriendsRoutes } from '../src/routes/friends.js';
 import { registerGdprRoutes } from '../src/routes/gdpr.js';
@@ -172,6 +173,7 @@ export async function buildTestServer(): Promise<FastifyInstance> {
   await fastify.register(registerGdprRoutes);
   await fastify.register(registerCsrfRoutes);
   await fastify.register(registerFriendsRoutes);
+  await fastify.register(registerChatRoutes);
   await fastify.register(registerStaticPlugin);
 
   return fastify;
