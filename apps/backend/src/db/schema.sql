@@ -155,5 +155,10 @@ CREATE TABLE IF NOT EXISTS PlayerStats (
     gamesDraw INTEGER NOT NULL DEFAULT 0,
     winStreak INTEGER NOT NULL DEFAULT 0,
     bestWinStreak INTEGER NOT NULL DEFAULT 0,
-    lastPlayedAtMs INTEGER
+    lastPlayedAtMs INTEGER,
+    eloRating INTEGER NOT NULL DEFAULT 1200,
+    peakEloRating INTEGER NOT NULL DEFAULT 1200,
+    level INTEGER NOT NULL DEFAULT 1,
+    experience INTEGER NOT NULL DEFAULT 0
 );
+CREATE INDEX IF NOT EXISTS idx_playerstats_elo ON PlayerStats(eloRating DESC);
