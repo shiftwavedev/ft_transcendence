@@ -51,9 +51,8 @@ export class StatsService {
                     userId,
                     gamesPlayed, gamesWon, gamesLost, gamesDraw,
                     winStreak, bestWinStreak,
-                    eloRating, peakEloRating,
-                    level, experience
-                ) VALUES (?, 0, 0, 0, 0, 0, 0, 1200, 1200, 1, 0)
+                    lastPlayedAtMs
+                ) VALUES (?, 0, 0, 0, 0, 0, 0, NULL)
       `);
       insertStmt.run(userId);
       stats = stmt.get(userId) as PlayerStats;
@@ -113,7 +112,7 @@ export class StatsService {
           INNER JOIN Users u ON u.id = gp.userId
           WHERE gp.gameId = g.id AND gp.userId != ?
           LIMIT 1
-        ) as opponentUsername,
+        ) as opponentUsername
       FROM Games g
       INNER JOIN GamePlayers gp ON gp.gameId = g.id
       WHERE gp.userId = ?                -- Filter games this user played

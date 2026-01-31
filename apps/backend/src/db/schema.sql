@@ -155,5 +155,5 @@ CREATE TABLE IF NOT EXISTS PlayerStats (
     gamesDraw INTEGER NOT NULL DEFAULT 0,
     winStreak INTEGER NOT NULL DEFAULT 0,
     bestWinStreak INTEGER NOT NULL DEFAULT 0,
-    lastPlayedAtMs INTEGER,
+    lastPlayedAtMs INTEGER
 );

@@ -8,7 +8,10 @@ export const PlayerStatsSchema = z.object({
   gamesWon: z.number(),
   gamesLost: z.number(),
   gamesDraw: z.number(),
-  lastPlayedAtMs: z.number(),
+  winStreak: z.number(),
+  bestWinStreak: z.number(),
+  lastPlayedAtMs: z.number().nullable(),
+  winRate: z.number(), // Calculated by backend: (gamesWon / gamesPlayed) * 100
 });
 
 export type PlayerStats = z.infer<typeof PlayerStatsSchema>;
@@ -24,12 +27,14 @@ export const MatchHistoryEntrySchema = z.object({
 
 export type MatchHistoryEntry = z.infer<typeof MatchHistoryEntrySchema>;
 
-export const statResponseSchema = z.object({
+export const statsResponseSchema = z.object({
   statusCode: z.literal(200),
   data: PlayerStatsSchema,
 });
 
 export const matchHistoryResponseSchema = z.object({
   statusCode: z.literal(200),
-  data: z.array(MatchHistoryEntrySchema),
+  data: z.object({
+    history: z.array(MatchHistoryEntrySchema),
+  }),
 });
