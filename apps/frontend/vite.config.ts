@@ -5,7 +5,7 @@ import { defineConfig, loadEnv } from 'vite';
 export default defineConfig(({ mode }) => {
   // Load env variables
   const env = loadEnv(mode, process.cwd(), '');
-  const backendUrl = env.VITE_BACKEND_URL || 'http://100.106.46.88:8000';
+  const backendUrl = env.VITE_API_BASE;
   const backendWsUrl = backendUrl.replace('http://', 'ws://').replace('https://', 'wss://');
 
   return {
