@@ -43,7 +43,7 @@ export async function registerGameRoutes(fastify: FastifyInstance): Promise<void
 
       // Créer la salle via GameManager
       const room = gameManager.createRoom(mode, user.id, visibility, roomName);
-      console.log(request.body);
+      // console.log(request.body);
 
       return reply.send({
         statusCode: 200,
