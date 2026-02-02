@@ -2,10 +2,11 @@ import type { WebSocket } from '@fastify/websocket';
 import type { GameState } from '@ft-transcendence/shared-types';
 import type { Database } from 'better-sqlite3';
 
+export type GameMode = '1v1' | '1v1v1';
 import type { GameEngine } from './GameEngine.js';
+import { StatsService } from './stats.js';
 import { TicTacToe2Players } from './TicTacToe2Players.js';
 import { TicTacToe3Players } from './TicTacToe3Players.js';
-export type GameMode = '1v1' | '1v1v1';
 
 /**
  * Représente un joueur connecté à une salle
@@ -262,83 +263,145 @@ export class GameRoom {
         this.broadcastState('game_end', newState);
 
         // Mettre à jour les statistiques et nettoyer la partie
+        // if (this.db) {
+        //   const winnerId = newState.winner;
+        //   const now = Date.now();
+
+        //   // Récupérer l'ID de la partie
+        //   const gameRow = this.db
+        //     .prepare('SELECT id FROM Games WHERE roomId = ?')
+        //     .get(this.roomId) as { id: number } | undefined;
+
+        //   if (gameRow) {
+        //     // Mettre à jour PlayerStats pour chaque joueur
+        //     const gamePlayers = this.db
+        //       .prepare('SELECT userId FROM GamePlayers WHERE gameId = ?')
+        //       .all(gameRow.id) as { userId: number }[];
+
+        //     for (const { userId: playerId } of gamePlayers) {
+        //       // Vérifier si le joueur a déjà des stats
+        //       const existingStats = this.db
+        //         .prepare('SELECT id FROM PlayerStats WHERE userId = ?')
+        //         .get(playerId) as { id: number } | undefined;
+
+        //       if (!existingStats) {
+        //         // Créer une entrée PlayerStats
+        //         this.db
+        //           .prepare(
+        //             `INSERT INTO PlayerStats (userId, gamesPlayed, gamesWon, gamesLost, gamesDraw, winStreak, bestWinStreak, lastPlayedAtMs)
+        //              VALUES (?, 0, 0, 0, 0, 0, 0, ?)`
+        //           )
+        //           .run(playerId, now);
+        //       }
+
+        //       // Déterminer le résultat pour ce joueur
+        //       if (winnerId === null) {
+        //         // Match nul
+        //         this.db
+        //           .prepare(
+        //             `UPDATE PlayerStats SET
+        //                gamesPlayed = gamesPlayed + 1,
+        //                gamesDraw = gamesDraw + 1,
+        //                winStreak = 0,
+        //                lastPlayedAtMs = ?
+        //              WHERE userId = ?`
+        //           )
+        //           .run(now, playerId);
+        //       } else if (winnerId === playerId) {
+        //         // Victoire
+        //         this.db
+        //           .prepare(
+        //             `UPDATE PlayerStats SET
+        //                gamesPlayed = gamesPlayed + 1,
+        //                gamesWon = gamesWon + 1,
+        //                winStreak = winStreak + 1,
+        //                bestWinStreak = MAX(bestWinStreak, winStreak + 1),
+        //                lastPlayedAtMs = ?
+        //              WHERE userId = ?`
+        //           )
+        //           .run(now, playerId);
+        //       } else {
+        //         // Défaite
+        //         this.db
+        //           .prepare(
+        //             `UPDATE PlayerStats SET
+        //                gamesPlayed = gamesPlayed + 1,
+        //                gamesLost = gamesLost + 1,
+        //                winStreak = 0,
+        //                lastPlayedAtMs = ?
+        //              WHERE userId = ?`
+        //           )
+        //           .run(now, playerId);
+        //       }
+        //     }
+
+        //     // Supprimer la partie (GamePlayers et GameMoves seront supprimés par CASCADE)
+        //     this.db.prepare('DELETE FROM Games WHERE id = ?').run(gameRow.id);
+        //   }
+        // }
         if (this.db) {
           const winnerId = newState.winner;
           const now = Date.now();
 
-          // Récupérer l'ID de la partie
+          // Get the game ID from the database
           const gameRow = this.db
             .prepare('SELECT id FROM Games WHERE roomId = ?')
             .get(this.roomId) as { id: number } | undefined;
 
           if (gameRow) {
-            // Mettre à jour PlayerStats pour chaque joueur
+            // ✅ CHANGE 1: Mark game as 'finished' instead of deleting it
+            // This allows the match history to display completed games
+            this.db
+              .prepare(
+                `UPDATE Games
+                SET status = 'finished',
+                    winnerId = ?,
+                    endedAtMs = ?,
+                    boardState = ?
+                WHERE id = ?`
+              )
+              .run(
+                winnerId, // Save the winner (or NULL for draw)
+                now, // Timestamp when game ended
+                JSON.stringify(newState.board), // Final board state
+                gameRow.id
+              );
+
+            // ✅ CHANGE 2: Use StatsService instead of direct SQL queries
+            // This centralizes stats logic and ensures consistency
+            const statsService = new StatsService(this.db);
+
+            // Get all players who participated in this game
             const gamePlayers = this.db
               .prepare('SELECT userId FROM GamePlayers WHERE gameId = ?')
               .all(gameRow.id) as { userId: number }[];
 
+            // Update stats for each player
             for (const { userId: playerId } of gamePlayers) {
-              // Vérifier si le joueur a déjà des stats
-              const existingStats = this.db
-                .prepare('SELECT id FROM PlayerStats WHERE userId = ?')
-                .get(playerId) as { id: number } | undefined;
+              // Determine the result for this player
+              let result: 'win' | 'loss' | 'draw';
 
-              if (!existingStats) {
-                // Créer une entrée PlayerStats
-                this.db
-                  .prepare(
-                    `INSERT INTO PlayerStats (userId, gamesPlayed, gamesWon, gamesLost, gamesDraw, winStreak, bestWinStreak, lastPlayedAtMs)
-                     VALUES (?, 0, 0, 0, 0, 0, 0, ?)`
-                  )
-                  .run(playerId, now);
-              }
-
-              // Déterminer le résultat pour ce joueur
               if (winnerId === null) {
-                // Match nul
-                this.db
-                  .prepare(
-                    `UPDATE PlayerStats SET
-                       gamesPlayed = gamesPlayed + 1,
-                       gamesDraw = gamesDraw + 1,
-                       winStreak = 0,
-                       lastPlayedAtMs = ?
-                     WHERE userId = ?`
-                  )
-                  .run(now, playerId);
+                // Game ended in a draw
+                result = 'draw';
               } else if (winnerId === playerId) {
-                // Victoire
-                this.db
-                  .prepare(
-                    `UPDATE PlayerStats SET
-                       gamesPlayed = gamesPlayed + 1,
-                       gamesWon = gamesWon + 1,
-                       winStreak = winStreak + 1,
-                       bestWinStreak = MAX(bestWinStreak, winStreak + 1),
-                       lastPlayedAtMs = ?
-                     WHERE userId = ?`
-                  )
-                  .run(now, playerId);
+                // This player won
+                result = 'win';
               } else {
-                // Défaite
-                this.db
-                  .prepare(
-                    `UPDATE PlayerStats SET
-                       gamesPlayed = gamesPlayed + 1,
-                       gamesLost = gamesLost + 1,
-                       winStreak = 0,
-                       lastPlayedAtMs = ?
-                     WHERE userId = ?`
-                  )
-                  .run(now, playerId);
+                // This player lost
+                result = 'loss';
               }
-            }
 
-            // Supprimer la partie (GamePlayers et GameMoves seront supprimés par CASCADE)
-            this.db.prepare('DELETE FROM Games WHERE id = ?').run(gameRow.id);
+              // ✅ Use StatsService to update player statistics
+              // This method handles:
+              // - Creating PlayerStats entry if it doesn't exist
+              // - Incrementing gamesPlayed, gamesWon/Lost/Draw
+              // - Updating win streaks
+              // - Setting lastPlayedAtMs timestamp
+              statsService.updateStatsAfterGame(playerId, result);
+            }
           }
         }
-
         // Appeler le callback de fin de partie pour nettoyer la room en mémoire
         if (this.onGameEnd) {
           this.onGameEnd();
