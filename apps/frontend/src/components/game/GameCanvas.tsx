@@ -9,7 +9,7 @@ interface GameCanvasProps {
   playerIndex?: number;
 }
 
-export function GameCanvas({ roomId, mode, gameState, onCellClick, playerIndex }: GameCanvasProps) {
+export function GameCanvas({ mode, gameState, onCellClick }: GameCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   // Determine grid size based on game mode or game state
@@ -51,7 +51,6 @@ export function GameCanvas({ roomId, mode, gameState, onCellClick, playerIndex }
       return;
     }
 
-    console.log('Clicked cell:', { row, col }, roomId, playerIndex);
     onCellClick(row, col);
   };
 

@@ -95,7 +95,6 @@ export function useGameRoom(options: UseGameRoomOptions): UseGameRoomReturn {
             break;
 
           case 'error':
-            console.error('❌ Game error:', data.payload.message);
             setError(data.payload.message);
             break;
 
