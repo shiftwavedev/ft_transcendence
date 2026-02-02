@@ -12,10 +12,10 @@ import { Button } from '../ui/Button';
 interface GameSelectionModalProps {
   open: boolean;
   userName: string;
-  onSubmit: () => void;
+  onClose: () => void;
 }
 
-export function GameSelectionModal({ open, userName, onSubmit }: GameSelectionModalProps) {
+export function GameSelectionModal({ open, userName, onClose }: GameSelectionModalProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
 
@@ -50,7 +50,7 @@ export function GameSelectionModal({ open, userName, onSubmit }: GameSelectionMo
   return (
     <Modal
       open={open}
-      onSubmit={onSubmit}
+      onClose={onClose}
       aria-labelledby="modal-modal-title"
       aria-describedby="modal-modal-description"
     >
@@ -59,7 +59,14 @@ export function GameSelectionModal({ open, userName, onSubmit }: GameSelectionMo
           {t('pages.home.gameSelection.title')}
         </h3>
 
-        <form className="space-y-6" id="myFormGame">
+        <form
+          className="space-y-6"
+          id="myFormGame"
+          onSubmit={(e) => {
+            e.preventDefault();
+            onCreateGame();
+          }}
+        >
           <fieldset className="border border-gray-200 rounded-lg p-4">
             <legend className="text-sm font-semibold text-gray-700 px-2">
               {t('pages.home.gameSelection.mode.title')}
@@ -143,11 +150,17 @@ export function GameSelectionModal({ open, userName, onSubmit }: GameSelectionMo
           </div>
 
           <div className="pt-4 flex justify-end">
-            {/* <Link to="/game"> */}
-            <Button variant="primary" onClick={() => onCreateGame()} fullWidth>
+            <Button
+              type="button"
+              variant="primary"
+              onClick={(e) => {
+                e.preventDefault();
+                onCreateGame();
+              }}
+              fullWidth
+            >
               {t('pages.home.gameSelection.submit')}
             </Button>
-            {/* </Link> */}
           </div>
         </form>
       </Box>
