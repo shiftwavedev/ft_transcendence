@@ -104,8 +104,8 @@ export const gameClientMessageSchema = z.discriminatedUnion('type', [
   z.object({
     type: z.literal('move'),
     payload: z.object({
-      row: z.number().int().min(0),
-      col: z.number().int().min(0),
+      row: z.number().int().min(0).max(2),
+      col: z.number().int().min(0).max(2),
     }),
   }),
   // Message: Quitter la partie

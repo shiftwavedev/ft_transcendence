@@ -241,6 +241,17 @@ export class GameRoom {
   handleMove(userId: number, row: number, col: number): void {
     if (!this.engine) return;
 
+    if (row < 0 || row > 2 || col < 0 || col > 2) {
+      const player = this.players.get(userId);
+      if (player) {
+        this.sendToPlayer(player.socket, {
+          type: 'error',
+          payload: { message: 'Invalid coordinates' },
+        });
+      }
+      return;
+    }
+
     try {
       const newState = this.engine.makeMove(userId, row, col);
 
