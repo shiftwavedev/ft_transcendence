@@ -296,6 +296,13 @@ export async function registerGameRoutes(fastify: FastifyInstance): Promise<void
         'User joined game room'
       );
 
+      const HEARTBEAT_INTERVAL_MS = 30000;
+      const pingInterval = setInterval(() => {
+        if (socket.readyState === 1) {
+          socket.ping();
+        }
+      }, HEARTBEAT_INTERVAL_MS);
+
       // ======================================================================
       // Étape 5: Gérer les messages entrants du client
       // ======================================================================
@@ -341,6 +348,8 @@ export async function registerGameRoutes(fastify: FastifyInstance): Promise<void
       // ======================================================================
 
       socket.on('close', (): void => {
+        clearInterval(pingInterval);
+
         fastify.log.info(
           { userId: user.id, username: user.username, roomId },
           'User left game room'
@@ -368,6 +377,8 @@ export async function registerGameRoutes(fastify: FastifyInstance): Promise<void
       // ======================================================================
 
       socket.on('error', (error: Error): void => {
+        clearInterval(pingInterval);
+
         fastify.log.error(error, 'WebSocket error in game room');
         gameManager.leaveRoom(roomId, user.id);
       });
