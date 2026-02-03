@@ -450,3 +450,7 @@ pyrightconfig.json
 # Documentation (school)
 !docs/
 docs/en.subject.pdf
+*.pdf
+*.txt
+!readme.md
+*.md
