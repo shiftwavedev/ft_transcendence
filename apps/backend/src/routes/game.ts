@@ -5,6 +5,7 @@ import {
   createGameSchema,
   errorResponseSchema,
   gameClientMessageSchema,
+  roomIdParamSchema,
 } from '@ft-transcendence/shared-types';
 import type { JwtPayload } from '@ft-transcendence/shared-types';
 import type { FastifyInstance } from 'fastify';
@@ -212,149 +213,164 @@ export async function registerGameRoutes(fastify: FastifyInstance): Promise<void
    *
    * 🔴 DÉPENDANCE BD (Frontend): Utilisé par useGame.ts hook
    */
-  fastify.get('/ws/game/:roomId', { websocket: true }, async (socket: WebSocket, request) => {
-    const { roomId } = request.params as { roomId: string };
-
-    // ======================================================================
-    // Étape 1: Authentification JWT via cookie (uses same logic as REST)
-    // ======================================================================
-
-    const user = await authenticateWebSocket(
-      fastify,
-      request.cookies.authToken,
-      request.cookies.refreshToken
-    );
-
-    if (!user) {
-      socket.send(JSON.stringify({ type: 'error', payload: { message: 'Unauthorized' } }));
-      socket.close();
-      return;
-    }
-
-    // ======================================================================
-    // Étape 2: Vérifier que la salle existe
-    // ======================================================================
-
-    const room = gameManager.getRoom(roomId);
-    if (!room) {
-      socket.send(JSON.stringify({ type: 'error', payload: { message: 'Room not found' } }));
-      socket.close();
-      return;
-    }
-
-    // ======================================================================
-    // Étape 3: Ajouter le joueur à la salle
-    // ======================================================================
-
-    const joined = room.addPlayer(socket, user.id, user.username);
-    if (!joined) {
-      socket.send(JSON.stringify({ type: 'error', payload: { message: 'Room is full' } }));
-      socket.close();
-      return;
-    }
-
-    // ======================================================================
-    // Étape 4: Envoyer confirmation de connexion avec état initial
-    // 🔴 DÉPENDANCE YASSINE: room.getState() retourne GameState
-    // ======================================================================
-
-    const state = room.getState();
-    const playerIndex = state?.players.findIndex((p) => p.userId === user.id) ?? -1;
-
-    socket.send(
-      JSON.stringify({
-        type: 'room_joined',
-        payload: {
-          roomId,
-          playerIndex,
-          state,
-        },
-      })
-    );
-
-    // Notifier les autres joueurs qu'un nouveau joueur a rejoint
-    room.broadcast({
-      type: 'player_joined',
-      payload: {
-        userId: user.id,
-        username: user.username,
-        state: room.getState(),
+  fastify.withTypeProvider<ZodTypeProvider>().get(
+    '/ws/game/:roomId',
+    {
+      websocket: true,
+      schema: {
+        params: roomIdParamSchema,
       },
-    });
+    },
+    async (socket: WebSocket, request) => {
+      const { roomId } = request.params;
 
-    fastify.log.info({ userId: user.id, username: user.username, roomId }, 'User joined game room');
+      // ======================================================================
+      // Étape 1: Authentification JWT via cookie (uses same logic as REST)
+      // ======================================================================
 
-    // ======================================================================
-    // Étape 5: Gérer les messages entrants du client
-    // ======================================================================
+      const user = await authenticateWebSocket(
+        fastify,
+        request.cookies.authToken,
+        request.cookies.refreshToken
+      );
 
-    socket.on('message', async (rawData: Buffer | ArrayBuffer | Buffer[]) => {
-      try {
-        // Parser le message JSON
-        const data = JSON.parse(rawData.toString());
-
-        // Valider avec Zod
-        const parsed = gameClientMessageSchema.safeParse(data);
-
-        if (!parsed.success) {
-          socket.send(
-            JSON.stringify({ type: 'error', payload: { message: 'Invalid message format' } })
-          );
-          return;
-        }
-
-        const message = parsed.data;
-
-        // Router selon le type de message
-        switch (message.type) {
-          case 'move':
-            // 🔴 DÉPENDANCE YASSINE: handleMove() utilise GameEngine
-            room.handleMove(user.id, message.payload.row, message.payload.col);
-            break;
-
-          case 'leave':
-            socket.close();
-            break;
-        }
-      } catch (error) {
-        fastify.log.error(error);
-        socket.send(
-          JSON.stringify({ type: 'error', payload: { message: 'Failed to process message' } })
-        );
+      if (!user) {
+        socket.send(JSON.stringify({ type: 'error', payload: { message: 'Unauthorized' } }));
+        socket.close();
+        return;
       }
-    });
 
-    // ======================================================================
-    // Étape 6: Gérer la déconnexion du client
-    // ======================================================================
+      // ======================================================================
+      // Étape 2: Vérifier que la salle existe
+      // ======================================================================
 
-    socket.on('close', (): void => {
-      fastify.log.info({ userId: user.id, username: user.username, roomId }, 'User left game room');
+      const room = gameManager.getRoom(roomId);
+      if (!room) {
+        socket.send(JSON.stringify({ type: 'error', payload: { message: 'Room not found' } }));
+        socket.close();
+        return;
+      }
 
-      // Retirer le joueur de la salle
-      gameManager.leaveRoom(roomId, user.id);
+      // ======================================================================
+      // Étape 3: Ajouter le joueur à la salle
+      // ======================================================================
 
-      // Notifier les autres joueurs
-      const currentRoom = gameManager.getRoom(roomId);
-      if (currentRoom) {
-        currentRoom.broadcast({
-          type: 'player_left',
+      const joined = room.addPlayer(socket, user.id, user.username);
+      if (!joined) {
+        socket.send(JSON.stringify({ type: 'error', payload: { message: 'Room is full' } }));
+        socket.close();
+        return;
+      }
+
+      // ======================================================================
+      // Étape 4: Envoyer confirmation de connexion avec état initial
+      // 🔴 DÉPENDANCE YASSINE: room.getState() retourne GameState
+      // ======================================================================
+
+      const state = room.getState();
+      const playerIndex = state?.players.findIndex((p) => p.userId === user.id) ?? -1;
+
+      socket.send(
+        JSON.stringify({
+          type: 'room_joined',
           payload: {
-            userId: user.id,
-            username: user.username,
-            state: currentRoom.getState(),
+            roomId,
+            playerIndex,
+            state,
           },
-        });
-      }
-    });
+        })
+      );
 
-    // ======================================================================
-    // Étape 7: Gérer les erreurs WebSocket
-    // ======================================================================
+      // Notifier les autres joueurs qu'un nouveau joueur a rejoint
+      room.broadcast({
+        type: 'player_joined',
+        payload: {
+          userId: user.id,
+          username: user.username,
+          state: room.getState(),
+        },
+      });
 
-    socket.on('error', (error: Error): void => {
-      fastify.log.error(error, 'WebSocket error in game room');
-      gameManager.leaveRoom(roomId, user.id);
-    });
-  });
+      fastify.log.info(
+        { userId: user.id, username: user.username, roomId },
+        'User joined game room'
+      );
+
+      // ======================================================================
+      // Étape 5: Gérer les messages entrants du client
+      // ======================================================================
+
+      socket.on('message', async (rawData: Buffer | ArrayBuffer | Buffer[]) => {
+        try {
+          // Parser le message JSON
+          const data = JSON.parse(rawData.toString());
+
+          // Valider avec Zod
+          const parsed = gameClientMessageSchema.safeParse(data);
+
+          if (!parsed.success) {
+            socket.send(
+              JSON.stringify({ type: 'error', payload: { message: 'Invalid message format' } })
+            );
+            return;
+          }
+
+          const message = parsed.data;
+
+          // Router selon le type de message
+          switch (message.type) {
+            case 'move':
+              // 🔴 DÉPENDANCE YASSINE: handleMove() utilise GameEngine
+              room.handleMove(user.id, message.payload.row, message.payload.col);
+              break;
+
+            case 'leave':
+              socket.close();
+              break;
+          }
+        } catch (error) {
+          fastify.log.error(error);
+          socket.send(
+            JSON.stringify({ type: 'error', payload: { message: 'Failed to process message' } })
+          );
+        }
+      });
+
+      // ======================================================================
+      // Étape 6: Gérer la déconnexion du client
+      // ======================================================================
+
+      socket.on('close', (): void => {
+        fastify.log.info(
+          { userId: user.id, username: user.username, roomId },
+          'User left game room'
+        );
+
+        // Retirer le joueur de la salle
+        gameManager.leaveRoom(roomId, user.id);
+
+        // Notifier les autres joueurs
+        const currentRoom = gameManager.getRoom(roomId);
+        if (currentRoom) {
+          currentRoom.broadcast({
+            type: 'player_left',
+            payload: {
+              userId: user.id,
+              username: user.username,
+              state: currentRoom.getState(),
+            },
+          });
+        }
+      });
+
+      // ======================================================================
+      // Étape 7: Gérer les erreurs WebSocket
+      // ======================================================================
+
+      socket.on('error', (error: Error): void => {
+        fastify.log.error(error, 'WebSocket error in game room');
+        gameManager.leaveRoom(roomId, user.id);
+      });
+    }
+  );
 }
