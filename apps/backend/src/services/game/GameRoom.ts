@@ -40,6 +40,7 @@ export class GameRoom {
   private db: Database | null = null;
   private moveNumber: number = 0; // Compteur de coups pour GameMoves
   private onGameEnd: (() => void) | null = null; // Callback appelé quand la partie se termine
+  private isStarting: boolean = false; // Flag to prevent concurrent game start calls
 
   /**
    * Constructeur - Initialise une nouvelle salle de jeu
@@ -129,7 +130,9 @@ export class GameRoom {
         }
       } else {
         // Le jeu n'a pas encore démarré, vérifier si on peut le démarrer
-        if (this.players.size === this.maxPlayers) {
+        // Prevent race condition: only one thread can start the game
+        if (this.players.size === this.maxPlayers && !this.isStarting) {
+          this.isStarting = true;
           this.startGame();
         }
       }
@@ -168,7 +171,9 @@ export class GameRoom {
     }
 
     // Démarrer la partie si tous les joueurs sont présents
-    if (this.players.size === this.maxPlayers) {
+    // Prevent race condition: only one thread can start the game
+    if (this.players.size === this.maxPlayers && !this.isStarting) {
+      this.isStarting = true;
       this.startGame();
     }
 
@@ -197,6 +202,12 @@ export class GameRoom {
    * Démarre la partie une fois que tous les joueurs sont présents
    */
   private startGame(): void {
+    // Double-check: prevent race condition if called simultaneously
+    if (this.engine) {
+      this.isStarting = false;
+      return;
+    }
+
     const playerList = Array.from(this.players.values());
 
     // Créer l'instance du moteur de jeu selon le mode
@@ -230,6 +241,9 @@ export class GameRoom {
 
     // Diffuser l'événement de début de partie
     this.broadcastState('game_start');
+
+    // Reset the flag after game initialization is complete
+    this.isStarting = false;
   }
 
   /**
