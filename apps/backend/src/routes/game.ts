@@ -7,6 +7,83 @@ import { type ZodTypeProvider } from 'fastify-type-provider-zod';
 import { GameManager } from '../services/game/GameManager.js';
 
 /**
+ * @brief Authenticates a WebSocket connection using JWT tokens
+ * @param fastify :: Fastify instance with jwt and database decorators
+ * @param authToken :: Signed authToken cookie value
+ * @param refreshToken :: Optional signed refreshToken cookie value
+ * @returns JwtPayload if authentication successful, null otherwise
+ * @security Uses same authentication logic as REST endpoints (fastify.authenticate) !!
+ */
+async function authenticateWebSocket(
+  fastify: FastifyInstance,
+  authToken: string | undefined,
+  refreshToken: string | undefined
+): Promise<JwtPayload | null> {
+  try {
+    if (!authToken) {
+      return null;
+    }
+
+    const cookieValue = fastify.unsignCookie(authToken);
+    if (!cookieValue.valid || !cookieValue.value) {
+      return null;
+    }
+
+    const payload = fastify.jwt.verify(cookieValue.value) as JwtPayload;
+
+    if (payload.typ !== 'access' || !payload.id) {
+      return null;
+    }
+
+    if (refreshToken) {
+      try {
+        const refreshPayload = fastify.jwt.verify(refreshToken) as {
+          typ?: string;
+          jti?: string;
+          id?: number;
+        };
+
+        if (
+          refreshPayload.typ === 'refresh' &&
+          refreshPayload.jti &&
+          refreshPayload.id === payload.id
+        ) {
+          const now = Date.now();
+          const sessionCheck = fastify.betterSqlite3
+            .prepare(
+              'SELECT id FROM RefreshSessions WHERE jti = ? AND userId = ? AND revokedAtMs IS NULL AND expiresAtMs > ? LIMIT 1'
+            )
+            .get(refreshPayload.jti, payload.id, now) as { id: number } | undefined;
+
+          if (!sessionCheck) {
+            return null;
+          }
+          return payload;
+        }
+      } catch {
+        // Refresh token verification failed, fall through to fallback check
+      }
+    }
+
+    const now = Date.now();
+    const activeSession = fastify.betterSqlite3
+      .prepare(
+        'SELECT id FROM RefreshSessions WHERE userId = ? AND revokedAtMs IS NULL AND expiresAtMs > ? LIMIT 1'
+      )
+      .get(payload.id, now) as { id: number } | undefined;
+
+    if (!activeSession) {
+      return null;
+    }
+
+    return payload;
+  } catch (error) {
+    fastify.log.error({ error }, 'WebSocket authentication error');
+    return null;
+  }
+}
+
+/**
  * Enregistre toutes les routes liées au jeu (REST + WebSocket)
  * @param fastify - Instance Fastify
  */
@@ -104,38 +181,19 @@ export async function registerGameRoutes(fastify: FastifyInstance): Promise<void
    */
   fastify.get('/ws/game/:roomId', { websocket: true }, async (socket: WebSocket, request) => {
     const { roomId } = request.params as { roomId: string };
-    let user: JwtPayload | null = null;
 
     // ======================================================================
-    // Étape 1: Authentification JWT via cookie
+    // Étape 1: Authentification JWT via cookie (uses same logic as REST)
     // ======================================================================
 
-    try {
-      const authToken = request.cookies.authToken;
-      if (!authToken) {
-        socket.send(JSON.stringify({ type: 'error', payload: { message: 'Unauthorized' } }));
-        socket.close();
-        return;
-      }
+    const user = await authenticateWebSocket(
+      fastify,
+      request.cookies.authToken,
+      request.cookies.refreshToken
+    );
 
-      const cookieValue = fastify.unsignCookie(authToken);
-      if (!cookieValue.valid || !cookieValue.value) {
-        socket.send(JSON.stringify({ type: 'error', payload: { message: 'Invalid token' } }));
-        socket.close();
-        return;
-      }
-
-      const payload = fastify.jwt.verify(cookieValue.value) as JwtPayload;
-      if (payload.typ !== 'access') {
-        socket.send(JSON.stringify({ type: 'error', payload: { message: 'Invalid token type' } }));
-        socket.close();
-        return;
-      }
-
-      user = payload;
-    } catch (error) {
-      fastify.log.error(error);
-      socket.send(JSON.stringify({ type: 'error', payload: { message: 'Authentication failed' } }));
+    if (!user) {
+      socket.send(JSON.stringify({ type: 'error', payload: { message: 'Unauthorized' } }));
       socket.close();
       return;
     }
@@ -168,7 +226,7 @@ export async function registerGameRoutes(fastify: FastifyInstance): Promise<void
     // ======================================================================
 
     const state = room.getState();
-    const playerIndex = state?.players.findIndex((p) => p.userId === user!.id) ?? -1;
+    const playerIndex = state?.players.findIndex((p) => p.userId === user.id) ?? -1;
 
     socket.send(
       JSON.stringify({
@@ -218,7 +276,7 @@ export async function registerGameRoutes(fastify: FastifyInstance): Promise<void
         switch (message.type) {
           case 'move':
             // 🔴 DÉPENDANCE YASSINE: handleMove() utilise GameEngine
-            room.handleMove(user!.id, message.payload.row, message.payload.col);
+            room.handleMove(user.id, message.payload.row, message.payload.col);
             break;
 
           case 'leave':
@@ -238,13 +296,10 @@ export async function registerGameRoutes(fastify: FastifyInstance): Promise<void
     // ======================================================================
 
     socket.on('close', (): void => {
-      fastify.log.info(
-        { userId: user!.id, username: user!.username, roomId },
-        'User left game room'
-      );
+      fastify.log.info({ userId: user.id, username: user.username, roomId }, 'User left game room');
 
       // Retirer le joueur de la salle
-      gameManager.leaveRoom(roomId, user!.id);
+      gameManager.leaveRoom(roomId, user.id);
 
       // Notifier les autres joueurs
       const currentRoom = gameManager.getRoom(roomId);
@@ -252,8 +307,8 @@ export async function registerGameRoutes(fastify: FastifyInstance): Promise<void
         currentRoom.broadcast({
           type: 'player_left',
           payload: {
-            userId: user!.id,
-            username: user!.username,
+            userId: user.id,
+            username: user.username,
             state: currentRoom.getState(),
           },
         });
@@ -266,7 +321,7 @@ export async function registerGameRoutes(fastify: FastifyInstance): Promise<void
 
     socket.on('error', (error: Error): void => {
       fastify.log.error(error, 'WebSocket error in game room');
-      gameManager.leaveRoom(roomId, user!.id);
+      gameManager.leaveRoom(roomId, user.id);
     });
   });
 }
