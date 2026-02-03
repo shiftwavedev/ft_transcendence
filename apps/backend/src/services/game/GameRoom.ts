@@ -352,13 +352,12 @@ export class GameRoom {
           }
         }, 3000);
       }
-    } catch (error) {
-      // Coup invalide - notifier uniquement le joueur concerné
+    } catch {
       const player = this.players.get(userId);
       if (player) {
         this.sendToPlayer(player.socket, {
           type: 'error',
-          payload: { message: 'Invalid move: ' + error },
+          payload: { message: 'Invalid move' },
         });
       }
     }
