@@ -144,8 +144,15 @@ export class GameRoom {
 
     // Insérer dans GamePlayers
     if (this.db) {
-      const symbols = ['X', 'O', 'Y'];
-      const symbol = symbols[this.players.size - 1];
+      const symbols = this.mode === '1v1' ? ['X', 'O'] : ['X', 'O', 'Y'];
+      const playerIndex = this.players.size - 1;
+
+      if (playerIndex >= symbols.length) {
+        this.players.delete(userId);
+        throw new Error('Too many players for game mode');
+      }
+
+      const symbol = symbols[playerIndex];
       const gameRow = this.db.prepare('SELECT id FROM Games WHERE roomId = ?').get(this.roomId) as
         | { id: number }
         | undefined;
