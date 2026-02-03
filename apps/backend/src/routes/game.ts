@@ -1,5 +1,11 @@
 import type { WebSocket } from '@fastify/websocket';
-import { createGameSchema, gameClientMessageSchema } from '@ft-transcendence/shared-types';
+import {
+  availableRoomsResponseSchema,
+  createGameResponseSchema,
+  createGameSchema,
+  errorResponseSchema,
+  gameClientMessageSchema,
+} from '@ft-transcendence/shared-types';
 import type { JwtPayload } from '@ft-transcendence/shared-types';
 import type { FastifyInstance } from 'fastify';
 import { type ZodTypeProvider } from 'fastify-type-provider-zod';
@@ -112,6 +118,11 @@ export async function registerGameRoutes(fastify: FastifyInstance): Promise<void
       onRequest: [fastify.authenticate], // Middleware d'authentification
       schema: {
         body: createGameSchema,
+        response: {
+          200: createGameResponseSchema,
+          409: errorResponseSchema,
+          500: errorResponseSchema,
+        },
       },
     },
     async (request, reply) => {
@@ -168,6 +179,11 @@ export async function registerGameRoutes(fastify: FastifyInstance): Promise<void
     '/api/game/rooms',
     {
       onRequest: [fastify.authenticate],
+      schema: {
+        response: {
+          200: availableRoomsResponseSchema,
+        },
+      },
     },
     async (_, reply) => {
       const rooms = gameManager.getAvailableRooms();
