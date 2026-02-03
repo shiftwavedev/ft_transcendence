@@ -258,6 +258,15 @@ const buildServer = () => {
     });
   }
 
+  // Graceful shutdown hook
+  fastify.addHook('onClose', async () => {
+    fastify.log.info('Server is shutting down, closing all connections...');
+    const { GameManager } = await import('./services/game/GameManager.js');
+    const gameManager = GameManager.getInstance();
+    gameManager.shutdown();
+    fastify.log.info('All game connections closed and marked as abandoned');
+  });
+
   return fastify;
 };
 

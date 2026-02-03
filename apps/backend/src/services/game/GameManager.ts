@@ -285,4 +285,29 @@ export class GameManager {
   deleteRoom(roomId: string): void {
     this.rooms.delete(roomId);
   }
+
+  /**
+   * Graceful shutdown: closes all WebSocket connections and marks games as abandoned
+   * Called when the server is shutting down
+   */
+  shutdown(): void {
+    // Close all WebSocket connections in all rooms
+    for (const [, room] of this.rooms) {
+      room.closeAllConnections();
+    }
+
+    // Mark all active games as abandoned in database
+    if (this.db) {
+      try {
+        this.db
+          .prepare("UPDATE Games SET status = 'abandoned' WHERE status IN ('waiting', 'playing')")
+          .run();
+      } catch (error) {
+        console.error('Failed to mark games as abandoned during shutdown:', error);
+      }
+    }
+
+    // Clear all rooms from memory
+    this.rooms.clear();
+  }
 }

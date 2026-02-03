@@ -464,4 +464,28 @@ export class GameRoom {
       socket.send(JSON.stringify(message));
     }
   }
+
+  /**
+   * Closes all WebSocket connections in this room
+   * Used during graceful shutdown
+   */
+  closeAllConnections(): void {
+    for (const [, player] of this.players) {
+      try {
+        if (player.socket.readyState === 1) {
+          // Send shutdown notification before closing
+          player.socket.send(
+            JSON.stringify({
+              type: 'server_shutdown',
+              payload: { message: 'Server is shutting down' },
+            })
+          );
+          player.socket.close(1001, 'Server shutdown'); // 1001 = Going Away
+        }
+      } catch (error) {
+        // Ignore errors when closing connections
+        console.error('Error closing WebSocket connection:', error);
+      }
+    }
+  }
 }
