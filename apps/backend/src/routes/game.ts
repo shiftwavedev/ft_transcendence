@@ -118,19 +118,36 @@ export async function registerGameRoutes(fastify: FastifyInstance): Promise<void
       const user = request.user as JwtPayload;
       const { mode, visibility, roomName } = request.body;
 
-      // Créer la salle via GameManager
-      const room = gameManager.createRoom(mode, user.id, visibility, roomName);
-      // console.log(request.body);
+      try {
+        // Créer la salle via GameManager
+        const room = gameManager.createRoom(mode, user.id, visibility, roomName);
 
-      return reply.send({
-        statusCode: 200,
-        data: {
-          roomId: room.roomId,
-          mode: room.mode,
-          visibility: room.getVisibility(),
-          roomName: room.getRoomName(),
-        },
-      });
+        return reply.send({
+          statusCode: 200,
+          data: {
+            roomId: room.roomId,
+            mode: room.mode,
+            visibility: room.getVisibility(),
+            roomName: room.getRoomName(),
+          },
+        });
+      } catch (error) {
+        // Gérer l'erreur "Room name already taken"
+        if (error instanceof Error && error.message === 'Room name already taken') {
+          return reply.code(409).send({
+            statusCode: 409,
+            error: 'Conflict',
+            message: 'Room name already taken',
+          });
+        }
+        // Autres erreurs
+        fastify.log.error({ error }, 'Failed to create room');
+        return reply.code(500).send({
+          statusCode: 500,
+          error: 'Internal Server Error',
+          message: 'Failed to create room',
+        });
+      }
     }
   );
 

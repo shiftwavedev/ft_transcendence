@@ -112,8 +112,7 @@ CREATE TABLE IF NOT EXISTS Games (
     boardState TEXT,  -- JSON du board final
     createdAtMs INTEGER NOT NULL,
     startedAtMs INTEGER,
-    endedAtMs INTEGER,
-    UNIQUE(roomId, roomName) 
+    endedAtMs INTEGER
 );
 
 -- Table des joueurs par partie

@@ -2,10 +2,12 @@ import type { CreateGame, CreateGameResponse } from '@ft-transcendence/shared-ty
 import Box from '@mui/material/Box';
 import Modal from '@mui/material/Modal';
 import { useMutation } from '@tanstack/react-query';
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 import { useTranslation } from '../../hooks/useTranslation';
 import { api } from '../../lib/api';
+import { ApiError } from '../../lib/apiError';
 import { queryClient } from '../../lib/queryClient';
 import { Button } from '../ui/Button';
 
@@ -18,18 +20,26 @@ interface GameSelectionModalProps {
 export function GameSelectionModal({ open, userName, onClose }: GameSelectionModalProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const submitMutation = useMutation({
     mutationFn: api.createGame,
     onSuccess: (data: CreateGameResponse['data']) => {
+      setErrorMessage(null);
       queryClient.invalidateQueries({ queryKey: ['mode'] });
       sessionStorage.setItem('gameMode', data.mode);
       sessionStorage.setItem('roomName', data.roomName);
       navigate(`/game/${data.roomId}`);
     },
     onError: (error) => {
-      const errorMessage = error instanceof Error ? error.message : 'Failed to create game';
-      console.error(errorMessage);
+      if (error instanceof ApiError && error.status === 409) {
+        const msg = t('pages.home.gameSelection.errors.roomNameTaken');
+        setErrorMessage(Array.isArray(msg) ? msg[0] : msg);
+      } else {
+        const msg = t('pages.home.gameSelection.errors.createFailed');
+        setErrorMessage(Array.isArray(msg) ? msg[0] : msg);
+      }
+      console.error(error);
     },
   });
 
@@ -146,8 +156,15 @@ export function GameSelectionModal({ open, userName, onClose }: GameSelectionMod
               maxLength={50}
               className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
               placeholder={userName}
+              onChange={() => setErrorMessage(null)}
             />
           </div>
+
+          {errorMessage && (
+            <div className="bg-red-50 border border-red-200 rounded-lg p-3">
+              <p className="text-sm text-red-600">{errorMessage}</p>
+            </div>
+          )}
 
           <div className="pt-4 flex justify-end">
             <Button

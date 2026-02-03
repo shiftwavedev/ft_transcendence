@@ -100,12 +100,13 @@ export class GameManager {
   }
 
   /**
-   * Crée une nouvelle salle de jeu ou retourne une salle existante avec le même nom
+   * Crée une nouvelle salle de jeu
    * @param mode - Mode de jeu ('1v1' ou '1v1v1')
    * @param creatorId - ID de l'utilisateur créateur
    * @param visibility - Visibilité de la salle ('public' ou 'private')
    * @param roomName - Nom de la salle
-   * @returns La GameRoom existante ou nouvellement créée
+   * @returns La GameRoom nouvellement créée
+   * @throws Error si le nom est déjà pris (pour rooms publiques uniquement)
    */
   createRoom(
     mode: GameMode,
@@ -113,50 +114,60 @@ export class GameManager {
     visibility: 'public' | 'private',
     roomName: string
   ): GameRoom {
-    // Vérifier si une salle avec ce nom existe déjà en mémoire
-    const existingRoom = this.getRoomByName(roomName);
-    if (existingRoom) {
-      return existingRoom;
-    }
+    // Pour les rooms PUBLIQUES: vérifier que le nom n'est pas déjà pris
+    if (visibility === 'public') {
+      // Vérifier en mémoire
+      const existingRoom = this.getRoomByName(roomName);
+      if (existingRoom && existingRoom.getVisibility() === 'public') {
+        throw new Error('Room name already taken');
+      }
 
-    // Vérifier si une partie ACTIVE avec ce roomName existe dans la BD mais pas en mémoire
-    if (this.db) {
-      const existingGame = this.db
-        .prepare(
-          `SELECT id, roomId, mode FROM Games
-           WHERE roomName = ? AND status IN ('waiting', 'playing')
-           ORDER BY createdAtMs DESC LIMIT 1`
-        )
-        .get(roomName) as { id: number; roomId: string; mode: string } | undefined;
+      // Vérifier en base de données (room en attente ou en cours)
+      if (this.db) {
+        const existingGame = this.db
+          .prepare(
+            `SELECT id FROM Games
+             WHERE roomName = ? AND visibility = 'public' AND status IN ('waiting', 'playing')
+             LIMIT 1`
+          )
+          .get(roomName) as { id: number } | undefined;
 
-      if (existingGame) {
-        // La partie existe et est active - recréer la room en mémoire
-        const room = new GameRoom(
-          existingGame.roomId,
-          existingGame.mode as GameMode,
-          creatorId,
-          visibility,
-          roomName,
-          this.db,
-          () => this.deleteRoom(existingGame.roomId)
-        );
-        this.rooms.set(existingGame.roomId, room);
-        return room;
+        if (existingGame) {
+          throw new Error('Room name already taken');
+        }
       }
     }
+
+    // Pour les rooms PRIVÉES: pas de vérification de nom (roomId unique suffit)
 
     // Créer une nouvelle partie
     const roomId = randomUUID().slice(0, 8).toUpperCase();
     const createdAtMs = Date.now();
 
-    // Insérer dans la table Games
+    // Insérer dans la table Games avec gestion de la race condition
     if (this.db) {
-      this.db
-        .prepare(
-          `INSERT INTO Games (roomId, roomName, mode, visibility, status, createdAtMs)
-           VALUES (?, ?, ?, ?, 'waiting', ?)`
-        )
-        .run(roomId, roomName, mode, visibility, createdAtMs);
+      try {
+        this.db
+          .prepare(
+            `INSERT INTO Games (roomId, roomName, mode, visibility, status, createdAtMs)
+             VALUES (?, ?, ?, ?, 'waiting', ?)`
+          )
+          .run(roomId, roomName, mode, visibility, createdAtMs);
+      } catch (error: unknown) {
+        // Race condition: une autre requête a créé une room publique avec le même nom
+        if (
+          visibility === 'public' &&
+          error &&
+          typeof error === 'object' &&
+          'code' in error &&
+          error.code === 'SQLITE_CONSTRAINT'
+        ) {
+          // Un thread concurrent a créé la room entre la vérification et l'INSERT
+          throw new Error('Room name already taken');
+        }
+        // Pour rooms privées ou autre erreur, propager
+        throw error;
+      }
     }
 
     // Créer la salle avec callback de nettoyage
@@ -206,6 +217,18 @@ export class GameManager {
 
       // Supprimer la salle si elle est vide
       if (room.getPlayerCount() === 0) {
+        // Marquer la game comme abandonnée en BDD pour libérer le nom
+        if (this.db) {
+          try {
+            this.db
+              .prepare('UPDATE Games SET status = ? WHERE roomId = ?')
+              .run('abandoned', roomId);
+          } catch (error) {
+            // Log error but continue cleanup
+            console.error('Failed to mark game as abandoned:', error);
+          }
+        }
+        // Supprimer de la mémoire
         this.rooms.delete(roomId);
       }
     }

@@ -74,6 +74,10 @@ export const en = {
         },
         submit: 'Send',
         roomName: 'Room Name',
+        errors: {
+          roomNameTaken: 'This room name is already taken. Please choose another name.',
+          createFailed: 'Failed to create game room. Please try again.',
+        },
       },
     },
     login: {

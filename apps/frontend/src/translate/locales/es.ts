@@ -74,6 +74,10 @@ export const es = {
         },
         submit: 'Enviar',
         roomName: 'nombre de la habitación',
+        errors: {
+          roomNameTaken: 'Este nombre de sala ya está en uso. Por favor, elige otro nombre.',
+          createFailed: 'Error al crear la sala de juego. Por favor, inténtalo de nuevo.',
+        },
       },
     },
     login: {
