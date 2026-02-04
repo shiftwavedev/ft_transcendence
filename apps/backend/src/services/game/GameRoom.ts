@@ -2,55 +2,55 @@ import type { WebSocket } from '@fastify/websocket';
 import type { GameState } from '@ft-transcendence/shared-types';
 import type { Database } from 'better-sqlite3';
 
+import { GAME_RULES, GAME_TIMING, WS_CLOSE_CODE, WS_READY_STATE } from './constants.js';
 import type { GameEngine } from './GameEngine.js';
 import { TicTacToe2Players } from './TicTacToe2Players.js';
 import { TicTacToe3Players } from './TicTacToe3Players.js';
 export type GameMode = '1v1' | '1v1v1';
 
 /**
- * Représente un joueur connecté à une salle
+ * Represents a player connected to a room
  */
 interface ConnectedPlayer {
-  socket: WebSocket; // Connexion WebSocket du joueur
-  userId: number; // ID unique du joueur
-  username: string; // Nom d'affichage
+  socket: WebSocket;
+  userId: number;
+  username: string;
 }
 
 /**
- * GameRoom - Gère une salle de jeu individuelle
+ * GameRoom - Manages an individual game room
  *
- * Responsabilités:
- * - Gérer les joueurs connectés (ajout, suppression)
- * - Diffuser (broadcast) les messages à tous les joueurs
- * - Communiquer avec le moteur de jeu (GameEngine)
- * - Démarrer et terminer les parties
+ * Responsibilities:
+ * - Manage connected players (add, remove)
+ * - Broadcast messages to all players
+ * - Communicate with game engine
+ * - Start and end games
  */
 export class GameRoom {
   public readonly roomId: string;
   public readonly mode: GameMode;
   public readonly maxPlayers: number;
 
-  // Instance du moteur de jeu (TicTacToe2Players ou TicTacToe3Players)
   private engine: GameEngine | null = null;
-
   private players: Map<number, ConnectedPlayer> = new Map();
   private creatorId: number;
   private visibility: 'public' | 'private';
   private roomName: string;
   private db: Database | null = null;
-  private moveNumber: number = 0; // Compteur de coups pour GameMoves
-  private onGameEnd: (() => void) | null = null; // Callback appelé quand la partie se termine
-  private isStarting: boolean = false; // Flag to prevent concurrent game start calls
+  private moveNumber: number = 0;
+  private onGameEnd: (() => void) | null = null;
+  private isStarting: boolean = false;
 
   /**
-   * Constructeur - Initialise une nouvelle salle de jeu
-   * @param roomId - Identifiant unique de la salle
-   * @param mode - Mode de jeu ('1v1' ou '1v1v1')
-   * @param creatorId - ID de l'utilisateur qui a créé la salle
-   * @param visibility - Visibilité de la salle
-   * @param roomName - Nom de la salle
-   * @param db - Référence à la base de données
-   * @param onGameEnd - Callback appelé quand la partie se termine
+   * Initialize a new game room
+   *
+   * @param roomId - Unique room identifier
+   * @param mode - Game mode ('1v1' or '1v1v1')
+   * @param creatorId - ID of the user who created the room
+   * @param visibility - Room visibility ('public' or 'private')
+   * @param roomName - Display name of the room
+   * @param db - Database reference
+   * @param onGameEnd - Callback invoked when game ends
    */
   constructor(
     roomId: string,
@@ -84,9 +84,10 @@ export class GameRoom {
   }
 
   /**
-   * Récupère les infos d'un joueur depuis la BD (pour vérifier s'il était dans la partie)
-   * @param userId - ID du joueur
-   * @returns Les infos du joueur ou null s'il n'était pas dans la partie
+   * Retrieves player info from database to check if they were in the game
+   *
+   * @param userId - Player ID
+   * @returns Player info or null if not found
    */
   private getPlayerFromDb(userId: number): { symbol: string } | null {
     if (!this.db) return null;
@@ -105,23 +106,20 @@ export class GameRoom {
   }
 
   /**
-   * Ajoute un joueur à la salle (ou le reconnecte s'il était déjà dans la partie)
-   * @param socket - WebSocket du joueur
-   * @param userId - ID du joueur
-   * @param username - Nom du joueur
-   * @returns true si ajouté/reconnecté avec succès, false sinon
+   * Adds a player to the room or reconnects them if they were already in the game
+   *
+   * @param socket - Player's WebSocket connection
+   * @param userId - Player ID
+   * @param username - Player's display name
+   * @returns true if added/reconnected successfully, false otherwise
    */
   addPlayer(socket: WebSocket, userId: number, username: string): boolean {
-    // 1. Vérifier si le joueur est déjà connecté (doublon de connexion)
     if (this.players.has(userId)) return false;
 
-    // 2. Vérifier si c'est une reconnexion (joueur était dans GamePlayers)
     const existingPlayer = this.getPlayerFromDb(userId);
     if (existingPlayer) {
-      // Reconnexion: ajouter le joueur à la Map en mémoire
       this.players.set(userId, { socket, userId, username });
 
-      // Si le jeu est en cours, marquer le joueur comme connecté
       if (this.engine) {
         const state = this.engine.getState();
         const player = state.players.find((p) => p.userId === userId);
@@ -129,8 +127,6 @@ export class GameRoom {
           player.connected = true;
         }
       } else {
-        // Le jeu n'a pas encore démarré, vérifier si on peut le démarrer
-        // Prevent race condition: only one thread can start the game
         if (this.players.size === this.maxPlayers && !this.isStarting) {
           this.isStarting = true;
           this.startGame();
@@ -139,13 +135,10 @@ export class GameRoom {
       return true;
     }
 
-    // 3. Nouveau joueur: vérifier si la salle est pleine
     if (this.players.size >= this.maxPlayers) return false;
 
-    // Ajouter le joueur à la Map en mémoire
     this.players.set(userId, { socket, userId, username });
 
-    // Insérer dans GamePlayers
     if (this.db) {
       const symbols = this.mode === '1v1' ? ['X', 'O'] : ['X', 'O', 'Y'];
       const playerIndex = this.players.size - 1;
@@ -170,8 +163,6 @@ export class GameRoom {
       }
     }
 
-    // Démarrer la partie si tous les joueurs sont présents
-    // Prevent race condition: only one thread can start the game
     if (this.players.size === this.maxPlayers && !this.isStarting) {
       this.isStarting = true;
       this.startGame();
@@ -181,14 +172,13 @@ export class GameRoom {
   }
 
   /**
-   * Retire un joueur de la salle
-   * @param userId - ID du joueur à retirer
+   * Removes a player from the room and marks them as disconnected
+   *
+   * @param userId - ID of the player to remove
    */
   removePlayer(userId: number): void {
     this.players.delete(userId);
 
-    // Marquer le joueur comme déconnecté dans l'état du jeu
-    // 🔴 DÉPENDANCE BD: Utilise GameEngine.getState()
     if (this.engine) {
       const state = this.engine.getState();
       const player = state.players.find((p) => p.userId === userId);
@@ -199,10 +189,9 @@ export class GameRoom {
   }
 
   /**
-   * Démarre la partie une fois que tous les joueurs sont présents
+   * Starts the game once all players are present
    */
   private startGame(): void {
-    // Double-check: prevent race condition if called simultaneously
     if (this.engine) {
       this.isStarting = false;
       return;
@@ -210,7 +199,6 @@ export class GameRoom {
 
     const playerList = Array.from(this.players.values());
 
-    // Créer l'instance du moteur de jeu selon le mode
     if (this.mode === '1v1') {
       this.engine = new TicTacToe2Players(
         playerList[0]!.userId,
@@ -229,7 +217,6 @@ export class GameRoom {
       );
     }
 
-    // Mettre à jour le status de la partie dans la BD
     if (this.db) {
       this.db
         .prepare(
@@ -239,23 +226,29 @@ export class GameRoom {
         .run(Date.now(), this.roomId);
     }
 
-    // Diffuser l'événement de début de partie
     this.broadcastState('game_start');
-
-    // Reset the flag after game initialization is complete
     this.isStarting = false;
   }
 
   /**
-   * Traite un coup d'un joueur
-   * @param userId - ID du joueur qui joue
-   * @param row - Ligne du coup (0-indexed)
-   * @param col - Colonne du coup (0-indexed)
+   * Processes a player's move in the game
+   *
+   * Validates move coordinates, updates game state, persists to database,
+   * checks for winners, handles round transitions, and updates player statistics.
+   *
+   * @param userId - ID of the player making the move
+   * @param row - Row coordinate (0-2 for 3x3 board)
+   * @param col - Column coordinate (0-2 for 3x3 board)
    */
   handleMove(userId: number, row: number, col: number): void {
     if (!this.engine) return;
 
-    if (row < 0 || row > 2 || col < 0 || col > 2) {
+    if (
+      row < 0 ||
+      row > GAME_RULES.MAX_BOARD_INDEX ||
+      col < 0 ||
+      col > GAME_RULES.MAX_BOARD_INDEX
+    ) {
       const player = this.players.get(userId);
       if (player) {
         this.sendToPlayer(player.socket, {
@@ -269,7 +262,6 @@ export class GameRoom {
     try {
       const newState = this.engine.makeMove(userId, row, col);
 
-      // Insérer le coup dans GameMoves
       if (this.db) {
         this.moveNumber++;
         const gameRow = this.db
@@ -286,37 +278,30 @@ export class GameRoom {
         }
       }
 
-      // Diffuser le nouvel état à tous les joueurs
       this.broadcastState('game_update', newState);
 
-      // Vérifier si la partie est terminée
       if (this.engine.isGameOver()) {
         this.broadcastState('game_end', newState);
 
-        // Mettre à jour les statistiques et nettoyer la partie
         if (this.db) {
           const winnerId = newState.winner;
           const now = Date.now();
 
-          // Récupérer l'ID de la partie
           const gameRow = this.db
             .prepare('SELECT id FROM Games WHERE roomId = ?')
             .get(this.roomId) as { id: number } | undefined;
 
           if (gameRow) {
-            // Mettre à jour PlayerStats pour chaque joueur
             const gamePlayers = this.db
               .prepare('SELECT userId FROM GamePlayers WHERE gameId = ?')
               .all(gameRow.id) as { userId: number }[];
 
             for (const { userId: playerId } of gamePlayers) {
-              // Vérifier si le joueur a déjà des stats
               const existingStats = this.db
                 .prepare('SELECT id FROM PlayerStats WHERE userId = ?')
                 .get(playerId) as { id: number } | undefined;
 
               if (!existingStats) {
-                // Créer une entrée PlayerStats
                 this.db
                   .prepare(
                     `INSERT INTO PlayerStats (userId, gamesPlayed, gamesWon, gamesLost, gamesDraw, winStreak, bestWinStreak, lastPlayedAtMs)
@@ -325,9 +310,7 @@ export class GameRoom {
                   .run(playerId, now);
               }
 
-              // Déterminer le résultat pour ce joueur
               if (winnerId === null) {
-                // Match nul
                 this.db
                   .prepare(
                     `UPDATE PlayerStats SET
@@ -339,7 +322,6 @@ export class GameRoom {
                   )
                   .run(now, playerId);
               } else if (winnerId === playerId) {
-                // Victoire
                 this.db
                   .prepare(
                     `UPDATE PlayerStats SET
@@ -352,7 +334,6 @@ export class GameRoom {
                   )
                   .run(now, playerId);
               } else {
-                // Défaite
                 this.db
                   .prepare(
                     `UPDATE PlayerStats SET
@@ -366,23 +347,20 @@ export class GameRoom {
               }
             }
 
-            // Supprimer la partie (GamePlayers et GameMoves seront supprimés par CASCADE)
             this.db.prepare('DELETE FROM Games WHERE id = ?').run(gameRow.id);
           }
         }
 
-        // Appeler le callback de fin de partie pour nettoyer la room en mémoire
         if (this.onGameEnd) {
           this.onGameEnd();
         }
       } else if (newState.winner !== null || this.engine.isBoardFull()) {
-        // MANCHE TERMINÉE MAIS PAS MATCH : Délai avant prochaine manche
         setTimeout(() => {
           if (this.engine && !this.engine.isGameOver()) {
             this.engine.startNextRound();
             this.broadcastState('game_update', this.engine.getState());
           }
-        }, 3000);
+        }, GAME_TIMING.ROUND_DELAY_MS);
       }
     } catch {
       const player = this.players.get(userId);
@@ -396,32 +374,27 @@ export class GameRoom {
   }
 
   /**
-   * Récupère l'état actuel du jeu
-   * @returns L'état du jeu ou null si pas encore démarré
+   * Gets the current game state
    *
-   * 🔴 DÉPENDANCE BD: GameEngine.getState()
+   * @returns Current game state or null if game not started
    */
   getState(): GameState | null {
     return this.engine?.getState() ?? null;
   }
 
-  /**
-   * Retourne le nombre de joueurs actuellement connectés
-   */
   getPlayerCount(): number {
     return this.players.size;
   }
 
-  /**
-   * Vérifie si la salle attend encore des joueurs
-   */
   isWaitingForPlayers(): boolean {
     return this.players.size < this.maxPlayers;
   }
 
   /**
-   * Diffuse l'état du jeu à tous les joueurs connectés
-   * @param eventType - Type d'événement ('game_start', 'game_update', 'game_end')
+   * Broadcasts game state to all connected players
+   *
+   * @param eventType - Event type ('game_start', 'game_update', 'game_end')
+   * @param state - Optional game state to broadcast (uses current state if not provided)
    */
   private broadcastState(eventType: string, state?: GameState): void {
     const message = {
@@ -434,33 +407,34 @@ export class GameRoom {
 
     const data = JSON.stringify(message);
     for (const [, player] of this.players) {
-      if (player.socket.readyState === 1) {
-        // 1 = OPEN
+      if (player.socket.readyState === WS_READY_STATE.OPEN) {
         player.socket.send(data);
       }
     }
   }
 
   /**
-   * Diffuse un message personnalisé à tous les joueurs
-   * @param message - Objet message à envoyer
+   * Broadcasts a custom message to all players
+   *
+   * @param message - Message object to send
    */
   broadcast(message: object): void {
     const data = JSON.stringify(message);
     for (const [, player] of this.players) {
-      if (player.socket.readyState === 1) {
+      if (player.socket.readyState === WS_READY_STATE.OPEN) {
         player.socket.send(data);
       }
     }
   }
 
   /**
-   * Envoie un message à un joueur spécifique
-   * @param socket - WebSocket du joueur
-   * @param message - Objet message à envoyer
+   * Sends a message to a specific player
+   *
+   * @param socket - Player's WebSocket connection
+   * @param message - Message object to send
    */
   private sendToPlayer(socket: WebSocket, message: object): void {
-    if (socket.readyState === 1) {
+    if (socket.readyState === WS_READY_STATE.OPEN) {
       socket.send(JSON.stringify(message));
     }
   }
@@ -472,18 +446,16 @@ export class GameRoom {
   closeAllConnections(): void {
     for (const [, player] of this.players) {
       try {
-        if (player.socket.readyState === 1) {
-          // Send shutdown notification before closing
+        if (player.socket.readyState === WS_READY_STATE.OPEN) {
           player.socket.send(
             JSON.stringify({
               type: 'server_shutdown',
               payload: { message: 'Server is shutting down' },
             })
           );
-          player.socket.close(1001, 'Server shutdown'); // 1001 = Going Away
+          player.socket.close(WS_CLOSE_CODE.GOING_AWAY, 'Server shutdown');
         }
       } catch (error) {
-        // Ignore errors when closing connections
         console.error('Error closing WebSocket connection:', error);
       }
     }

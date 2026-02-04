@@ -11,15 +11,18 @@ import type { JwtPayload } from '@ft-transcendence/shared-types';
 import type { FastifyInstance } from 'fastify';
 import { type ZodTypeProvider } from 'fastify-type-provider-zod';
 
+import { GAME_TIMING, WS_READY_STATE } from '../services/game/constants.js';
 import { GameManager } from '../services/game/GameManager.js';
 
 /**
- * @brief Authenticates a WebSocket connection using JWT tokens
- * @param fastify :: Fastify instance with jwt and database decorators
- * @param authToken :: Signed authToken cookie value
- * @param refreshToken :: Optional signed refreshToken cookie value
+ * Authenticates a WebSocket connection using JWT tokens
+ *
+ * Uses same authentication logic as REST endpoints (fastify.authenticate)
+ *
+ * @param fastify - Fastify instance with jwt and database decorators
+ * @param authToken - Signed authToken cookie value
+ * @param refreshToken - Optional signed refreshToken cookie value
  * @returns JwtPayload if authentication successful, null otherwise
- * @security Uses same authentication logic as REST endpoints (fastify.authenticate) !!
  */
 async function authenticateWebSocket(
   fastify: FastifyInstance,
@@ -95,20 +98,16 @@ async function authenticateWebSocket(
  * @param fastify - Instance Fastify
  */
 export async function registerGameRoutes(fastify: FastifyInstance): Promise<void> {
-  // Récupérer l'instance singleton du gestionnaire de salles
+  // Get singleton instance of game manager
   const gameManager = GameManager.getInstance();
 
-  // Initialiser la référence à la base de données
+  // Initialize database reference
   gameManager.setDatabase(fastify.betterSqlite3);
 
-  // ==========================================================================
-  // REST API - POST /api/game/create
-  // ==========================================================================
-
   /**
-   * Endpoint REST: Créer une nouvelle partie
+   * REST Endpoint: Create a new game
    *
-   * Nécessite authentification JWT
+   * Requires JWT authentication
    *
    * Body: { mode: '1v1' | '1v1v1' }
    * Response: { statusCode: 200, data: { roomId: string, mode: string } }
@@ -116,7 +115,7 @@ export async function registerGameRoutes(fastify: FastifyInstance): Promise<void
   fastify.withTypeProvider<ZodTypeProvider>().post(
     '/api/game/create',
     {
-      onRequest: [fastify.authenticate], // Middleware d'authentification
+      onRequest: [fastify.authenticate],
       schema: {
         body: createGameSchema,
         response: {
@@ -131,7 +130,7 @@ export async function registerGameRoutes(fastify: FastifyInstance): Promise<void
       const { mode, visibility, roomName } = request.body;
 
       try {
-        // Créer la salle via GameManager
+        // Create room via GameManager
         const room = gameManager.createRoom(mode, user.id, visibility, roomName);
 
         return reply.send({
@@ -144,7 +143,7 @@ export async function registerGameRoutes(fastify: FastifyInstance): Promise<void
           },
         });
       } catch (error) {
-        // Gérer l'erreur "Room name already taken"
+        // Handle "Room name already taken" error
         if (error instanceof Error && error.message === 'Room name already taken') {
           return reply.code(409).send({
             statusCode: 409,
@@ -162,10 +161,6 @@ export async function registerGameRoutes(fastify: FastifyInstance): Promise<void
       }
     }
   );
-
-  // ==========================================================================
-  // REST API - GET /api/game/rooms
-  // ==========================================================================
 
   /**
    * Endpoint REST: Lister les salles disponibles
@@ -196,10 +191,6 @@ export async function registerGameRoutes(fastify: FastifyInstance): Promise<void
     }
   );
 
-  // ==========================================================================
-  // WebSocket - GET /ws/game/:roomId
-  // ==========================================================================
-
   /**
    * Endpoint WebSocket: Connexion à une salle de jeu
    *
@@ -225,7 +216,7 @@ export async function registerGameRoutes(fastify: FastifyInstance): Promise<void
       const { roomId } = request.params;
 
       // ======================================================================
-      // Étape 1: Authentification JWT via cookie (uses same logic as REST)
+      // Step 1: JWT Authentication via cookie (uses same logic as REST)
       // ======================================================================
 
       const user = await authenticateWebSocket(
@@ -241,7 +232,7 @@ export async function registerGameRoutes(fastify: FastifyInstance): Promise<void
       }
 
       // ======================================================================
-      // Étape 2: Vérifier que la salle existe
+      // Step 2: Verify room exists
       // ======================================================================
 
       const room = gameManager.getRoom(roomId);
@@ -252,7 +243,7 @@ export async function registerGameRoutes(fastify: FastifyInstance): Promise<void
       }
 
       // ======================================================================
-      // Étape 3: Ajouter le joueur à la salle
+      // Step 3: Add player to room
       // ======================================================================
 
       const joined = room.addPlayer(socket, user.id, user.username);
@@ -263,8 +254,7 @@ export async function registerGameRoutes(fastify: FastifyInstance): Promise<void
       }
 
       // ======================================================================
-      // Étape 4: Envoyer confirmation de connexion avec état initial
-      // 🔴 DÉPENDANCE YASSINE: room.getState() retourne GameState
+      // Step 4: Send connection confirmation with initial state
       // ======================================================================
 
       const state = room.getState();
@@ -281,7 +271,7 @@ export async function registerGameRoutes(fastify: FastifyInstance): Promise<void
         })
       );
 
-      // Notifier les autres joueurs qu'un nouveau joueur a rejoint
+      // Notify other players that a new player has joined
       room.broadcast({
         type: 'player_joined',
         payload: {
@@ -296,23 +286,22 @@ export async function registerGameRoutes(fastify: FastifyInstance): Promise<void
         'User joined game room'
       );
 
-      const HEARTBEAT_INTERVAL_MS = 30000;
       const pingInterval = setInterval(() => {
-        if (socket.readyState === 1) {
+        if (socket.readyState === WS_READY_STATE.OPEN) {
           socket.ping();
         }
-      }, HEARTBEAT_INTERVAL_MS);
+      }, GAME_TIMING.HEARTBEAT_INTERVAL_MS);
 
       // ======================================================================
-      // Étape 5: Gérer les messages entrants du client
+      // Step 5: Handle incoming client messages
       // ======================================================================
 
       socket.on('message', async (rawData: Buffer | ArrayBuffer | Buffer[]) => {
         try {
-          // Parser le message JSON
+          // Parse JSON message
           const data = JSON.parse(rawData.toString());
 
-          // Valider avec Zod
+          // Validate with Zod
           const parsed = gameClientMessageSchema.safeParse(data);
 
           if (!parsed.success) {
@@ -324,10 +313,9 @@ export async function registerGameRoutes(fastify: FastifyInstance): Promise<void
 
           const message = parsed.data;
 
-          // Router selon le type de message
+          // Route based on message type
           switch (message.type) {
             case 'move':
-              // 🔴 DÉPENDANCE YASSINE: handleMove() utilise GameEngine
               room.handleMove(user.id, message.payload.row, message.payload.col);
               break;
 
@@ -344,7 +332,7 @@ export async function registerGameRoutes(fastify: FastifyInstance): Promise<void
       });
 
       // ======================================================================
-      // Étape 6: Gérer la déconnexion du client
+      // Step 6: Handle client disconnection
       // ======================================================================
 
       socket.on('close', (): void => {
@@ -355,10 +343,10 @@ export async function registerGameRoutes(fastify: FastifyInstance): Promise<void
           'User left game room'
         );
 
-        // Retirer le joueur de la salle
+        // Remove player from room
         gameManager.leaveRoom(roomId, user.id);
 
-        // Notifier les autres joueurs
+        // Notify other players
         const currentRoom = gameManager.getRoom(roomId);
         if (currentRoom) {
           currentRoom.broadcast({
@@ -373,7 +361,7 @@ export async function registerGameRoutes(fastify: FastifyInstance): Promise<void
       });
 
       // ======================================================================
-      // Étape 7: Gérer les erreurs WebSocket
+      // Step 7: Handle WebSocket errors
       // ======================================================================
 
       socket.on('error', (error: Error): void => {

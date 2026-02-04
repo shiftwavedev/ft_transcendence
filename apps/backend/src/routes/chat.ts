@@ -8,6 +8,7 @@ import {
 import type { FastifyInstance } from 'fastify';
 import type { ZodTypeProvider } from 'fastify-type-provider-zod';
 
+import { WS_READY_STATE } from '../services/game/constants.js';
 import { encrypt, decryptMessage } from '../utils/crypto.js';
 
 import { getAvatarUrl } from './avatar.js';
@@ -15,7 +16,7 @@ import { getAvatarUrl } from './avatar.js';
 interface MessageRow {
   id: number;
   senderId: number;
-  content: string; // ou text
+  content: string;
   createdAtMs: number;
   username: string;
   avatar: string | null;
@@ -36,8 +37,7 @@ const connectedClients: Map<WebSocket, ConnectedClient> = new Map();
 function broadcast(message: object, excludeSocket?: WebSocket): void {
   const data = JSON.stringify(message);
   for (const [socket] of connectedClients) {
-    if (socket !== excludeSocket && socket.readyState === 1) {
-      // 1 = OPEN
+    if (socket !== excludeSocket && socket.readyState === WS_READY_STATE.OPEN) {
       socket.send(data);
     }
   }
@@ -49,7 +49,7 @@ function broadcast(message: object, excludeSocket?: WebSocket): void {
 function broadcastAll(message: object): void {
   const data = JSON.stringify(message);
   for (const [socket] of connectedClients) {
-    if (socket.readyState === 1) {
+    if (socket.readyState === WS_READY_STATE.OPEN) {
       socket.send(data);
     }
   }
