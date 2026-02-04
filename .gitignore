@@ -1,4 +1,3 @@
-
 ### Linux ###
 *~
 
@@ -447,10 +446,13 @@ poetry.toml
 # LSP config files
 pyrightconfig.json
 
-# Documentation (school)
+# Documentation (school and others)
 !docs/
 docs/en.subject.pdf
 *.pdf
 *.txt
 !readme.md
 *.md
+
+# IA files
+claude.md
