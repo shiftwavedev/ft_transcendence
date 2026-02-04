@@ -265,6 +265,7 @@ export async function registerGameRoutes(fastify: FastifyInstance): Promise<void
           type: 'room_joined',
           payload: {
             roomId,
+            roomName: room.getRoomName(),
             playerIndex,
             state,
           },
