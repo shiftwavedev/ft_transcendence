@@ -107,7 +107,7 @@ export function useChat(options: UseChatOptions = {}): UseChatReturn {
       setStatus('error');
       setError('Connection error');
     };
-  }, [loadHistory, isAuthenticated]);
+  }, [loadHistory]);
 
   // Send message
   const sendMessage = useCallback((content: string) => {
@@ -128,6 +128,15 @@ export function useChat(options: UseChatOptions = {}): UseChatReturn {
 
   // Connect on mount, cleanup on unmount
   useEffect(() => {
+    if (!isAuthenticated) return;
+
+    if (
+      socketRef.current?.readyState === WebSocket.OPEN ||
+      socketRef.current?.readyState === WebSocket.CONNECTING
+    ) {
+      return;
+    }
+
     connect();
 
     return () => {
@@ -135,10 +144,11 @@ export function useChat(options: UseChatOptions = {}): UseChatReturn {
         clearTimeout(reconnectTimeoutRef.current);
       }
       if (socketRef.current) {
-        console.log('🔌 Closing WebSocket connection'); // ← AÑADIR
+        socketRef.current.close();
+        socketRef.current = null;
       }
     };
-  }, [connect]);
+  }, [isAuthenticated, connect]);
 
   return {
     messages,

@@ -12,6 +12,40 @@ export const en = {
     myProfile: 'Profile',
   },
   pages: {
+    game: {
+      title: 'ft_transcendence',
+      welcome: 'Welcome',
+      loading: 'Loading...',
+      subtitle: 'Play Tic-Tac-Toe',
+      player: 'Player',
+      status: {
+        connecting: 'Connecting...',
+        waitingForPlayers: 'Waiting for players... ({current}/{max})',
+        turn: 'Turn: {username}',
+        roundFinished: 'Round Finished!',
+        youWinRound: 'You win the round!',
+        playerWinsRound: '{username} wins the round!',
+        nextRound: 'Next round starting soon...',
+        matchFinished: '🎉 Match Finished!',
+        error: 'Error: {message}',
+      },
+      scoreboard: {
+        title: 'Scores (BO3)',
+        wait: 'Wait',
+        symbol: 'Symbol:',
+      },
+      statistics: {
+        title: 'Game Stats',
+        movesPlayed: 'Moves Played',
+        timeElapsed: 'Time Elapsed',
+        liveAnalysis: 'Live Analysis',
+        matchInProgress: 'Match in progress.',
+        tacticsEvolving: 'Tactics are evolving!',
+        earlyGame: 'Early game phase.',
+        matchComplete: 'Match Complete',
+        finalDuration: 'Final Duration: {time}',
+      },
+    },
     home: {
       title: 'ft_transcendence',
       welcome: 'Welcome',
@@ -26,6 +60,25 @@ export const en = {
       returningPlayer: 'Returning Player?',
       returningPlayerDesc: 'Sign in to continue your journey',
       signIn: 'Sign In',
+      gameSelection: {
+        title: 'Game Settings',
+        mode: {
+          title: 'Game Mode',
+          oneVsOne: '1 vs 1',
+          battleRoyale: '1 vs 1 vs 1',
+        },
+        visibility: {
+          title: 'Visibility',
+          private: 'Private',
+          public: 'Public',
+        },
+        submit: 'Send',
+        roomName: 'Room Name',
+        errors: {
+          roomNameTaken: 'This room name is already taken. Please choose another name.',
+          createFailed: 'Failed to create game room. Please try again.',
+        },
+      },
     },
     login: {
       title: 'Welcome back',

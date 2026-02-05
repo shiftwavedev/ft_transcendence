@@ -12,6 +12,40 @@ export const es = {
     myProfile: 'Perfil',
   },
   pages: {
+    game: {
+      title: 'ft_transcendence',
+      welcome: 'Bienvenido',
+      loading: 'Cargando...',
+      subtitle: 'Jugar Tic-Tac-Toe',
+      player: 'Jugador',
+      status: {
+        connecting: 'Conectando...',
+        waitingForPlayers: 'Esperando jugadores... ({current}/{max})',
+        turn: 'Turno: {username}',
+        roundFinished: '¡Ronda Terminada!',
+        youWinRound: '¡Ganaste la ronda!',
+        playerWinsRound: '¡{username} gana la ronda!',
+        nextRound: 'La siguiente ronda comienza pronto...',
+        matchFinished: '🎉 ¡Partido Terminado!',
+        error: 'Error: {message}',
+      },
+      scoreboard: {
+        title: 'Puntuación (BO3)',
+        wait: 'Espera',
+        symbol: 'Símbolo:',
+      },
+      statistics: {
+        title: 'Estadísticas',
+        movesPlayed: 'Movimientos jugados',
+        timeElapsed: 'Tiempo transcurrido',
+        liveAnalysis: 'Análisis en vivo',
+        matchInProgress: 'Partido en curso.',
+        tacticsEvolving: '¡Las tácticas están evolucionando!',
+        earlyGame: 'Fase temprana del juego.',
+        matchComplete: 'Partido Completo',
+        finalDuration: 'Duración Final: {time}',
+      },
+    },
     home: {
       title: 'ft_transcendence',
       welcome: 'Bienvenido',
@@ -26,6 +60,25 @@ export const es = {
       returningPlayer: '¿Jugador que regresa?',
       returningPlayerDesc: 'Inicia sesión para continuar tu viaje',
       signIn: 'Iniciar Sesión',
+      gameSelection: {
+        title: 'Configuración de la partida',
+        mode: {
+          title: 'Modo de juego',
+          oneVsOne: '1 contra 1',
+          battleRoyale: '1 contra 1 contra 1',
+        },
+        visibility: {
+          title: 'Visibilidad',
+          private: 'Privada',
+          public: 'Pública',
+        },
+        submit: 'Enviar',
+        roomName: 'nombre de la habitación',
+        errors: {
+          roomNameTaken: 'Este nombre de sala ya está en uso. Por favor, elige otro nombre.',
+          createFailed: 'Error al crear la sala de juego. Por favor, inténtalo de nuevo.',
+        },
+      },
     },
     login: {
       title: 'Bienvenido de nuevo',

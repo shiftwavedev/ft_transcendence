@@ -6,3 +6,4 @@ export { PrivacyPolicyPage } from './PrivacyPolicyPage';
 export { SettingsPage } from './SettingsPage';
 export { RegisterPage } from './RegisterPage';
 export { ProfilePage } from './ProfilePage';
+export { GamePage } from './GamePage.tsx';
