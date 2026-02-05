@@ -12,3 +12,4 @@ export * from './schemas/avatar.js';
 export * from './schemas/friends.js';
 export * from './schemas/publicProfil.js';
 export * from './schemas/chat.js';
+export * from './schemas/game.js';

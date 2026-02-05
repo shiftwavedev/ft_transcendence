@@ -1,4 +1,9 @@
-import type { RegisterInfos, UserProfile } from '@ft-transcendence/shared-types';
+import type {
+  RegisterInfos,
+  UserProfile,
+  CreateGame,
+  CreateGameResponse,
+} from '@ft-transcendence/shared-types';
 import {
   avatarDeleteResponseSchema,
   avatarUploadResponseSchema,
@@ -12,10 +17,12 @@ import {
   userProfileSchema,
   publicProfileResponseSchema,
   friendsListResponseSchema,
+  createGameResponseSchema,
   // pendingRequestsResponseSchema,
 } from '@ft-transcendence/shared-types';
 
 import { ApiError, fetchValidated } from './apiError';
+// import { settings } from 'node:cluster';
 
 const API_BASE = import.meta.env.VITE_API_BASE || '';
 
@@ -429,6 +436,25 @@ export const api = {
         credentials: 'include',
       }
     );
+    return response.data;
+  },
+
+  /**
+   * Create a new game room
+   */
+  createGame: async (data: CreateGame): Promise<CreateGameResponse['data']> => {
+    const csrfToken = await getOrFetchCsrfToken();
+
+    const response = await fetchValidated(`${API_BASE}/api/game/create`, createGameResponseSchema, {
+      method: 'POST',
+      credentials: 'include',
+      headers: {
+        'Content-Type': 'application/json',
+        ...(csrfToken && { 'X-CSRF-Token': csrfToken }),
+      },
+      body: JSON.stringify(data),
+    });
+
     return response.data;
   },
 };

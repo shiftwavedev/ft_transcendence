@@ -2,6 +2,7 @@ import { createBrowserRouter, RouterProvider } from 'react-router-dom';
 
 import { ProtectedRoute, RootLayout } from './components/layout';
 import { AboutPage } from './pages/AboutPage';
+import { GamePage } from './pages/GamePage';
 import { HomePage } from './pages/HomePage.tsx';
 import { LoginPage } from './pages/LoginPage';
 import { NotFoundPage } from './pages/NotFoundPage';
@@ -29,6 +30,10 @@ export const router = createBrowserRouter([
       {
         path: 'register',
         element: <RegisterPage />,
+      },
+      {
+        path: 'game/:roomId',
+        element: <GamePage />,
       },
       {
         path: 'about',

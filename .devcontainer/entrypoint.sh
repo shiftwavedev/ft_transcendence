@@ -7,7 +7,7 @@ echo "Devcontainer: post-create script started"
 if ! command -v pnpm >/dev/null 2>&1; then
   echo "Activating corepack & preparing pnpm..."
   corepack enable || true
-  corepack prepare pnpm@10.28.0 --activate || true
+  corepack prepare pnpm@10.28.2 --activate || true
 fi
 
 echo "Installing project dependencies (pnpm workspace)..."
