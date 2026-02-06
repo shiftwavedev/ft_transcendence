@@ -308,12 +308,14 @@ describe('Chat Routes', () => {
         'Message three with emojis 🎉🎊',
       ];
 
+      // Create messages with incrementing timestamps to ensure correct ordering
+      let baseTimestamp = Date.now();
       for (const text of plaintexts) {
         await app.prisma.messages.create({
           data: {
             senderId: userId,
             content: encrypt(text),
-            createdAtMs: Date.now(),
+            createdAtMs: baseTimestamp++,
           },
         });
       }
