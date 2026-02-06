@@ -221,27 +221,42 @@ export function ProfilePage() {
 // Stats Overview Component
 // ============================================================================
 function StatsOverview({ stats }: { stats: PlayerStats }) {
+  const { t } = useTranslation();
+
   return (
     <Card className="w-full">
-      <h2 className="text-2xl font-bold mb-6 text-gray-800 border-b pb-2">Statistics</h2>
-
+      <h2 className="text-2xl font-bold mb-6 text-gray-800 border-b pb-2">
+        {t('userProfile.stats.title')}
+      </h2>
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         {/* Games Played */}
-        <StatCard label="Games Played" value={stats.gamesPlayed} icon="🎮" />
-
+        <StatCard
+          label={String(t('userProfile.stats.gamesPlayed'))}
+          value={stats.gamesPlayed}
+          icon="🎮"
+        />
         {/* Games Won */}
-        <StatCard label="Games Won" value={stats.gamesWon} icon="🏆" />
-
+        <StatCard
+          label={String(t('userProfile.stats.gamesWon'))}
+          value={stats.gamesWon}
+          icon="🏆"
+        />
         {/* Games Lost */}
-        <StatCard label="Games Lost" value={stats.gamesLost} icon="💔" />
-
+        <StatCard
+          label={String(t('userProfile.stats.gamesLost'))}
+          value={stats.gamesLost}
+          icon="💔"
+        />
         {/* Games Drawn */}
-        <StatCard label="Games Drawn" value={stats.gamesDraw} icon="🤝" />
+        <StatCard
+          label={String(t('userProfile.stats.gamesDrawn'))}
+          value={stats.gamesDraw}
+          icon="🤝"
+        />
       </div>
-
       {/* Win Rate */}
       <div className="mt-6 text-center">
-        <p className="text-gray-600">Win Rate</p>
+        <p className="text-gray-600">{t('userProfile.stats.winRate')}</p>
         <p className="text-4xl font-bold">{stats.winRate?.toFixed(1)}%</p>
       </div>
     </Card>
@@ -273,6 +288,7 @@ function StatCard({
 // Match History Table Component
 // ============================================================================
 function MatchHistoryTable({ history }: { history: MatchHistoryEntry[] }) {
+  const { t } = useTranslation();
   const formatDate = (ms: number) => {
     return new Date(ms).toLocaleDateString('en-US', {
       month: 'short',
@@ -284,20 +300,26 @@ function MatchHistoryTable({ history }: { history: MatchHistoryEntry[] }) {
 
   return (
     <Card className="w-full">
-      <h2 className="text-2xl font-bold mb-6 text-gray-800 border-b pb-2">Match History</h2>
+      <h2 className="text-2xl font-bold mb-6 text-gray-800 border-b pb-2">
+        {t('userProfile.matchHistory.title')}
+      </h2>
 
       {history.length === 0 ? (
-        <p className="text-gray-500 text-center py-8">No matches played yet</p>
+        <p className="text-gray-500 text-center py-8">{t('userProfile.matchHistory.noMatches')}</p>
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full">
             <thead>
               <tr className="border-b">
-                <th className="text-left py-2 px-4">Date</th>
-                <th className="text-left py-2 px-4">Room</th>
-                <th className="text-left py-2 px-4">Opponent</th>
-                <th className="text-left py-2 px-4">Mode</th>
-                <th className="text-left py-2 px-4">Result</th>
+                <th className="text-left py-2 px-4">{t('userProfile.matchHistory.table.date')}</th>
+                <th className="text-left py-2 px-4">{t('userProfile.matchHistory.table.room')}</th>
+                <th className="text-left py-2 px-4">
+                  {t('userProfile.matchHistory.table.opponent')}
+                </th>
+                <th className="text-left py-2 px-4">{t('userProfile.matchHistory.table.mode')}</th>
+                <th className="text-left py-2 px-4">
+                  {t('userProfile.matchHistory.table.result')}
+                </th>
               </tr>
             </thead>
             <tbody>
