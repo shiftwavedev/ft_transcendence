@@ -20,6 +20,10 @@ model Users {
   FriendshipsRequested Friendships[]     @relation("Requester")
   FriendshipsReceived  Friendships[]     @relation("Addressee")
   Messages             Messages[]
+  GamesWon             Games[]           @relation("GameWinner")
+  GamePlayers          GamePlayers[]
+  GameMoves            GameMoves[]
+  PlayerStats          PlayerStats?
 }
 
 model RefreshSessions {
@@ -80,4 +84,78 @@ model Messages {
   sender Users @relation(fields: [senderId], references: [id], onDelete: Cascade, onUpdate: NoAction)
 
   @@index([createdAtMs(sort: Desc)], name: "idx_messages_created")
+}
+
+// Games table: stores game rooms and state
+// mode: '1v1' | '1v1v1'
+// visibility: 'public' | 'private'
+// status: 'waiting' | 'playing' | 'finished' | 'abandoned'
+model Games {
+  id          Int           @id @default(autoincrement())
+  roomId      String        @unique
+  roomName    String
+  mode        String        // '1v1' | '1v1v1'
+  visibility  String        @default("public") // 'public' | 'private'
+  status      String        @default("waiting") // 'waiting' | 'playing' | 'finished' | 'abandoned'
+  winnerId    Int?
+  boardState  String?       // JSON string of final board state
+  createdAtMs Int
+  startedAtMs Int?
+  endedAtMs   Int?
+
+  winner  Users?        @relation("GameWinner", fields: [winnerId], references: [id])
+  players GamePlayers[]
+  moves   GameMoves[]
+
+  @@index([status])
+  @@index([createdAtMs(sort: Desc)])
+}
+
+// GamePlayers table: tracks players in each game
+// symbol: 'X' | 'O' | 'Y'
+model GamePlayers {
+  id         Int    @id @default(autoincrement())
+  gameId     Int
+  userId     Int
+  symbol     String // 'X' | 'O' | 'Y'
+  joinedAtMs Int
+
+  game Games @relation(fields: [gameId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  user Users @relation(fields: [userId], references: [id])
+
+  @@unique([gameId, userId])
+  @@unique([gameId, symbol])
+  @@index([userId])
+}
+
+// GameMoves table: stores move history for each game
+model GameMoves {
+  id         Int @id @default(autoincrement())
+  gameId     Int
+  playerId   Int
+  moveNumber Int
+  row        Int
+  col        Int
+  timestamp  Int
+
+  game   Games @relation(fields: [gameId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  player Users @relation(fields: [playerId], references: [id])
+
+  @@unique([gameId, moveNumber])
+  @@index([gameId])
+}
+
+// PlayerStats table: tracks player statistics
+model PlayerStats {
+  id             Int  @id @default(autoincrement())
+  userId         Int  @unique
+  gamesPlayed    Int  @default(0)
+  gamesWon       Int  @default(0)
+  gamesLost      Int  @default(0)
+  gamesDraw      Int  @default(0)
+  winStreak      Int  @default(0)
+  bestWinStreak  Int  @default(0)
+  lastPlayedAtMs Int?
+
+  user Users @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction)
 }
