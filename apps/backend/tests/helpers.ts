@@ -19,6 +19,7 @@ import { registerAvatarRoutes } from '../src/routes/avatar.js';
 import { registerChatRoutes } from '../src/routes/chat.js';
 import { registerCsrfRoutes } from '../src/routes/csrf.js';
 import { registerFriendsRoutes } from '../src/routes/friends.js';
+import { registerGameRoutes } from '../src/routes/game.js';
 import { registerGdprRoutes } from '../src/routes/gdpr.js';
 import { registerProfileRoutes } from '../src/routes/profile.js';
 import { registerPublicProfileRoutes } from '../src/routes/publicProfile.js';
@@ -174,6 +175,7 @@ export async function buildTestServer(): Promise<FastifyInstance> {
   await fastify.register(registerCsrfRoutes);
   await fastify.register(registerFriendsRoutes);
   await fastify.register(registerChatRoutes);
+  await fastify.register(registerGameRoutes);
   await fastify.register(registerStaticPlugin);
 
   return fastify;

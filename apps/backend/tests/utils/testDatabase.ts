@@ -1,4 +1,4 @@
-import { readFile } from 'node:fs/promises';
+import { readFile, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 
 import type { PrismaClient } from '../../src/generated/prisma/client.js';
@@ -19,25 +19,27 @@ export async function createTestDatabase(prisma: PrismaClient): Promise<void> {
   // Enable foreign key constraints first (required for SQLite)
   await prisma.$executeRawUnsafe('PRAGMA foreign_keys = ON');
 
-  // Read the initial migration SQL file
-  const migrationPath = join(
-    process.cwd(),
-    'prisma',
-    'migrations',
-    '20260127113305_init_complete_schema',
-    'migration.sql'
-  );
-  const migrationSQL = await readFile(migrationPath, 'utf-8');
+  // Read all migration SQL files in chronological order
+  const migrationsDir = join(process.cwd(), 'prisma', 'migrations');
+  const migrationFolders = await readdir(migrationsDir);
 
-  // Execute migration SQL to create schema
-  // Split on semicolons and execute each statement separately to handle pragmas
-  const statements = migrationSQL
-    .split(';')
-    .map((s) => s.trim())
-    .filter((s) => s.length > 0);
+  // Filter and sort migration folders (exclude migration_lock.toml)
+  const sortedMigrations = migrationFolders.filter((folder) => folder.match(/^\d{14}_/)).sort();
 
-  for (const statement of statements) {
-    await prisma.$executeRawUnsafe(statement);
+  // Execute each migration in order
+  for (const migrationFolder of sortedMigrations) {
+    const migrationPath = join(migrationsDir, migrationFolder, 'migration.sql');
+    const migrationSQL = await readFile(migrationPath, 'utf-8');
+
+    // Split on semicolons and execute each statement separately
+    const statements = migrationSQL
+      .split(';')
+      .map((s) => s.trim())
+      .filter((s) => s.length > 0);
+
+    for (const statement of statements) {
+      await prisma.$executeRawUnsafe(statement);
+    }
   }
 }
 
