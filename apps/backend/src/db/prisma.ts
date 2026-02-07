@@ -1,6 +1,5 @@
 import { PrismaLibSql } from '@prisma/adapter-libsql';
-
-import { PrismaClient } from '../generated/prisma/client.js';
+import { PrismaClient } from '@prisma/client';
 
 /**
  * Database URL from environment or default to local SQLite file

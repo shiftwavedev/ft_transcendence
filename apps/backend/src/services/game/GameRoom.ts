@@ -1,7 +1,6 @@
 import type { WebSocket } from '@fastify/websocket';
 import type { GameState } from '@ft-transcendence/shared-types';
-
-import type { PrismaClient } from '../generated/prisma/index.js';
+import type { PrismaClient } from '@prisma/client';
 
 import { GAME_RULES, GAME_TIMING, WS_CLOSE_CODE, WS_READY_STATE } from './constants.js';
 import type { GameEngine } from './GameEngine.js';
@@ -154,7 +153,7 @@ export class GameRoom {
         throw new Error('Too many players for game mode');
       }
 
-      const symbol = symbols[playerIndex];
+      const symbol = symbols[playerIndex]!;
       const game = await this.prisma.games.findUnique({
         where: { roomId: this.roomId },
         select: { id: true },
