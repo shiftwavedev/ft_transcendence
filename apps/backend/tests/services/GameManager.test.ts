@@ -6,7 +6,6 @@ import { GameManager } from '../../src/services/game/GameManager.js';
 import type { GameMode } from '../../src/services/game/GameRoom.js';
 import { buildTestServer } from '../helpers.js';
 
-
 describe('GameManager', () => {
   let app: FastifyInstance;
   let gameManager: GameManager;
