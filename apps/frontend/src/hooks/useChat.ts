@@ -27,6 +27,8 @@ export function useChat(options: UseChatOptions = {}): UseChatReturn {
 
   // Load initial history
   const loadHistory = useCallback(async () => {
+    if (!isAuthenticated) return;
+
     try {
       const response = await fetch('/api/chat/history', {
         credentials: 'include',
@@ -38,7 +40,7 @@ export function useChat(options: UseChatOptions = {}): UseChatReturn {
     } catch (err) {
       console.error('Failed to load chat history:', err);
     }
-  }, []);
+  }, [isAuthenticated]);
 
   // Connect to WebSocket
   const connect = useCallback(() => {
@@ -58,10 +60,6 @@ export function useChat(options: UseChatOptions = {}): UseChatReturn {
     socket.onopen = () => {
       setStatus('connected');
       setError(null);
-
-      if (isAuthenticated) {
-        loadHistory();
-      }
     };
 
     socket.onmessage = (event) => {
@@ -107,7 +105,7 @@ export function useChat(options: UseChatOptions = {}): UseChatReturn {
       setStatus('error');
       setError('Connection error');
     };
-  }, [loadHistory, isAuthenticated]);
+  }, [loadHistory]);
 
   // Send message
   const sendMessage = useCallback((content: string) => {
@@ -126,8 +124,22 @@ export function useChat(options: UseChatOptions = {}): UseChatReturn {
     }
   }, []);
 
+  // Load history on mount
+  useEffect(() => {
+    loadHistory();
+  }, [loadHistory]);
+
   // Connect on mount, cleanup on unmount
   useEffect(() => {
+    if (!isAuthenticated) return;
+
+    if (
+      socketRef.current?.readyState === WebSocket.OPEN ||
+      socketRef.current?.readyState === WebSocket.CONNECTING
+    ) {
+      return;
+    }
+
     connect();
 
     return () => {
@@ -135,10 +147,11 @@ export function useChat(options: UseChatOptions = {}): UseChatReturn {
         clearTimeout(reconnectTimeoutRef.current);
       }
       if (socketRef.current) {
-        console.log('🔌 Closing WebSocket connection'); // ← AÑADIR
+        socketRef.current.close();
+        socketRef.current = null;
       }
     };
-  }, [connect]);
+  }, [isAuthenticated, connect]);
 
   return {
     messages,

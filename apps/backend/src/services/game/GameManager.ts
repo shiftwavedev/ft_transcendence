@@ -1,55 +1,48 @@
 import { randomUUID } from 'crypto';
 
 import type { WebSocket } from '@fastify/websocket';
-import type { Database } from 'better-sqlite3';
+import type { PrismaClient } from '@prisma/client';
 
 import { GameRoom } from './GameRoom.js';
 import type { GameMode } from './GameRoom.js';
 
 /**
- * GameManager - Singleton qui gère toutes les salles de jeu
+ * GameManager - Singleton managing all game rooms
  *
- * Responsabilités:
- * - Créer de nouvelles salles avec ID unique
- * - Récupérer une salle existante
- * - Gérer l'ajout/suppression de joueurs dans les salles
- * - Nettoyer les salles vides
- * - Lister les salles disponibles pour le lobby
- * - Persister les données de jeu dans la base de données
+ * Responsibilities:
+ * - Create new rooms with unique IDs
+ * - Retrieve existing rooms
+ * - Manage player addition/removal in rooms
+ * - Clean up empty rooms
+ * - List available rooms for lobby
+ * - Persist game data to database
  */
 export class GameManager {
   private static instance: GameManager;
-
-  // Map de toutes les salles actives (roomId -> GameRoom)
   private rooms: Map<string, GameRoom> = new Map();
+  private prisma: PrismaClient | null = null;
 
-  // Référence à la base de données
-  private db: Database | null = null;
-
-  /**
-   * Constructeur privé (pattern Singleton)
-   */
   private constructor() {}
 
   /**
-   * Initialise la référence à la base de données
-   * @param db - Instance better-sqlite3
+   * Initialize database reference
+   * @param prisma - PrismaClient instance
    */
-  setDatabase(db: Database): void {
-    this.db = db;
+  setDatabase(prisma: PrismaClient): void {
+    this.prisma = prisma;
   }
 
   /**
-   * Récupère la référence à la base de données
-   * @returns L'instance de la base de données ou null
+   * Get database reference
+   * @returns PrismaClient instance or null
    */
-  getDatabase(): Database | null {
-    return this.db;
+  getDatabase(): PrismaClient | null {
+    return this.prisma;
   }
 
   /**
-   * Récupère l'instance unique du GameManager
-   * @returns L'instance singleton
+   * Get singleton instance
+   * @returns The GameManager singleton instance
    */
   static getInstance(): GameManager {
     if (!GameManager.instance) {
@@ -59,9 +52,9 @@ export class GameManager {
   }
 
   /**
-   * Récupère une salle existante par son nom
-   * @param roomName - Nom de la salle
-   * @returns La GameRoom ou undefined si non trouvée
+   * Get existing room by name
+   * @param roomName - Room name
+   * @returns GameRoom or undefined if not found
    */
   getRoomByName(roomName: string): GameRoom | undefined {
     for (const room of this.rooms.values()) {
@@ -73,150 +66,178 @@ export class GameManager {
   }
 
   /**
-   * Vérifie si un joueur était dans une partie via le roomName (pour reconnexion)
-   * @param roomName - Nom de la salle
-   * @param userId - ID du joueur
-   * @returns Le roomId si le joueur peut se reconnecter, null sinon
+   * Check if player can reconnect to a room by roomName
+   *
+   * @param roomName - Room name
+   * @param userId - Player ID
+   * @returns roomId if player can reconnect, null otherwise
    */
-  canPlayerReconnect(roomName: string, userId: number): string | null {
-    if (!this.db) return null;
+  async canPlayerReconnect(roomName: string, userId: number): Promise<string | null> {
+    if (!this.prisma) return null;
 
-    // Chercher les parties actives par roomName (la plus récente d'abord)
-    const gameRow = this.db
-      .prepare(
-        `SELECT g.id, g.roomId FROM Games g
-         INNER JOIN GamePlayers gp ON gp.gameId = g.id
-         WHERE g.roomName = ? AND g.status IN ('waiting', 'playing') AND gp.userId = ?
-         ORDER BY g.createdAtMs DESC LIMIT 1`
-      )
-      .get(roomName, userId) as { id: number; roomId: string } | undefined;
+    const game = await this.prisma.games.findFirst({
+      where: {
+        roomName: roomName,
+        status: { in: ['waiting', 'playing'] },
+        players: {
+          some: {
+            userId: userId,
+          },
+        },
+      },
+      select: {
+        roomId: true,
+      },
+      orderBy: {
+        createdAtMs: 'desc',
+      },
+    });
 
-    if (!gameRow) return null;
+    if (!game) return null;
 
-    // Vérifier que la room existe encore en mémoire
-    if (!this.rooms.has(gameRow.roomId)) return null;
+    if (!this.rooms.has(game.roomId)) return null;
 
-    return gameRow.roomId;
+    return game.roomId;
   }
 
   /**
-   * Crée une nouvelle salle de jeu ou retourne une salle existante avec le même nom
-   * @param mode - Mode de jeu ('1v1' ou '1v1v1')
-   * @param creatorId - ID de l'utilisateur créateur
-   * @param visibility - Visibilité de la salle ('public' ou 'private')
-   * @param roomName - Nom de la salle
-   * @returns La GameRoom existante ou nouvellement créée
+   * Create a new game room
+   *
+   * @param mode - Game mode ('1v1' or '1v1v1')
+   * @param creatorId - Creator user ID
+   * @param visibility - Room visibility ('public' or 'private')
+   * @param roomName - Room name
+   * @returns Newly created GameRoom
+   * @throws Error if name is already taken (public rooms only)
    */
-  createRoom(
+  async createRoom(
     mode: GameMode,
     creatorId: number,
     visibility: 'public' | 'private',
     roomName: string
-  ): GameRoom {
-    // Vérifier si une salle avec ce nom existe déjà en mémoire
-    const existingRoom = this.getRoomByName(roomName);
-    if (existingRoom) {
-      return existingRoom;
-    }
+  ): Promise<GameRoom> {
+    if (visibility === 'public') {
+      const existingRoom = this.getRoomByName(roomName);
+      if (existingRoom && existingRoom.getVisibility() === 'public') {
+        throw new Error('Room name already taken');
+      }
 
-    // Vérifier si une partie ACTIVE avec ce roomName existe dans la BD mais pas en mémoire
-    if (this.db) {
-      const existingGame = this.db
-        .prepare(
-          `SELECT id, roomId, mode FROM Games
-           WHERE roomName = ? AND status IN ('waiting', 'playing')
-           ORDER BY createdAtMs DESC LIMIT 1`
-        )
-        .get(roomName) as { id: number; roomId: string; mode: string } | undefined;
+      if (this.prisma) {
+        const existingGame = await this.prisma.games.findFirst({
+          where: {
+            roomName: roomName,
+            visibility: 'public',
+            status: { in: ['waiting', 'playing'] },
+          },
+          select: { id: true },
+        });
 
-      if (existingGame) {
-        // La partie existe et est active - recréer la room en mémoire
-        const room = new GameRoom(
-          existingGame.roomId,
-          existingGame.mode as GameMode,
-          creatorId,
-          visibility,
-          roomName,
-          this.db,
-          () => this.deleteRoom(existingGame.roomId)
-        );
-        this.rooms.set(existingGame.roomId, room);
-        return room;
+        if (existingGame) {
+          throw new Error('Room name already taken');
+        }
       }
     }
 
-    // Créer une nouvelle partie
     const roomId = randomUUID().slice(0, 8).toUpperCase();
     const createdAtMs = Date.now();
 
-    // Insérer dans la table Games
-    if (this.db) {
-      this.db
-        .prepare(
-          `INSERT INTO Games (roomId, roomName, mode, visibility, status, createdAtMs)
-           VALUES (?, ?, ?, ?, 'waiting', ?)`
-        )
-        .run(roomId, roomName, mode, visibility, createdAtMs);
+    if (this.prisma) {
+      try {
+        await this.prisma.games.create({
+          data: {
+            roomId: roomId,
+            roomName: roomName,
+            mode: mode,
+            visibility: visibility,
+            status: 'waiting',
+            createdAtMs: createdAtMs,
+          },
+        });
+      } catch (error: unknown) {
+        if (
+          visibility === 'public' &&
+          error &&
+          typeof error === 'object' &&
+          'code' in error &&
+          error.code === 'P2002'
+        ) {
+          throw new Error('Room name already taken');
+        }
+        throw error;
+      }
     }
 
-    // Créer la salle avec callback de nettoyage
-    const room = new GameRoom(roomId, mode, creatorId, visibility, roomName, this.db, () =>
+    const room = new GameRoom(roomId, mode, creatorId, visibility, roomName, this.prisma, () =>
       this.deleteRoom(roomId)
     );
 
-    // Stocker dans la Map
     this.rooms.set(roomId, room);
 
     return room;
   }
 
   /**
-   * Récupère une salle existante par son ID
-   * @param roomId - ID de la salle
-   * @returns La GameRoom ou undefined si non trouvée
+   * Get existing room by ID
+   * @param roomId - Room ID
+   * @returns GameRoom or undefined if not found
    */
   getRoom(roomId: string): GameRoom | undefined {
     return this.rooms.get(roomId);
   }
 
   /**
-   * Ajoute un joueur à une salle existante
-   * @param roomId - ID de la salle
-   * @param socket - WebSocket du joueur
-   * @param userId - ID du joueur
-   * @param username - Nom du joueur
-   * @returns true si ajouté avec succès, false sinon
+   * Add player to existing room
+   *
+   * @param roomId - Room ID
+   * @param socket - Player's WebSocket connection
+   * @param userId - Player ID
+   * @param username - Player's display name
+   * @returns true if added successfully, false otherwise
    */
-  joinRoom(roomId: string, socket: WebSocket, userId: number, username: string): boolean {
+  async joinRoom(
+    roomId: string,
+    socket: WebSocket,
+    userId: number,
+    username: string
+  ): Promise<boolean> {
     const room = this.rooms.get(roomId);
     if (!room) return false;
 
-    return room.addPlayer(socket, userId, username);
+    return await room.addPlayer(socket, userId, username);
   }
 
   /**
-   * Retire un joueur d'une salle
-   * @param roomId - ID de la salle
-   * @param userId - ID du joueur
+   * Remove player from room
+   *
+   * @param roomId - Room ID
+   * @param userId - Player ID
    */
-  leaveRoom(roomId: string, userId: number): void {
+  async leaveRoom(roomId: string, userId: number): Promise<void> {
     const room = this.rooms.get(roomId);
     if (room) {
       room.removePlayer(userId);
 
-      // Supprimer la salle si elle est vide
       if (room.getPlayerCount() === 0) {
+        if (this.prisma) {
+          try {
+            await this.prisma.games.updateMany({
+              where: { roomId: roomId },
+              data: { status: 'abandoned' },
+            });
+          } catch (error) {
+            console.error('Failed to mark game as abandoned:', error);
+          }
+        }
         this.rooms.delete(roomId);
       }
     }
   }
 
   /**
-   * Liste toutes les salles disponibles (en attente de joueurs)
-   * @param mode - Filtrer par mode (optionnel)
-   * @returns Tableau des salles disponibles avec leurs infos
+   * List all available rooms waiting for players
    *
-   * 🔴 DÉPENDANCE BD (Frontend): Utilisé par GameLobbyPage pour afficher les salles
+   * @param mode - Optional filter by game mode
+   * @returns Array of available rooms with their info
    */
   getAvailableRooms(mode?: GameMode): {
     roomId: string;
@@ -236,9 +257,7 @@ export class GameManager {
     }[] = [];
 
     for (const [roomId, room] of this.rooms) {
-      // Ne lister que les salles en attente de joueurs
       if (room.isWaitingForPlayers()) {
-        // Filtrer par mode si spécifié
         if (!mode || room.mode === mode) {
           available.push({
             roomId,
@@ -256,10 +275,37 @@ export class GameManager {
   }
 
   /**
-   * Supprime une salle (utilisé pour le nettoyage)
-   * @param roomId - ID de la salle à supprimer
+   * Delete room (used for cleanup)
+   * @param roomId - Room ID to delete
    */
   deleteRoom(roomId: string): void {
     this.rooms.delete(roomId);
+  }
+
+  /**
+   * Graceful shutdown: closes all WebSocket connections and marks games as abandoned
+   * Called when the server is shutting down
+   */
+  async shutdown(): Promise<void> {
+    for (const [, room] of this.rooms) {
+      room.closeAllConnections();
+    }
+
+    if (this.prisma) {
+      try {
+        await this.prisma.games.updateMany({
+          where: {
+            status: { in: ['waiting', 'playing'] },
+          },
+          data: {
+            status: 'abandoned',
+          },
+        });
+      } catch (error) {
+        console.error('Failed to mark games as abandoned during shutdown:', error);
+      }
+    }
+
+    this.rooms.clear();
   }
 }

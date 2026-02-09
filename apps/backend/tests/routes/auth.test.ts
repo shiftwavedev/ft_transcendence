@@ -11,10 +11,10 @@ describe('Auth Routes', () => {
     app = await buildTestServer();
   });
 
-  afterEach(() => {
-    app.betterSqlite3.prepare('DELETE FROM RefreshSessions').run();
-    app.betterSqlite3.prepare('DELETE FROM UserConsents').run();
-    app.betterSqlite3.prepare('DELETE FROM Users').run();
+  afterEach(async () => {
+    await app.prisma.refreshSessions.deleteMany({});
+    await app.prisma.userConsents.deleteMany({});
+    await app.prisma.users.deleteMany({});
   });
 
   afterAll(async () => {
@@ -52,11 +52,9 @@ describe('Auth Routes', () => {
         email: 'john@example.com',
       });
 
-      const consent = app.betterSqlite3
-        .prepare('SELECT * FROM UserConsents WHERE userId = ?')
-        .get(body.saveId) as
-        | { userId: number; consentGiven: number; consentDate: number }
-        | undefined;
+      const consent = await app.prisma.userConsents.findFirst({
+        where: { userId: body.saveId },
+      });
 
       expect(consent).toBeDefined();
       expect(consent?.consentGiven).toBe(1);
@@ -134,9 +132,9 @@ describe('Auth Routes', () => {
 
       expect(response.statusCode).toBe(200);
       const body = JSON.parse(response.body);
-      const consent = app.betterSqlite3
-        .prepare('SELECT * FROM UserConsents WHERE userId = ?')
-        .get(body.saveId) as { consentDate: number } | undefined;
+      const consent = await app.prisma.userConsents.findFirst({
+        where: { userId: body.saveId },
+      });
 
       expect(consent?.consentDate).toBeGreaterThanOrEqual(beforeTime);
       expect(consent?.consentDate).toBeLessThanOrEqual(afterTime);
@@ -166,10 +164,8 @@ describe('Auth Routes', () => {
       const body = JSON.parse(response.body);
       const userId = body.saveId;
 
-      const user = app.betterSqlite3.prepare('SELECT * FROM Users WHERE id = ?').get(userId);
-      const consent = app.betterSqlite3
-        .prepare('SELECT * FROM UserConsents WHERE userId = ?')
-        .get(userId);
+      const user = await app.prisma.users.findUnique({ where: { id: userId } });
+      const consent = await app.prisma.userConsents.findFirst({ where: { userId } });
 
       expect(user).toBeDefined();
       expect(consent).toBeDefined();
@@ -179,11 +175,15 @@ describe('Auth Routes', () => {
   describe('POST /api/login', () => {
     beforeEach(async () => {
       const hashedPassword = await bcrypt.hash('Test123!@#Password', 12);
-      app.betterSqlite3
-        .prepare(
-          'INSERT INTO Users (firstname, lastname, username, password, email) VALUES (?, ?, ?, ?, ?)'
-        )
-        .run('John', 'Doe', 'testuser', hashedPassword, 'test@example.com');
+      await app.prisma.users.create({
+        data: {
+          firstname: 'John',
+          lastname: 'Doe',
+          username: 'testuser',
+          password: hashedPassword,
+          email: 'test@example.com',
+        },
+      });
     });
 
     it('should capture and store user-agent in RefreshSessions', async () => {
@@ -205,16 +205,15 @@ describe('Auth Routes', () => {
 
       expect(response.statusCode).toBe(200);
 
-      const user = app.betterSqlite3
-        .prepare('SELECT id FROM Users WHERE username = ?')
-        .get('testuser') as { id: number } | undefined;
+      const user = await app.prisma.users.findUnique({
+        where: { username: 'testuser' },
+      });
 
       // Query the most recent session for this user
-      const session = app.betterSqlite3
-        .prepare(
-          'SELECT userAgent FROM RefreshSessions WHERE userId = ? ORDER BY createdAtMs DESC LIMIT 1'
-        )
-        .get(user?.id) as { userAgent: string | null } | undefined;
+      const session = await app.prisma.refreshSessions.findFirst({
+        where: { userId: user?.id },
+        orderBy: { createdAtMs: 'desc' },
+      });
 
       expect(session?.userAgent).toBe('Mozilla/5.0 Test Browser');
     });
@@ -237,13 +236,13 @@ describe('Auth Routes', () => {
 
       expect(response.statusCode).toBe(200);
 
-      const user = app.betterSqlite3
-        .prepare('SELECT id FROM Users WHERE username = ?')
-        .get('testuser') as { id: number } | undefined;
+      const user = await app.prisma.users.findUnique({
+        where: { username: 'testuser' },
+      });
 
-      const session = app.betterSqlite3
-        .prepare('SELECT userAgent FROM RefreshSessions WHERE userId = ?')
-        .get(user?.id) as { userAgent: string | null } | undefined;
+      const session = await app.prisma.refreshSessions.findFirst({
+        where: { userId: user?.id },
+      });
 
       expect(session?.userAgent).not.toBe('Mozilla/5.0 Test Browser');
       expect(session).toBeDefined();
@@ -256,12 +255,16 @@ describe('Auth Routes', () => {
 
     beforeEach(async () => {
       const hashedPassword = await bcrypt.hash('Test123!@#Password', 12);
-      const userResult = app.betterSqlite3
-        .prepare(
-          'INSERT INTO Users (firstname, lastname, username, password, email) VALUES (?, ?, ?, ?, ?)'
-        )
-        .run('John', 'Doe', 'testuser', hashedPassword, 'test@example.com');
-      userId = Number(userResult.lastInsertRowid);
+      const user = await app.prisma.users.create({
+        data: {
+          firstname: 'John',
+          lastname: 'Doe',
+          username: 'testuser',
+          password: hashedPassword,
+          email: 'test@example.com',
+        },
+      });
+      userId = user.id;
 
       const payload = {
         id: userId,
@@ -274,11 +277,16 @@ describe('Auth Routes', () => {
       const now = Date.now();
       const expiresAt = now + 7 * 24 * 60 * 60 * 1000;
       const tokenHash = sha256Hex(refreshToken);
-      app.betterSqlite3
-        .prepare(
-          'INSERT INTO RefreshSessions (userId, jti, tokenHash, expiresAtMs, createdAtMs, revokedAtMs) VALUES (?, ?, ?, ?, ?, ?)'
-        )
-        .run(userId, 'test-jti', tokenHash, expiresAt, now, null);
+      await app.prisma.refreshSessions.create({
+        data: {
+          userId,
+          jti: 'test-jti',
+          tokenHash,
+          expiresAtMs: expiresAt,
+          createdAtMs: now,
+          revokedAtMs: null,
+        },
+      });
     });
 
     it('should capture and store user-agent in RefreshSessions', async () => {
@@ -296,9 +304,10 @@ describe('Auth Routes', () => {
       expect(response.statusCode).toBe(200);
 
       // Query the most recent session for this user by ID (deterministic)
-      const newSession = app.betterSqlite3
-        .prepare('SELECT userAgent FROM RefreshSessions WHERE userId = ? ORDER BY id DESC LIMIT 1')
-        .get(userId) as { userAgent: string | null } | undefined;
+      const newSession = await app.prisma.refreshSessions.findFirst({
+        where: { userId },
+        orderBy: { id: 'desc' },
+      });
 
       expect(newSession?.userAgent).toBe('Mozilla/5.0 Test Browser');
     });
@@ -314,12 +323,122 @@ describe('Auth Routes', () => {
 
       expect(response.statusCode).toBe(200);
 
-      const sessions = app.betterSqlite3
-        .prepare('SELECT userAgent FROM RefreshSessions WHERE userId = ? ORDER BY createdAtMs DESC')
-        .all(userId) as Array<{ userAgent: string | null }>;
+      const sessions = await app.prisma.refreshSessions.findMany({
+        where: { userId },
+        orderBy: { createdAtMs: 'desc' },
+      });
 
       const newSession = sessions[0];
       expect(newSession?.userAgent).toBeDefined();
+    });
+  });
+
+  describe('POST /api/logout', () => {
+    let refreshToken: string;
+    let logoutUserId: number;
+
+    beforeEach(async () => {
+      const hashedPassword = await bcrypt.hash('Test123!@#Password', 12);
+      const user = await app.prisma.users.create({
+        data: {
+          firstname: 'Logout',
+          lastname: 'User',
+          username: 'logoutuser',
+          password: hashedPassword,
+          email: 'logout@example.com',
+        },
+      });
+      logoutUserId = user.id;
+
+      const payload = {
+        id: logoutUserId,
+        username: 'logoutuser',
+        typ: 'refresh' as const,
+        jti: 'logout-test-jti',
+      };
+      refreshToken = app.jwt.sign(payload);
+
+      const now = Date.now();
+      const expiresAt = now + 7 * 24 * 60 * 60 * 1000;
+      const tokenHash = sha256Hex(refreshToken);
+      await app.prisma.refreshSessions.create({
+        data: {
+          userId: logoutUserId,
+          jti: 'logout-test-jti',
+          tokenHash,
+          expiresAtMs: expiresAt,
+          createdAtMs: now,
+          revokedAtMs: null,
+        },
+      });
+    });
+
+    it('should revoke refresh session and clear cookies', async () => {
+      const response = await app.inject({
+        method: 'POST',
+        url: '/api/logout',
+        headers: {
+          'x-csrf-token': 'test',
+        },
+        cookies: {
+          refreshToken: refreshToken,
+          csrfToken: 'test',
+        },
+      });
+
+      expect(response.statusCode).toBe(200);
+      const body = JSON.parse(response.body);
+      expect(body.message).toBe('Logged out');
+
+      const session = await app.prisma.refreshSessions.findFirst({
+        where: { jti: 'logout-test-jti' },
+      });
+      expect(session?.revokedAtMs).not.toBeNull();
+
+      const cookies = response.headers['set-cookie'];
+      expect(cookies).toBeDefined();
+      const cookiesArray = Array.isArray(cookies) ? cookies : cookies ? [cookies] : [];
+      expect(cookiesArray.some((c: string) => c.includes('authToken=;'))).toBe(true);
+      expect(cookiesArray.some((c: string) => c.includes('refreshToken=;'))).toBe(true);
+      expect(cookiesArray.some((c: string) => c.includes('csrfToken=;'))).toBe(true);
+    });
+
+    it('should succeed even without refresh token cookie', async () => {
+      const response = await app.inject({
+        method: 'POST',
+        url: '/api/logout',
+        headers: {
+          'x-csrf-token': 'test',
+        },
+        cookies: {
+          csrfToken: 'test',
+        },
+      });
+
+      expect(response.statusCode).toBe(200);
+      const body = JSON.parse(response.body);
+      expect(body.message).toBe('Logged out');
+    });
+
+    it('should clear cookies even if session revoke fails', async () => {
+      const response = await app.inject({
+        method: 'POST',
+        url: '/api/logout',
+        headers: {
+          'x-csrf-token': 'test',
+        },
+        cookies: {
+          refreshToken: 'invalid-token',
+          csrfToken: 'test',
+        },
+      });
+
+      expect(response.statusCode).toBe(200);
+      const body = JSON.parse(response.body);
+      expect(body.message).toBe('Logged out');
+
+      const cookies = response.headers['set-cookie'];
+      expect(cookies).toBeDefined();
     });
   });
 });

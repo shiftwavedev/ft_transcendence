@@ -3,8 +3,6 @@ import type { FastifyInstance } from 'fastify';
 import type { ZodTypeProvider } from 'fastify-type-provider-zod';
 import { z } from 'zod';
 
-import { type UserRecord } from '../schemas/db.js';
-
 import { getAvatarUrl } from './avatar.js';
 
 export async function registerPublicProfileRoutes(fastify: FastifyInstance): Promise<void> {
@@ -27,10 +25,17 @@ export async function registerPublicProfileRoutes(fastify: FastifyInstance): Pro
       const { username } = request.params;
 
       try {
-        const stmt = fastify.betterSqlite3.prepare<[string], UserRecord>(
-          'SELECT * FROM Users WHERE username = ?'
-        );
-        const profil = stmt.get(username);
+        const profil = await fastify.prisma.users.findUnique({
+          where: { username },
+          select: {
+            id: true,
+            username: true,
+            firstname: true,
+            lastname: true,
+            email: true,
+            avatar: true,
+          },
+        });
 
         if (!profil) {
           return reply.code(500).send({

@@ -74,6 +74,10 @@ export const fr = {
         },
         submit: 'Envoyer',
         roomName: 'Nom de la Partie',
+        errors: {
+          roomNameTaken: 'Ce nom de partie est déjà utilisé. Veuillez en choisir un autre.',
+          createFailed: 'Échec de la création de la partie. Veuillez réessayer.',
+        },
       },
     },
     login: {

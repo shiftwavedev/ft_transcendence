@@ -1,5 +1,6 @@
 import type { GameState, PlayerSymbol } from '@ft-transcendence/shared-types';
 
+import { BOARD_CONFIG } from './constants.js';
 import { GameEngine } from './GameEngine.js';
 
 export class TicTacToe3Players extends GameEngine {
@@ -12,8 +13,8 @@ export class TicTacToe3Players extends GameEngine {
     player3Username: string
   ) {
     super();
-    this.boardSize = 4; // Grille 4x4 pour 3 joueurs
-    this.winCondition = 3; // 3 alignés pour gagner
+    this.boardSize = BOARD_CONFIG.THREE_PLAYER.SIZE;
+    this.winCondition = BOARD_CONFIG.THREE_PLAYER.WIN_CONDITION;
 
     this.state = {
       board: this.createEmptyBoard(),
@@ -73,12 +74,22 @@ export class TicTacToe3Players extends GameEngine {
     return this.getState();
   }
 
+  /**
+   * Checks for a winner on the 4x4 game board
+   *
+   * Scans all possible lines of 3 in 4 directions:
+   * - Horizontal (4 rows × 2 starting positions)
+   * - Vertical (4 columns × 2 starting positions)
+   * - Diagonal down-right (2×2 starting positions)
+   * - Diagonal down-left (2×2 starting positions)
+   *
+   * @returns Object containing winner's userId and winning line coordinates, or null if no winner
+   */
   checkWinner(): { winner: number | null; line: [number, number][] | null } {
     const board = this.state.board;
     const size = this.boardSize;
     const win = this.winCondition;
 
-    // Vérifier toutes les lignes possibles de 3
     const checkLine = (cells: [number, number][]): PlayerSymbol | null => {
       const values = cells.map(([r, c]) => board[r]![c]);
       if (values[0] && values.every((v) => v === values[0])) {
@@ -87,7 +98,6 @@ export class TicTacToe3Players extends GameEngine {
       return null;
     };
 
-    // Horizontales
     for (let row = 0; row < size; row++) {
       for (let col = 0; col <= size - win; col++) {
         const line: [number, number][] = [];
@@ -102,7 +112,6 @@ export class TicTacToe3Players extends GameEngine {
       }
     }
 
-    // Verticales
     for (let col = 0; col < size; col++) {
       for (let row = 0; row <= size - win; row++) {
         const line: [number, number][] = [];
@@ -117,7 +126,6 @@ export class TicTacToe3Players extends GameEngine {
       }
     }
 
-    // Diagonales (↘)
     for (let row = 0; row <= size - win; row++) {
       for (let col = 0; col <= size - win; col++) {
         const line: [number, number][] = [];
@@ -132,7 +140,6 @@ export class TicTacToe3Players extends GameEngine {
       }
     }
 
-    // Diagonales (↙)
     for (let row = 0; row <= size - win; row++) {
       for (let col = win - 1; col < size; col++) {
         const line: [number, number][] = [];
@@ -151,24 +158,26 @@ export class TicTacToe3Players extends GameEngine {
   }
 
   getNextPlayer(): number {
-    return (this.state.currentPlayer + 1) % 3;
+    return (this.state.currentPlayer + 1) % BOARD_CONFIG.THREE_PLAYER.PLAYER_COUNT;
   }
 
   isBoardFull(): boolean {
     return this.state.board.every((row) => row.every((cell) => cell !== null));
   }
 
+  /**
+   * Resets board state to start the next round
+   *
+   * Clears the board, resets round winner, and rotates starting player.
+   * Maintains overall game scores and status.
+   */
   startNextRound(): void {
     if (this.state.status !== 'playing') return;
 
-    // Reset du board pour la manche suivante
     this.state.board = this.createEmptyBoard();
     this.state.winningLine = null;
-    this.state.winner = null; // Important: reset du winner de la manche précédente
+    this.state.winner = null;
     this.state.moveHistory = [];
-
-    // Changement de joueur pour commencer (perdant commence, ou alternance simple)
-    // Ici on fait simple: le joueur suivant commence
     this.state.currentPlayer = this.getNextPlayer();
   }
 }

@@ -46,7 +46,7 @@ RUN if getent group ${USER_GID} >/dev/null 2>&1; then \
   && chmod 0440 /etc/sudoers.d/${USERNAME}
 
 RUN corepack enable \
-  && corepack prepare pnpm@10.28.0 --activate
+  && corepack prepare pnpm@10.28.2 --activate
 
 RUN mkdir -p /workspace \
   && chown -R ${USERNAME}:${USERNAME} /workspace

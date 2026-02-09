@@ -42,20 +42,24 @@ export async function registerFriendsRoutes(fastify: FastifyInstance): Promise<v
       }
 
       // Vérifier si l'utilisateur existe
-      const targetUser = fastify.betterSqlite3
-        .prepare('SELECT id FROM Users WHERE id = ?')
-        .get(addresseeId);
+      const targetUser = await fastify.prisma.users.findUnique({
+        where: { id: addresseeId },
+        select: { id: true },
+      });
 
       if (!targetUser) {
         return reply.code(404).send({ statusCode: 404, error: 'User not found' });
       }
 
       // Vérifier si une relation existe déjà
-      const existingFriendship = fastify.betterSqlite3
-        .prepare(
-          'SELECT * FROM Friendships WHERE (requesterId = ? AND addresseeId = ?) OR (requesterId = ? AND addresseeId = ?)'
-        )
-        .get(currentUserId, addresseeId, addresseeId, currentUserId);
+      const existingFriendship = await fastify.prisma.friendships.findFirst({
+        where: {
+          OR: [
+            { requesterId: currentUserId, addresseeId },
+            { requesterId: addresseeId, addresseeId: currentUserId },
+          ],
+        },
+      });
 
       if (existingFriendship) {
         return reply
@@ -64,11 +68,14 @@ export async function registerFriendsRoutes(fastify: FastifyInstance): Promise<v
       }
 
       // Créer la demande
-      fastify.betterSqlite3
-        .prepare(
-          'INSERT INTO Friendships (requesterId, addresseeId, status, createdAtMs) VALUES (?, ?, ?, ?)'
-        )
-        .run(currentUserId, addresseeId, 'pending', Date.now());
+      await fastify.prisma.friendships.create({
+        data: {
+          requesterId: currentUserId,
+          addresseeId,
+          status: 'pending',
+          createdAtMs: Date.now(),
+        },
+      });
 
       return reply.send({ statusCode: 200, message: 'Friend request sent' });
     }
@@ -92,13 +99,19 @@ export async function registerFriendsRoutes(fastify: FastifyInstance): Promise<v
 
       const newStatus = accept ? 'accepted' : 'rejected';
 
-      const result = fastify.betterSqlite3
-        .prepare(
-          'UPDATE Friendships SET status = ?, updatedAtMs = ? WHERE requesterId = ? AND addresseeId = ? AND status = ?'
-        )
-        .run(newStatus, Date.now(), requesterId, currentUserId, 'pending');
+      const result = await fastify.prisma.friendships.updateMany({
+        where: {
+          requesterId,
+          addresseeId: currentUserId,
+          status: 'pending',
+        },
+        data: {
+          status: newStatus,
+          updatedAtMs: Date.now(),
+        },
+      });
 
-      if (result.changes === 0) {
+      if (result.count === 0) {
         return reply.code(404).send({ statusCode: 404, error: 'Friend request not found' });
       }
 
@@ -119,11 +132,14 @@ export async function registerFriendsRoutes(fastify: FastifyInstance): Promise<v
       const currentUserId = (request.user as JwtPayload).id;
       const friendId = parseInt(request.params.userId);
 
-      fastify.betterSqlite3
-        .prepare(
-          'DELETE FROM Friendships WHERE (requesterId = ? AND addresseeId = ?) OR (requesterId = ? AND addresseeId = ?)'
-        )
-        .run(currentUserId, friendId, friendId, currentUserId);
+      await fastify.prisma.friendships.deleteMany({
+        where: {
+          OR: [
+            { requesterId: currentUserId, addresseeId: friendId },
+            { requesterId: friendId, addresseeId: currentUserId },
+          ],
+        },
+      });
 
       return reply.send({ statusCode: 200, message: 'Friend removed' });
     }
@@ -138,25 +154,45 @@ export async function registerFriendsRoutes(fastify: FastifyInstance): Promise<v
     async (request, reply) => {
       const currentUserId = (request.user as JwtPayload).id;
 
-      const friends = fastify.betterSqlite3
-        .prepare(
-          `
-          SELECT u.id, u.username, u.firstname, u.lastname, u.avatar
-          FROM Users u
-          INNER JOIN Friendships f ON (
-            (f.requesterId = u.id AND f.addresseeId = ?) OR
-            (f.addresseeId = u.id AND f.requesterId = ?)
-          )
-          WHERE f.status = 'accepted' AND u.id != ?
-        `
-        )
-        .all(currentUserId, currentUserId, currentUserId) as Array<{
-        id: number;
-        username: string;
-        firstname: string;
-        lastname: string;
-        avatar: string | null;
-      }>;
+      const friendships = await fastify.prisma.friendships.findMany({
+        where: {
+          OR: [{ requesterId: currentUserId }, { addresseeId: currentUserId }],
+          status: 'accepted',
+        },
+        include: {
+          requester: {
+            select: {
+              id: true,
+              username: true,
+              firstname: true,
+              lastname: true,
+              avatar: true,
+            },
+          },
+          addressee: {
+            select: {
+              id: true,
+              username: true,
+              firstname: true,
+              lastname: true,
+              avatar: true,
+            },
+          },
+        },
+      });
+
+      const friends = friendships.map((friendship) => {
+        // Determine which user is the friend (not the current user)
+        const friend =
+          friendship.requesterId === currentUserId ? friendship.addressee : friendship.requester;
+        return {
+          id: friend.id,
+          username: friend.username,
+          firstname: friend.firstname,
+          lastname: friend.lastname,
+          avatar: friend.avatar,
+        };
+      });
 
       return reply.send({
         statusCode: 200,
@@ -182,33 +218,54 @@ export async function registerFriendsRoutes(fastify: FastifyInstance): Promise<v
       const targetUserId = parseInt(request.params.userId);
 
       // Vérifier si l'utilisateur existe
-      const targetUser = fastify.betterSqlite3
-        .prepare('SELECT id FROM Users WHERE id = ?')
-        .get(targetUserId);
+      const targetUser = await fastify.prisma.users.findUnique({
+        where: { id: targetUserId },
+        select: { id: true },
+      });
 
       if (!targetUser) {
         return reply.code(404).send({ statusCode: 404, error: 'User not found' });
       }
 
-      const friends = fastify.betterSqlite3
-        .prepare(
-          `
-          SELECT u.id, u.username, u.firstname, u.lastname, u.avatar
-          FROM Users u
-          INNER JOIN Friendships f ON (
-            (f.requesterId = u.id AND f.addresseeId = ?) OR
-            (f.addresseeId = u.id AND f.requesterId = ?)
-          )
-          WHERE f.status = 'accepted' AND u.id != ?
-        `
-        )
-        .all(targetUserId, targetUserId, targetUserId) as Array<{
-        id: number;
-        username: string;
-        firstname: string;
-        lastname: string;
-        avatar: string | null;
-      }>;
+      const friendships = await fastify.prisma.friendships.findMany({
+        where: {
+          OR: [{ requesterId: targetUserId }, { addresseeId: targetUserId }],
+          status: 'accepted',
+        },
+        include: {
+          requester: {
+            select: {
+              id: true,
+              username: true,
+              firstname: true,
+              lastname: true,
+              avatar: true,
+            },
+          },
+          addressee: {
+            select: {
+              id: true,
+              username: true,
+              firstname: true,
+              lastname: true,
+              avatar: true,
+            },
+          },
+        },
+      });
+
+      const friends = friendships.map((friendship) => {
+        // Determine which user is the friend (not the target user)
+        const friend =
+          friendship.requesterId === targetUserId ? friendship.addressee : friendship.requester;
+        return {
+          id: friend.id,
+          username: friend.username,
+          firstname: friend.firstname,
+          lastname: friend.lastname,
+          avatar: friend.avatar,
+        };
+      });
 
       return reply.send({
         statusCode: 200,
@@ -233,23 +290,33 @@ export async function registerFriendsRoutes(fastify: FastifyInstance): Promise<v
     async (request, reply) => {
       const currentUserId = (request.user as JwtPayload).id;
 
-      const pending = fastify.betterSqlite3
-        .prepare(
-          `
-          SELECT u.id, u.username, u.firstname, u.lastname, u.avatar, f.createdAtMs
-          FROM Users u
-          INNER JOIN Friendships f ON f.requesterId = u.id
-          WHERE f.addresseeId = ? AND f.status = 'pending'
-        `
-        )
-        .all(currentUserId) as Array<{
-        id: number;
-        username: string;
-        firstname: string;
-        lastname: string;
-        avatar: string | null;
-        createdAtMs: number;
-      }>;
+      const pendingRequests = await fastify.prisma.friendships.findMany({
+        where: {
+          addresseeId: currentUserId,
+          status: 'pending',
+        },
+        select: {
+          createdAtMs: true,
+          requester: {
+            select: {
+              id: true,
+              username: true,
+              firstname: true,
+              lastname: true,
+              avatar: true,
+            },
+          },
+        },
+      });
+
+      const pending = pendingRequests.map((request) => ({
+        id: request.requester.id,
+        username: request.requester.username,
+        firstname: request.requester.firstname,
+        lastname: request.requester.lastname,
+        avatar: request.requester.avatar,
+        createdAtMs: request.createdAtMs,
+      }));
 
       return reply.send({
         statusCode: 200,

@@ -70,6 +70,32 @@ export const createGameResponseSchema = z.object({
 export type CreateGameResponse = z.infer<typeof createGameResponseSchema>;
 
 /**
+ * Schema for an available game room
+ */
+export const availableRoomSchema = z.object({
+  roomId: z.string(),
+  mode: z.enum(['1v1', '1v1v1']),
+  players: z.number(),
+  maxPlayers: z.number(),
+  visibility: z.enum(['public', 'private']),
+  roomName: z.string(),
+});
+
+export type AvailableRoom = z.infer<typeof availableRoomSchema>;
+
+/**
+ * Schema for available rooms list response
+ */
+export const availableRoomsResponseSchema = z.object({
+  statusCode: z.number(),
+  data: z.object({
+    rooms: z.array(availableRoomSchema),
+  }),
+});
+
+export type AvailableRoomsResponse = z.infer<typeof availableRoomsResponseSchema>;
+
+/**
  * Schéma pour valider les messages envoyés par les clients WebSocket
  * Utilise discriminatedUnion sur le champ 'type' pour typage précis
  */
@@ -78,8 +104,8 @@ export const gameClientMessageSchema = z.discriminatedUnion('type', [
   z.object({
     type: z.literal('move'),
     payload: z.object({
-      row: z.number().int().min(0),
-      col: z.number().int().min(0),
+      row: z.number().int().min(0).max(2),
+      col: z.number().int().min(0).max(2),
     }),
   }),
   // Message: Quitter la partie

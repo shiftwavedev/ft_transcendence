@@ -10,8 +10,6 @@ import fjwt from '@fastify/jwt';
 import multipart from '@fastify/multipart';
 import rateLimit from '@fastify/rate-limit';
 import websockets from '@fastify/websocket';
-import fastifyBetterSqlite3 from '@punkish/fastify-better-sqlite3';
-import Database from 'better-sqlite3';
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import Fastify from 'fastify';
 import {
@@ -20,7 +18,7 @@ import {
   type ZodTypeProvider,
 } from 'fastify-type-provider-zod';
 
-import { initializeDatabase } from './db/init.js';
+import { prisma } from './db/prisma.js';
 import { registerStaticPlugin } from './plugins/static.js';
 import { registerAuthRoutes } from './routes/auth.js';
 import { registerAvatarRoutes } from './routes/avatar.js';
@@ -82,11 +80,6 @@ const buildServer = () => {
     timeWindow: '1 minute',
   });
 
-  const fastifyBetterSqlite3Opts = {
-    class: Database,
-    pathToDb: './db.sqlite',
-  };
-
   fastify.decorate('authenticate', async (request: FastifyRequest, reply: FastifyReply) => {
     try {
       const payload = await request.jwtVerify();
@@ -115,11 +108,19 @@ const buildServer = () => {
             refreshPayload.id === accessPayload.id
           ) {
             const now = Date.now();
-            const sessionCheck = fastify.betterSqlite3
-              .prepare(
-                'SELECT id FROM RefreshSessions WHERE jti = ? AND userId = ? AND revokedAtMs IS NULL AND expiresAtMs > ? LIMIT 1'
-              )
-              .get(refreshPayload.jti, accessPayload.id, now) as { id: number } | undefined;
+            const sessionCheck = await prisma.refreshSessions.findFirst({
+              where: {
+                jti: refreshPayload.jti,
+                userId: accessPayload.id,
+                revokedAtMs: null,
+                expiresAtMs: {
+                  gt: now,
+                },
+              },
+              select: {
+                id: true,
+              },
+            });
 
             if (!sessionCheck) {
               return reply.code(401).send({
@@ -136,11 +137,18 @@ const buildServer = () => {
 
       // Fallback!!: check if user has at least one active session
       const now = Date.now();
-      const activeSession = fastify.betterSqlite3
-        .prepare(
-          'SELECT id FROM RefreshSessions WHERE userId = ? AND revokedAtMs IS NULL AND expiresAtMs > ? LIMIT 1'
-        )
-        .get(accessPayload.id, now) as { id: number } | undefined;
+      const activeSession = await prisma.refreshSessions.findFirst({
+        where: {
+          userId: accessPayload.id,
+          revokedAtMs: null,
+          expiresAtMs: {
+            gt: now,
+          },
+        },
+        select: {
+          id: true,
+        },
+      });
 
       if (!activeSession) {
         return reply.code(401).send({
@@ -156,32 +164,55 @@ const buildServer = () => {
     }
   });
 
-  fastify.register(fastifyBetterSqlite3, fastifyBetterSqlite3Opts);
-  fastify.ready().then(() => {
-    initializeDatabase(fastify.betterSqlite3);
+  // Register Prisma Client as a Fastify decorator
+  fastify.decorate('prisma', prisma);
 
-    // Session cleanup: remove expired sessions older than 7 days past expiry
-    const cleanupExpiredSessions = () => {
+  // Add Prisma disconnect hook on server close
+  fastify.addHook('onClose', async () => {
+    await prisma.$disconnect();
+    fastify.log.info('Prisma Client disconnected');
+  });
+
+  // Session cleanup: remove expired sessions older than 7 days past expiry
+  fastify.ready().then(() => {
+    const cleanupExpiredSessions = async () => {
       const cutoff = Date.now() - 7 * 24 * 60 * 60 * 1000;
-      const result = fastify.betterSqlite3
-        .prepare('DELETE FROM RefreshSessions WHERE expiresAtMs < ?')
-        .run(cutoff);
-      if (result.changes > 0) {
-        fastify.log.info({ deletedSessions: result.changes }, 'Cleaned up expired sessions');
+      const result = await prisma.refreshSessions.deleteMany({
+        where: {
+          expiresAtMs: {
+            lt: cutoff,
+          },
+        },
+      });
+      if (result.count > 0) {
+        fastify.log.info({ deletedSessions: result.count }, 'Cleaned up expired sessions');
       }
 
       // Also cleanup old login attempts (older than 30 days)
       const loginCutoff = Date.now() - 30 * 24 * 60 * 60 * 1000;
-      fastify.betterSqlite3
-        .prepare('DELETE FROM LoginAttempts WHERE attemptedAtMs < ?')
-        .run(loginCutoff);
+      await prisma.loginAttempts.deleteMany({
+        where: {
+          attemptedAtMs: {
+            lt: loginCutoff,
+          },
+        },
+      });
     };
 
     // Run cleanup on startup
-    cleanupExpiredSessions();
+    cleanupExpiredSessions().catch((err) => {
+      fastify.log.error(err, 'Failed to cleanup expired sessions on startup');
+    });
 
     // Schedule cleanup every 24 hours
-    setInterval(cleanupExpiredSessions, 24 * 60 * 60 * 1000);
+    setInterval(
+      () => {
+        cleanupExpiredSessions().catch((err) => {
+          fastify.log.error(err, 'Failed to cleanup expired sessions');
+        });
+      },
+      24 * 60 * 60 * 1000
+    );
   });
 
   fastify.register(fCookie, {
@@ -259,6 +290,15 @@ const buildServer = () => {
       return { cookies: request.cookies };
     });
   }
+
+  // Graceful shutdown hook
+  fastify.addHook('onClose', async () => {
+    fastify.log.info('Server is shutting down, closing all connections...');
+    const { GameManager } = await import('./services/game/GameManager.js');
+    const gameManager = GameManager.getInstance();
+    await gameManager.shutdown();
+    fastify.log.info('All game connections closed and marked as abandoned');
+  });
 
   return fastify;
 };
