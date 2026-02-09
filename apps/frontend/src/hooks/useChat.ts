@@ -27,6 +27,8 @@ export function useChat(options: UseChatOptions = {}): UseChatReturn {
 
   // Load initial history
   const loadHistory = useCallback(async () => {
+    if (!isAuthenticated) return;
+
     try {
       const response = await fetch('/api/chat/history', {
         credentials: 'include',
@@ -38,7 +40,7 @@ export function useChat(options: UseChatOptions = {}): UseChatReturn {
     } catch (err) {
       console.error('Failed to load chat history:', err);
     }
-  }, []);
+  }, [isAuthenticated]);
 
   // Connect to WebSocket
   const connect = useCallback(() => {
@@ -58,10 +60,6 @@ export function useChat(options: UseChatOptions = {}): UseChatReturn {
     socket.onopen = () => {
       setStatus('connected');
       setError(null);
-
-      if (isAuthenticated) {
-        loadHistory();
-      }
     };
 
     socket.onmessage = (event) => {
@@ -125,6 +123,11 @@ export function useChat(options: UseChatOptions = {}): UseChatReturn {
       console.log('❌ Socket not open, state:', socketRef.current?.readyState); // ← AÑADIR
     }
   }, []);
+
+  // Load history on mount
+  useEffect(() => {
+    loadHistory();
+  }, [loadHistory]);
 
   // Connect on mount, cleanup on unmount
   useEffect(() => {

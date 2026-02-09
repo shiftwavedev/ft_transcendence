@@ -9,7 +9,11 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       include: ['src/**/*.ts'],
-      exclude: ['src/**/*.d.ts', 'tests/**'],
+      exclude: [
+        'src/**/*.d.ts',
+        'tests/**',
+        'src/generated/**', // Exclude Prisma generated files
+      ],
       reporter: ['text', 'json', 'html'],
     },
   },

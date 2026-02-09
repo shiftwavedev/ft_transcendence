@@ -1,7 +1,7 @@
 import fs from 'fs/promises';
 import path from 'path';
 
-import type { JwtPayload, RefreshSessionInfo } from '@ft-transcendence/shared-types';
+import type { JwtPayload } from '@ft-transcendence/shared-types';
 import {
   changePasswordResponseSchema,
   changePasswordSchema,
@@ -18,7 +18,6 @@ import bcrypt from 'bcrypt';
 import type { FastifyInstance } from 'fastify';
 import type { ZodTypeProvider } from 'fastify-type-provider-zod';
 
-import { type UserRecord } from '../schemas/db.js';
 import { cookieBaseOptions } from '../utils/cookies.js';
 import { getBcryptSaltRounds } from '../utils/env.js';
 
@@ -40,10 +39,9 @@ export async function registerProfileRoutes(fastify: FastifyInstance): Promise<v
     async (request, reply) => {
       const userId = (request.user as JwtPayload).id;
       try {
-        const stmt = fastify.betterSqlite3.prepare<[number], UserRecord>(
-          'SELECT * FROM Users WHERE id = ?'
-        );
-        const profil = stmt.get(userId);
+        const profil = await fastify.prisma.users.findUnique({
+          where: { id: userId },
+        });
 
         if (!profil) {
           return reply.code(500).send({
@@ -99,10 +97,9 @@ export async function registerProfileRoutes(fastify: FastifyInstance): Promise<v
       try {
         const body = request.body;
 
-        const getUserStmt = fastify.betterSqlite3.prepare<[number], UserRecord>(
-          'SELECT * FROM Users WHERE id = ?'
-        );
-        const currentUser = getUserStmt.get(userId);
+        const currentUser = await fastify.prisma.users.findUnique({
+          where: { id: userId },
+        });
 
         if (!currentUser) {
           return reply.code(404).send({
@@ -112,14 +109,17 @@ export async function registerProfileRoutes(fastify: FastifyInstance): Promise<v
         }
 
         if (body.username || body.email) {
-          const checkDuplicateStmt = fastify.betterSqlite3.prepare(
-            'SELECT id FROM Users WHERE (email = ? OR username = ?) AND id != ?'
-          );
-          const duplicateCheck = checkDuplicateStmt.get(
-            body.email ?? currentUser.email,
-            body.username ?? currentUser.username,
-            userId
-          );
+          const duplicateCheck = await fastify.prisma.users.findFirst({
+            where: {
+              OR: [
+                { email: body.email ?? currentUser.email },
+                { username: body.username ?? currentUser.username },
+              ],
+              NOT: {
+                id: userId,
+              },
+            },
+          });
 
           if (duplicateCheck) {
             return reply.code(409).send({
@@ -129,27 +129,22 @@ export async function registerProfileRoutes(fastify: FastifyInstance): Promise<v
           }
         }
 
-        const updateFields: string[] = [];
-        const updateValues: unknown[] = [];
+        const updateData: Record<string, unknown> = {};
 
         if (body.firstname !== undefined) {
-          updateFields.push('firstname = ?');
-          updateValues.push(body.firstname);
+          updateData.firstname = body.firstname;
         }
         if (body.lastname !== undefined) {
-          updateFields.push('lastname = ?');
-          updateValues.push(body.lastname);
+          updateData.lastname = body.lastname;
         }
         if (body.username !== undefined) {
-          updateFields.push('username = ?');
-          updateValues.push(body.username);
+          updateData.username = body.username;
         }
         if (body.email !== undefined) {
-          updateFields.push('email = ?');
-          updateValues.push(body.email);
+          updateData.email = body.email;
         }
 
-        if (updateFields.length === 0) {
+        if (Object.keys(updateData).length === 0) {
           return reply.send({
             statusCode: 200,
             message: 'No changes provided',
@@ -164,22 +159,10 @@ export async function registerProfileRoutes(fastify: FastifyInstance): Promise<v
           });
         }
 
-        updateValues.push(userId);
-        const updateQuery = `UPDATE Users SET ${updateFields.join(', ')} WHERE id = ?`;
-        const updateStmt = fastify.betterSqlite3.prepare(updateQuery);
-        updateStmt.run(...updateValues);
-
-        const getUpdatedUserStmt = fastify.betterSqlite3.prepare<[number], UserRecord>(
-          'SELECT * FROM Users WHERE id = ?'
-        );
-        const updatedUser = getUpdatedUserStmt.get(userId);
-
-        if (!updatedUser) {
-          return reply.code(404).send({
-            statusCode: 404,
-            error: 'User not found after update',
-          });
-        }
+        const updatedUser = await fastify.prisma.users.update({
+          where: { id: userId },
+          data: updateData,
+        });
 
         return reply.send({
           statusCode: 200,
@@ -226,10 +209,9 @@ export async function registerProfileRoutes(fastify: FastifyInstance): Promise<v
 
         // Password matching validation is now handled by Zod schema's .refine() method
 
-        const getUserStmt = fastify.betterSqlite3.prepare<[number], UserRecord>(
-          'SELECT * FROM Users WHERE id = ?'
-        );
-        const currentUser = getUserStmt.get(userId);
+        const currentUser = await fastify.prisma.users.findUnique({
+          where: { id: userId },
+        });
 
         if (!currentUser) {
           return reply.code(404).send({
@@ -249,10 +231,10 @@ export async function registerProfileRoutes(fastify: FastifyInstance): Promise<v
 
         const hashedPassword = await bcrypt.hash(body.newPassword, getBcryptSaltRounds());
 
-        const updateStmt = fastify.betterSqlite3.prepare(
-          'UPDATE Users SET password = ? WHERE id = ?'
-        );
-        updateStmt.run(hashedPassword, userId);
+        await fastify.prisma.users.update({
+          where: { id: userId },
+          data: { password: hashedPassword },
+        });
 
         return reply.send({
           statusCode: 200,
@@ -289,10 +271,9 @@ export async function registerProfileRoutes(fastify: FastifyInstance): Promise<v
       try {
         const body = request.body;
 
-        const getUserStmt = fastify.betterSqlite3.prepare<[number], UserRecord>(
-          'SELECT * FROM Users WHERE id = ?'
-        );
-        const currentUser = getUserStmt.get(userId);
+        const currentUser = await fastify.prisma.users.findUnique({
+          where: { id: userId },
+        });
 
         if (!currentUser) {
           return reply.code(404).send({
@@ -320,13 +301,11 @@ export async function registerProfileRoutes(fastify: FastifyInstance): Promise<v
           }
         }
 
-        fastify.betterSqlite3.prepare('DELETE FROM RefreshSessions WHERE userId = ?').run(userId);
-        fastify.betterSqlite3.prepare('DELETE FROM UserConsents WHERE userId = ?').run(userId);
-        fastify.betterSqlite3.prepare('DELETE FROM Messages WHERE senderId = ?').run(userId);
-        fastify.betterSqlite3
-          .prepare('DELETE FROM Friendships WHERE requesterId = ? OR addresseeId = ?')
-          .run(userId, userId);
-        fastify.betterSqlite3.prepare('DELETE FROM Users WHERE id = ?').run(userId);
+        // Prisma handles cascade deletes automatically via schema relations
+        // This single delete will remove all related RefreshSessions, UserConsents, Messages, and Friendships
+        await fastify.prisma.users.delete({
+          where: { id: userId },
+        });
 
         const base = cookieBaseOptions();
         reply.clearCookie('authToken', { ...base, signed: true });
@@ -386,11 +365,26 @@ export async function registerProfileRoutes(fastify: FastifyInstance): Promise<v
         }
 
         const now = Date.now();
-        const sessions = fastify.betterSqlite3
-          .prepare(
-            'SELECT id, jti, createdAtMs, expiresAtMs, revokedAtMs, userAgent FROM RefreshSessions WHERE userId = ? AND revokedAtMs IS NULL AND expiresAtMs > ? ORDER BY createdAtMs DESC'
-          )
-          .all(userId, now) as RefreshSessionInfo[];
+        const sessions = await fastify.prisma.refreshSessions.findMany({
+          where: {
+            userId,
+            revokedAtMs: null,
+            expiresAtMs: {
+              gt: now,
+            },
+          },
+          select: {
+            id: true,
+            jti: true,
+            createdAtMs: true,
+            expiresAtMs: true,
+            revokedAtMs: true,
+            userAgent: true,
+          },
+          orderBy: {
+            createdAtMs: 'desc',
+          },
+        });
 
         const sessionsWithCurrent = sessions.map((session) => ({
           ...session,
@@ -455,17 +449,24 @@ export async function registerProfileRoutes(fastify: FastifyInstance): Promise<v
           });
         }
 
-        const result = fastify.betterSqlite3
-          .prepare(
-            'UPDATE RefreshSessions SET revokedAtMs = ? WHERE userId = ? AND jti != ? AND revokedAtMs IS NULL'
-          )
-          .run(Date.now(), userId, currentJti);
+        const result = await fastify.prisma.refreshSessions.updateMany({
+          where: {
+            userId,
+            jti: {
+              not: currentJti,
+            },
+            revokedAtMs: null,
+          },
+          data: {
+            revokedAtMs: Date.now(),
+          },
+        });
 
         return reply.send({
           statusCode: 200,
           message: 'Other sessions revoked successfully',
           data: {
-            revokedCount: result.changes,
+            revokedCount: result.count,
           },
         });
       } catch (error) {
@@ -521,9 +522,15 @@ export async function registerProfileRoutes(fastify: FastifyInstance): Promise<v
           });
         }
 
-        const sessionCheck = fastify.betterSqlite3
-          .prepare('SELECT id FROM RefreshSessions WHERE jti = ? AND userId = ? LIMIT 1')
-          .get(jti, userId) as { id: number } | undefined;
+        const sessionCheck = await fastify.prisma.refreshSessions.findFirst({
+          where: {
+            jti,
+            userId,
+          },
+          select: {
+            id: true,
+          },
+        });
 
         if (!sessionCheck) {
           return reply.code(404).send({
@@ -532,9 +539,15 @@ export async function registerProfileRoutes(fastify: FastifyInstance): Promise<v
           });
         }
 
-        fastify.betterSqlite3
-          .prepare('UPDATE RefreshSessions SET revokedAtMs = ? WHERE jti = ? AND userId = ?')
-          .run(Date.now(), jti, userId);
+        await fastify.prisma.refreshSessions.updateMany({
+          where: {
+            jti,
+            userId,
+          },
+          data: {
+            revokedAtMs: Date.now(),
+          },
+        });
 
         return reply.send({
           statusCode: 200,

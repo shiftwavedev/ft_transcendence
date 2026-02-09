@@ -14,12 +14,17 @@ describe('GDPR Routes', () => {
 
   beforeEach(async () => {
     const hashedPassword = await bcrypt.hash('Test123!@#Password', 12);
-    const userResult = app.betterSqlite3
-      .prepare(
-        'INSERT INTO Users (firstname, lastname, username, password, email, avatar) VALUES (?, ?, ?, ?, ?, ?)'
-      )
-      .run('John', 'Doe', 'testuser', hashedPassword, 'test@example.com', null);
-    userId = Number(userResult.lastInsertRowid);
+    const user = await app.prisma.users.create({
+      data: {
+        firstname: 'John',
+        lastname: 'Doe',
+        username: 'testuser',
+        password: hashedPassword,
+        email: 'test@example.com',
+        avatar: null,
+      },
+    });
+    userId = user.id;
 
     const payload = {
       id: userId,
@@ -29,20 +34,29 @@ describe('GDPR Routes', () => {
     authToken = app.jwt.sign(payload);
 
     const now = Date.now();
-    app.betterSqlite3
-      .prepare(
-        'INSERT INTO RefreshSessions (userId, jti, tokenHash, expiresAtMs, createdAtMs, revokedAtMs) VALUES (?, ?, ?, ?, ?, ?)'
-      )
-      .run(userId, 'jti1', 'hash1', now + 10000, now - 5000, null);
-    app.betterSqlite3
-      .prepare('INSERT INTO UserConsents (userId, consentGiven, consentDate) VALUES (?, ?, ?)')
-      .run(userId, 1, now - 10000);
+    await app.prisma.refreshSessions.create({
+      data: {
+        userId,
+        jti: 'jti1',
+        tokenHash: 'hash1',
+        expiresAtMs: now + 10000,
+        createdAtMs: now - 5000,
+        revokedAtMs: null,
+      },
+    });
+    await app.prisma.userConsents.create({
+      data: {
+        userId,
+        consentGiven: 1,
+        consentDate: now - 10000,
+      },
+    });
   });
 
-  afterEach(() => {
-    app.betterSqlite3.prepare('DELETE FROM RefreshSessions').run();
-    app.betterSqlite3.prepare('DELETE FROM UserConsents').run();
-    app.betterSqlite3.prepare('DELETE FROM Users').run();
+  afterEach(async () => {
+    await app.prisma.refreshSessions.deleteMany({});
+    await app.prisma.userConsents.deleteMany({});
+    await app.prisma.users.deleteMany({});
   });
 
   afterAll(async () => {
@@ -93,9 +107,9 @@ describe('GDPR Routes', () => {
     });
 
     it('should return 500 if user does not exist', async () => {
-      app.betterSqlite3.prepare('DELETE FROM RefreshSessions WHERE userId = ?').run(userId);
-      app.betterSqlite3.prepare('DELETE FROM UserConsents WHERE userId = ?').run(userId);
-      app.betterSqlite3.prepare('DELETE FROM Users WHERE id = ?').run(userId);
+      await app.prisma.refreshSessions.deleteMany({ where: { userId } });
+      await app.prisma.userConsents.deleteMany({ where: { userId } });
+      await app.prisma.users.delete({ where: { id: userId } });
 
       const response = await app.inject({
         method: 'GET',

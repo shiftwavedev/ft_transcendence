@@ -149,9 +149,10 @@ export async function registerAvatarRoutes(fastify: FastifyInstance): Promise<vo
           .toBuffer();
 
         // Get current avatar to delete old file
-        const currentUser = fastify.betterSqlite3
-          .prepare<[number], { avatar: string | null }>('SELECT avatar FROM Users WHERE id = ?')
-          .get(userId);
+        const currentUser = await fastify.prisma.users.findUnique({
+          where: { id: userId },
+          select: { avatar: true },
+        });
 
         // Delete old avatar file if exists (not default)
         if (currentUser?.avatar) {
@@ -169,9 +170,10 @@ export async function registerAvatarRoutes(fastify: FastifyInstance): Promise<vo
         await fs.writeFile(filepath, processedImage);
 
         // Update database
-        fastify.betterSqlite3
-          .prepare('UPDATE Users SET avatar = ? WHERE id = ?')
-          .run(filename, userId);
+        await fastify.prisma.users.update({
+          where: { id: userId },
+          data: { avatar: filename },
+        });
 
         const avatarUrl = getAvatarUrl(filename);
 
@@ -219,9 +221,10 @@ export async function registerAvatarRoutes(fastify: FastifyInstance): Promise<vo
 
       try {
         // Get current avatar
-        const currentUser = fastify.betterSqlite3
-          .prepare<[number], { avatar: string | null }>('SELECT avatar FROM Users WHERE id = ?')
-          .get(userId);
+        const currentUser = await fastify.prisma.users.findUnique({
+          where: { id: userId },
+          select: { avatar: true },
+        });
 
         // Delete avatar file if exists
         if (currentUser?.avatar) {
@@ -234,7 +237,10 @@ export async function registerAvatarRoutes(fastify: FastifyInstance): Promise<vo
         }
 
         // Update database to null (use default)
-        fastify.betterSqlite3.prepare('UPDATE Users SET avatar = NULL WHERE id = ?').run(userId);
+        await fastify.prisma.users.update({
+          where: { id: userId },
+          data: { avatar: null },
+        });
 
         return reply.send({
           statusCode: 200,

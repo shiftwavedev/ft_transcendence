@@ -59,11 +59,15 @@ async function authenticateWebSocket(
           refreshPayload.id === payload.id
         ) {
           const now = Date.now();
-          const sessionCheck = fastify.betterSqlite3
-            .prepare(
-              'SELECT id FROM RefreshSessions WHERE jti = ? AND userId = ? AND revokedAtMs IS NULL AND expiresAtMs > ? LIMIT 1'
-            )
-            .get(refreshPayload.jti, payload.id, now) as { id: number } | undefined;
+          const sessionCheck = await fastify.prisma.refreshSessions.findFirst({
+            where: {
+              jti: refreshPayload.jti,
+              userId: payload.id,
+              revokedAtMs: null,
+              expiresAtMs: { gt: now },
+            },
+            select: { id: true },
+          });
 
           if (!sessionCheck) {
             return null;
@@ -76,11 +80,14 @@ async function authenticateWebSocket(
     }
 
     const now = Date.now();
-    const activeSession = fastify.betterSqlite3
-      .prepare(
-        'SELECT id FROM RefreshSessions WHERE userId = ? AND revokedAtMs IS NULL AND expiresAtMs > ? LIMIT 1'
-      )
-      .get(payload.id, now) as { id: number } | undefined;
+    const activeSession = await fastify.prisma.refreshSessions.findFirst({
+      where: {
+        userId: payload.id,
+        revokedAtMs: null,
+        expiresAtMs: { gt: now },
+      },
+      select: { id: true },
+    });
 
     if (!activeSession) {
       return null;
@@ -102,7 +109,7 @@ export async function registerGameRoutes(fastify: FastifyInstance): Promise<void
   const gameManager = GameManager.getInstance();
 
   // Initialize database reference
-  gameManager.setDatabase(fastify.betterSqlite3);
+  gameManager.setDatabase(fastify.prisma);
 
   /**
    * REST Endpoint: Create a new game
@@ -131,7 +138,7 @@ export async function registerGameRoutes(fastify: FastifyInstance): Promise<void
 
       try {
         // Create room via GameManager
-        const room = gameManager.createRoom(mode, user.id, visibility, roomName);
+        const room = await gameManager.createRoom(mode, user.id, visibility, roomName);
 
         return reply.send({
           statusCode: 200,
@@ -246,7 +253,7 @@ export async function registerGameRoutes(fastify: FastifyInstance): Promise<void
       // Step 3: Add player to room
       // ======================================================================
 
-      const joined = room.addPlayer(socket, user.id, user.username);
+      const joined = await room.addPlayer(socket, user.id, user.username);
       if (!joined) {
         socket.send(JSON.stringify({ type: 'error', payload: { message: 'Room is full' } }));
         socket.close();
@@ -317,7 +324,7 @@ export async function registerGameRoutes(fastify: FastifyInstance): Promise<void
           // Route based on message type
           switch (message.type) {
             case 'move':
-              room.handleMove(user.id, message.payload.row, message.payload.col);
+              await room.handleMove(user.id, message.payload.row, message.payload.col);
               break;
 
             case 'leave':
@@ -344,8 +351,10 @@ export async function registerGameRoutes(fastify: FastifyInstance): Promise<void
           'User left game room'
         );
 
-        // Remove player from room
-        gameManager.leaveRoom(roomId, user.id);
+        // Remove player from room (async but don't await in event handler)
+        gameManager.leaveRoom(roomId, user.id).catch((error) => {
+          fastify.log.error(error, 'Error leaving room on close');
+        });
 
         // Notify other players
         const currentRoom = gameManager.getRoom(roomId);
@@ -369,7 +378,9 @@ export async function registerGameRoutes(fastify: FastifyInstance): Promise<void
         clearInterval(pingInterval);
 
         fastify.log.error(error, 'WebSocket error in game room');
-        gameManager.leaveRoom(roomId, user.id);
+        gameManager.leaveRoom(roomId, user.id).catch((leaveError) => {
+          fastify.log.error(leaveError, 'Error leaving room on error');
+        });
       });
     }
   );
