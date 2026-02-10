@@ -1,6 +1,6 @@
-import type Database from 'better-sqlite3';
+//import type { PrismaClient } from '@prisma/client';
+import type { PrismaClient } from '../../generated/prisma/client.js';
 
-// Type definitions for stats data structures
 export interface PlayerStats {
   userId: number;
   username: string;
@@ -26,38 +26,45 @@ export interface MatchHistoryEntry {
 // StatsService Class: Encapsulates all stats operations
 // ============================================================================
 export class StatsService {
-  constructor(private db: Database.Database) {}
+  constructor(private prismaClient: PrismaClient) {}
 
   // --------------------------------------------------------------------------
   // Get or Create Player Stats
   // --------------------------------------------------------------------------
-  // Ensures every user has a PlayerStats entry (lazy initialization)
+  // Ensures every user has a PlayerStats entry
   // Called: When a user finishes their first game
-  getOrCreatePlayerStats(userId: number): PlayerStats {
-    const stmt = this.db.prepare(`
-        SELECT
-          ps.*,                    -- All columns from PlayerStats
-          u.username              -- Join username for display
-        FROM PlayerStats ps
-        INNER JOIN Users u ON u.id = ps.userId
-        WHERE ps.userId = ?       -- Filter by user ID
-      `);
+  async getOrCreatePlayerStats(userId: number): Promise<PlayerStats> {
+    const stats = await this.prismaClient.playerStats.upsert({
+      where: { userId },
+      create: {
+        userId,
+        gamesPlayed: 0,
+        gamesWon: 0,
+        gamesLost: 0,
+        gamesDraw: 0,
+        winStreak: 0,
+        bestWinStreak: 0,
+        lastPlayedAtMs: null,
+      },
+      update: {},
+      include: {
+        user: {
+          select: { username: true },
+        },
+      },
+    });
 
-    let stats = stmt.get(userId) as PlayerStats | undefined;
-
-    if (!stats) {
-      const insertStmt = this.db.prepare(`
-                INSERT INTO PlayerStats (
-                    userId,
-                    gamesPlayed, gamesWon, gamesLost, gamesDraw,
-                    winStreak, bestWinStreak,
-                    lastPlayedAtMs
-                ) VALUES (?, 0, 0, 0, 0, 0, 0, NULL)
-      `);
-      insertStmt.run(userId);
-      stats = stmt.get(userId) as PlayerStats;
-    }
-    return stats!;
+    return {
+      userId: stats.userId,
+      username: stats.user.username,
+      gamesPlayed: stats.gamesPlayed,
+      gamesWon: stats.gamesWon,
+      gamesLost: stats.gamesLost,
+      gamesDraw: stats.gamesDraw,
+      winStreak: stats.winStreak,
+      bestWinStreak: stats.bestWinStreak,
+      lastPlayedAtMs: stats.lastPlayedAtMs,
+    };
   }
 
   // --------------------------------------------------------------------------
@@ -65,62 +72,98 @@ export class StatsService {
   // --------------------------------------------------------------------------
   // Called: When a game finishes (from game service)
   // Updates win/loss/draw counters and last played timestamp
-  updateStatsAfterGame(userId: number, result: 'win' | 'loss' | 'draw'): void {
-    this.getOrCreatePlayerStats(userId);
+  async updateStatsAfterGame(userId: number, result: 'win' | 'loss' | 'draw'): Promise<void> {
+    const now = Date.now();
 
-    const updateStmt = this.db.prepare(`
-            UPDATE PlayerStats
-            SET
-                gamesPlayed = gamesPlayed + 1,                    -- Increment games played
-                gamesWon = gamesWon + ?,                          -- +1 if win, +0 otherwise
-                gamesLost = gamesLost + ?,                        -- +1 if loss, +0 otherwise
-                gamesDraw = gamesDraw + ?,                        -- +1 if draw, +0 otherwise
-                lastPlayedAtMs = ?                                -- Current timestamp
-            WHERE userId = ?
-            `);
+    await this.prismaClient.playerStats.upsert({
+      where: { userId },
+      create: {
+        userId,
+        gamesPlayed: 1,
+        gamesWon: result === 'win' ? 1 : 0,
+        gamesLost: result === 'loss' ? 1 : 0,
+        gamesDraw: result === 'draw' ? 1 : 0,
+        winStreak: result === 'win' ? 1 : 0,
+        bestWinStreak: result === 'win' ? 1 : 0,
+        lastPlayedAtMs: now,
+      },
+      update: {
+        gamesPlayed: { increment: 1 },
+        gamesWon: result === 'win' ? { increment: 1 } : undefined,
+        gamesLost: result === 'loss' ? { increment: 1 } : undefined,
+        gamesDraw: result === 'draw' ? { increment: 1 } : undefined,
+        winStreak: result === 'win' ? { increment: 1 } : 0,
+        lastPlayedAtMs: now,
+      },
+    });
 
-    updateStmt.run(
-      result === 'win' ? 1 : 0, // gamesWon increment
-      result === 'loss' ? 1 : 0, // gamesLost increment
-      result === 'draw' ? 1 : 0, // gamesDraw increment
-      Date.now(), // lastPlayedAtMs
-      userId
-    );
+    // Update bestWinStreak if current streak is higher
+    if (result === 'win') {
+      const stats = await this.prismaClient.playerStats.findUnique({
+        where: { userId },
+        select: { winStreak: true, bestWinStreak: true },
+      });
+      if (stats && stats.winStreak > stats.bestWinStreak) {
+        await this.prismaClient.playerStats.update({
+          where: { userId },
+          data: { bestWinStreak: stats.winStreak },
+        });
+      }
+    }
   }
 
   // --------------------------------------------------------------------------
   // Get Match History for a User
   // --------------------------------------------------------------------------
   // Returns: Last N matches for a specific user with results and opponents
-  getMatchHistory(userId: number, limit: number = 20): MatchHistoryEntry[] {
-    const stmt = this.db.prepare(`
-      SELECT
-        g.id as gameId,
-        g.roomName,
-        g.mode,
-        g.endedAtMs as playedAtMs,
-        -- Determine result: win, loss, or draw
-        CASE
-          WHEN g.winnerId = ? THEN 'win'
-          WHEN g.winnerId IS NULL THEN 'draw'
-          ELSE 'loss'
-        END as result,
-        -- Get opponent username (first found opponent in GamePlayers)
-        (
-          SELECT u.username
-          FROM GamePlayers gp
-          INNER JOIN Users u ON u.id = gp.userId
-          WHERE gp.gameId = g.id AND gp.userId != ?
-          LIMIT 1
-        ) as opponentUsername
-      FROM Games g
-      INNER JOIN GamePlayers gp ON gp.gameId = g.id
-      WHERE gp.userId = ?                -- Filter games this user played
-        AND g.status = 'finished'        -- Only completed games
-      ORDER BY g.endedAtMs DESC          -- Most recent first
-      LIMIT ?
-    `);
+  async getMatchHistory(userId: number, limit: number = 20): Promise<MatchHistoryEntry[]> {
+    const games = await this.prismaClient.games.findMany({
+      where: {
+        status: 'finished',
+        players: {
+          some: { userId },
+        },
+      },
+      orderBy: { endedAtMs: 'desc' },
+      take: limit,
+      select: {
+        id: true,
+        roomName: true,
+        mode: true,
+        winnerId: true,
+        endedAtMs: true,
+        players: {
+          select: {
+            userId: true,
+            user: {
+              select: { username: true },
+            },
+          },
+        },
+      },
+    });
 
-    return stmt.all(userId, userId, userId, limit) as MatchHistoryEntry[];
+    return games.map((game) => {
+      let result: 'win' | 'loss' | 'draw';
+      if (game.winnerId === null) {
+        result = 'draw';
+      } else if (game.winnerId === userId) {
+        result = 'win';
+      } else {
+        result = 'loss';
+      }
+
+      const opponent = game.players.find((p) => p.userId !== userId);
+      const opponentUsername = opponent ? opponent.user.username : 'Unknown';
+
+      return {
+        gameId: game.id,
+        roomName: game.roomName,
+        mode: game.mode as '1v1' | '1v1v1',
+        result,
+        opponentUsername,
+        playedAtMs: game.endedAtMs ?? 0,
+      };
+    });
   }
 }

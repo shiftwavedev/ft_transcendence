@@ -4,7 +4,7 @@ import type { FastifyInstance } from 'fastify';
 import { StatsService } from '../services/game/stats.js';
 
 export async function registerStatsRoutes(fastify: FastifyInstance) {
-  const statsService = new StatsService(fastify.betterSqlite3);
+  const statsService = new StatsService(fastify.prisma);
 
   // --------------------------------------------------------------------------
   // GET /api/stats/me
@@ -12,8 +12,7 @@ export async function registerStatsRoutes(fastify: FastifyInstance) {
   // --------------------------------------------------------------------------
   fastify.get('/api/stats/me', { onRequest: [fastify.authenticate] }, async (request, reply) => {
     const user = request.user as JwtPayload;
-
-    const stats = statsService.getOrCreatePlayerStats(user.id);
+    const stats = await statsService.getOrCreatePlayerStats(user.id);
 
     return reply.send({
       statusCode: 200,
@@ -34,15 +33,16 @@ export async function registerStatsRoutes(fastify: FastifyInstance) {
       return reply.code(400).send({ statusCode: 400, error: 'Invalid user ID' });
     }
 
-    const userExists = fastify.betterSqlite3
-      .prepare('SELECT id FROM Users WHERE id = ?')
-      .get(userId);
+    const userExists = await fastify.prisma.users.findUnique({
+      where: { id: userId },
+      select: { id: true },
+    });
 
     if (!userExists) {
       return reply.code(404).send({ statusCode: 404, error: 'User not found' });
     }
 
-    const stats = statsService.getOrCreatePlayerStats(userId);
+    const stats = await statsService.getOrCreatePlayerStats(userId);
 
     return reply.send({
       statusCode: 200,
@@ -63,13 +63,11 @@ export async function registerStatsRoutes(fastify: FastifyInstance) {
     async (request, reply) => {
       const user = request.user as JwtPayload;
       const limit = request.query.limit ? parseInt(request.query.limit, 10) : 10;
-      const history = statsService.getMatchHistory(user.id, limit);
+      const history = await statsService.getMatchHistory(user.id, limit);
 
       return reply.send({
         statusCode: 200,
-        data: {
-          history,
-        },
+        data: { history },
       });
     }
   );
@@ -86,15 +84,12 @@ export async function registerStatsRoutes(fastify: FastifyInstance) {
         return reply.code(400).send({ statusCode: 400, error: 'Invalid user ID' });
       }
 
-      const limits = Math.min(parseInt(request.query.limit || '10', 10), 100);
-
-      const history = statsService.getMatchHistory(userId, limits);
+      const limit = Math.min(parseInt(request.query.limit || '10', 10), 100);
+      const history = await statsService.getMatchHistory(userId, limit);
 
       return reply.send({
         statusCode: 200,
-        data: {
-          history,
-        },
+        data: { history },
       });
     }
   );
