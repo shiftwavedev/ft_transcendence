@@ -161,7 +161,7 @@ export class GameManager {
           'code' in error &&
           error.code === 'P2002'
         ) {
-          throw new Error('Room name already taken');
+          throw new Error('Room name already taken', { cause: error });
         }
         throw error;
       }
