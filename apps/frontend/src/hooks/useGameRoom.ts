@@ -49,7 +49,6 @@ export function useGameRoom(options: UseGameRoomOptions): UseGameRoomReturn {
     socketRef.current = socket;
 
     socket.onopen = () => {
-      console.log('🎮 Connected to game room:', roomId);
       setStatus('connected');
       setError(null);
     };
@@ -57,11 +56,9 @@ export function useGameRoom(options: UseGameRoomOptions): UseGameRoomReturn {
     socket.onmessage = (event) => {
       try {
         const data = JSON.parse(event.data);
-        console.log('📨 Received message:', data);
 
         switch (data.type) {
           case 'room_joined':
-            console.log('✅ Joined room with state:', data.payload.state);
             setGameState(data.payload.state);
             setPlayerIndex(data.payload.playerIndex);
             // Store room name in sessionStorage so it can be displayed in the UI
@@ -71,30 +68,25 @@ export function useGameRoom(options: UseGameRoomOptions): UseGameRoomReturn {
             break;
 
           case 'player_joined':
-            console.log('👤 Player joined:', data.payload.username);
             // Update game state when a new player joins
             setGameState(data.payload.state);
             break;
 
           case 'player_left':
-            console.log('👋 Player left:', data.payload.username);
             if (data.payload.state) {
               setGameState(data.payload.state);
             }
             break;
 
           case 'game_start':
-            console.log('🎮 Game started!');
             setGameState(data.payload.state);
             break;
 
           case 'game_update':
-            console.log('🔄 Game state updated');
             setGameState(data.payload.state);
             break;
 
           case 'game_end':
-            console.log('🏁 Game ended!');
             setGameState(data.payload.state);
             break;
 
@@ -111,14 +103,12 @@ export function useGameRoom(options: UseGameRoomOptions): UseGameRoomReturn {
     };
 
     socket.onclose = (event) => {
-      console.log('🔌 Disconnected from game room', { code: event.code, reason: event.reason });
       setStatus('disconnected');
       socketRef.current = null;
 
       // Only auto-reconnect if it was not a normal closure (code 1000) or auth error (code 1008)
       if (event.code !== 1000 && event.code !== 1008) {
         reconnectTimeoutRef.current = setTimeout(() => {
-          console.log('🔄 Attempting to reconnect...');
           connect();
         }, 3000);
       }
@@ -132,24 +122,33 @@ export function useGameRoom(options: UseGameRoomOptions): UseGameRoomReturn {
   }, [roomId, enabled]);
 
   // Send move
-  const sendMove = useCallback((row: number, col: number) => {
-    if (socketRef.current?.readyState === WebSocket.OPEN) {
-      console.log('🎯 Sending move:', { row, col });
-      socketRef.current.send(
-        JSON.stringify({
-          type: 'move',
-          payload: { row, col },
-        })
-      );
-    } else {
-      console.warn('Cannot send move: socket not open');
-    }
-  }, []);
+  const sendMove = useCallback(
+    (row: number, col: number) => {
+      if (!gameState) {
+        return;
+      }
+
+      if (gameState.status !== 'playing') {
+        return;
+      }
+
+      if (socketRef.current?.readyState === WebSocket.OPEN) {
+        socketRef.current.send(
+          JSON.stringify({
+            type: 'move',
+            payload: { row, col },
+          })
+        );
+      } else {
+        console.warn('Cannot send move: socket not open');
+      }
+    },
+    [gameState]
+  );
 
   // Leave room
   const leaveRoom = useCallback(() => {
     if (socketRef.current?.readyState === WebSocket.OPEN) {
-      console.log('👋 Leaving room');
       socketRef.current.send(
         JSON.stringify({
           type: 'leave',
@@ -180,7 +179,6 @@ export function useGameRoom(options: UseGameRoomOptions): UseGameRoomReturn {
         clearTimeout(reconnectTimeoutRef.current);
       }
       if (socketRef.current && socketRef.current.readyState === WebSocket.OPEN) {
-        console.log('🧹 Cleaning up WebSocket connection');
         socketRef.current.close(1000, 'Component unmounting');
       }
     };

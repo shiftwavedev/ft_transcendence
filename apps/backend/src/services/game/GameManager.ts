@@ -1,7 +1,7 @@
 import { randomUUID } from 'crypto';
 
 import type { WebSocket } from '@fastify/websocket';
-import type { Database } from 'better-sqlite3';
+import type { PrismaClient } from '@prisma/client';
 
 import { GameRoom } from './GameRoom.js';
 import type { GameMode } from './GameRoom.js';
@@ -20,24 +20,24 @@ import type { GameMode } from './GameRoom.js';
 export class GameManager {
   private static instance: GameManager;
   private rooms: Map<string, GameRoom> = new Map();
-  private db: Database | null = null;
+  private prisma: PrismaClient | null = null;
 
   private constructor() {}
 
   /**
    * Initialize database reference
-   * @param db - better-sqlite3 database instance
+   * @param prisma - PrismaClient instance
    */
-  setDatabase(db: Database): void {
-    this.db = db;
+  setDatabase(prisma: PrismaClient): void {
+    this.prisma = prisma;
   }
 
   /**
    * Get database reference
-   * @returns Database instance or null
+   * @returns PrismaClient instance or null
    */
-  getDatabase(): Database | null {
-    return this.db;
+  getDatabase(): PrismaClient | null {
+    return this.prisma;
   }
 
   /**
@@ -72,23 +72,32 @@ export class GameManager {
    * @param userId - Player ID
    * @returns roomId if player can reconnect, null otherwise
    */
-  canPlayerReconnect(roomName: string, userId: number): string | null {
-    if (!this.db) return null;
+  async canPlayerReconnect(roomName: string, userId: number): Promise<string | null> {
+    if (!this.prisma) return null;
 
-    const gameRow = this.db
-      .prepare(
-        `SELECT g.id, g.roomId FROM Games g
-         INNER JOIN GamePlayers gp ON gp.gameId = g.id
-         WHERE g.roomName = ? AND g.status IN ('waiting', 'playing') AND gp.userId = ?
-         ORDER BY g.createdAtMs DESC LIMIT 1`
-      )
-      .get(roomName, userId) as { id: number; roomId: string } | undefined;
+    const game = await this.prisma.games.findFirst({
+      where: {
+        roomName: roomName,
+        status: { in: ['waiting', 'playing'] },
+        players: {
+          some: {
+            userId: userId,
+          },
+        },
+      },
+      select: {
+        roomId: true,
+      },
+      orderBy: {
+        createdAtMs: 'desc',
+      },
+    });
 
-    if (!gameRow) return null;
+    if (!game) return null;
 
-    if (!this.rooms.has(gameRow.roomId)) return null;
+    if (!this.rooms.has(game.roomId)) return null;
 
-    return gameRow.roomId;
+    return game.roomId;
   }
 
   /**
@@ -101,26 +110,27 @@ export class GameManager {
    * @returns Newly created GameRoom
    * @throws Error if name is already taken (public rooms only)
    */
-  createRoom(
+  async createRoom(
     mode: GameMode,
     creatorId: number,
     visibility: 'public' | 'private',
     roomName: string
-  ): GameRoom {
+  ): Promise<GameRoom> {
     if (visibility === 'public') {
       const existingRoom = this.getRoomByName(roomName);
       if (existingRoom && existingRoom.getVisibility() === 'public') {
         throw new Error('Room name already taken');
       }
 
-      if (this.db) {
-        const existingGame = this.db
-          .prepare(
-            `SELECT id FROM Games
-             WHERE roomName = ? AND visibility = 'public' AND status IN ('waiting', 'playing')
-             LIMIT 1`
-          )
-          .get(roomName) as { id: number } | undefined;
+      if (this.prisma) {
+        const existingGame = await this.prisma.games.findFirst({
+          where: {
+            roomName: roomName,
+            visibility: 'public',
+            status: { in: ['waiting', 'playing'] },
+          },
+          select: { id: true },
+        });
 
         if (existingGame) {
           throw new Error('Room name already taken');
@@ -131,21 +141,25 @@ export class GameManager {
     const roomId = randomUUID().slice(0, 8).toUpperCase();
     const createdAtMs = Date.now();
 
-    if (this.db) {
+    if (this.prisma) {
       try {
-        this.db
-          .prepare(
-            `INSERT INTO Games (roomId, roomName, mode, visibility, status, createdAtMs)
-             VALUES (?, ?, ?, ?, 'waiting', ?)`
-          )
-          .run(roomId, roomName, mode, visibility, createdAtMs);
+        await this.prisma.games.create({
+          data: {
+            roomId: roomId,
+            roomName: roomName,
+            mode: mode,
+            visibility: visibility,
+            status: 'waiting',
+            createdAtMs: createdAtMs,
+          },
+        });
       } catch (error: unknown) {
         if (
           visibility === 'public' &&
           error &&
           typeof error === 'object' &&
           'code' in error &&
-          error.code === 'SQLITE_CONSTRAINT'
+          error.code === 'P2002'
         ) {
           throw new Error('Room name already taken');
         }
@@ -153,7 +167,7 @@ export class GameManager {
       }
     }
 
-    const room = new GameRoom(roomId, mode, creatorId, visibility, roomName, this.db, () =>
+    const room = new GameRoom(roomId, mode, creatorId, visibility, roomName, this.prisma, () =>
       this.deleteRoom(roomId)
     );
 
@@ -180,11 +194,16 @@ export class GameManager {
    * @param username - Player's display name
    * @returns true if added successfully, false otherwise
    */
-  joinRoom(roomId: string, socket: WebSocket, userId: number, username: string): boolean {
+  async joinRoom(
+    roomId: string,
+    socket: WebSocket,
+    userId: number,
+    username: string
+  ): Promise<boolean> {
     const room = this.rooms.get(roomId);
     if (!room) return false;
 
-    return room.addPlayer(socket, userId, username);
+    return await room.addPlayer(socket, userId, username);
   }
 
   /**
@@ -193,17 +212,18 @@ export class GameManager {
    * @param roomId - Room ID
    * @param userId - Player ID
    */
-  leaveRoom(roomId: string, userId: number): void {
+  async leaveRoom(roomId: string, userId: number): Promise<void> {
     const room = this.rooms.get(roomId);
     if (room) {
       room.removePlayer(userId);
 
       if (room.getPlayerCount() === 0) {
-        if (this.db) {
+        if (this.prisma) {
           try {
-            this.db
-              .prepare('UPDATE Games SET status = ? WHERE roomId = ?')
-              .run('abandoned', roomId);
+            await this.prisma.games.updateMany({
+              where: { roomId: roomId },
+              data: { status: 'abandoned' },
+            });
           } catch (error) {
             console.error('Failed to mark game as abandoned:', error);
           }
@@ -266,16 +286,21 @@ export class GameManager {
    * Graceful shutdown: closes all WebSocket connections and marks games as abandoned
    * Called when the server is shutting down
    */
-  shutdown(): void {
+  async shutdown(): Promise<void> {
     for (const [, room] of this.rooms) {
       room.closeAllConnections();
     }
 
-    if (this.db) {
+    if (this.prisma) {
       try {
-        this.db
-          .prepare("UPDATE Games SET status = 'abandoned' WHERE status IN ('waiting', 'playing')")
-          .run();
+        await this.prisma.games.updateMany({
+          where: {
+            status: { in: ['waiting', 'playing'] },
+          },
+          data: {
+            status: 'abandoned',
+          },
+        });
       } catch (error) {
         console.error('Failed to mark games as abandoned during shutdown:', error);
       }

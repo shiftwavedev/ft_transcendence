@@ -1,12 +1,13 @@
 import type { WebSocket } from '@fastify/websocket';
 import type { GameState } from '@ft-transcendence/shared-types';
-import type { Database } from 'better-sqlite3';
+import type { PrismaClient } from '@prisma/client';
 
+export type GameMode = '1v1' | '1v1v1';
 import { GAME_RULES, GAME_TIMING, WS_CLOSE_CODE, WS_READY_STATE } from './constants.js';
 import type { GameEngine } from './GameEngine.js';
+import { StatsService } from './stats.js';
 import { TicTacToe2Players } from './TicTacToe2Players.js';
 import { TicTacToe3Players } from './TicTacToe3Players.js';
-export type GameMode = '1v1' | '1v1v1';
 
 /**
  * Represents a player connected to a room
@@ -36,7 +37,7 @@ export class GameRoom {
   private creatorId: number;
   private visibility: 'public' | 'private';
   private roomName: string;
-  private db: Database | null = null;
+  private prisma: PrismaClient | null = null;
   private moveNumber: number = 0;
   private onGameEnd: (() => void) | null = null;
   private isStarting: boolean = false;
@@ -49,7 +50,7 @@ export class GameRoom {
    * @param creatorId - ID of the user who created the room
    * @param visibility - Room visibility ('public' or 'private')
    * @param roomName - Display name of the room
-   * @param db - Database reference
+   * @param prisma - Prisma client reference
    * @param onGameEnd - Callback invoked when game ends
    */
   constructor(
@@ -58,7 +59,7 @@ export class GameRoom {
     creatorId: number,
     visibility: 'public' | 'private',
     roomName: string,
-    db: Database | null = null,
+    prisma: PrismaClient | null = null,
     onGameEnd: (() => void) | null = null
   ) {
     this.roomId = roomId;
@@ -67,7 +68,7 @@ export class GameRoom {
     this.creatorId = creatorId;
     this.visibility = visibility;
     this.roomName = roomName;
-    this.db = db;
+    this.prisma = prisma;
     this.onGameEnd = onGameEnd;
   }
 
@@ -89,20 +90,25 @@ export class GameRoom {
    * @param userId - Player ID
    * @returns Player info or null if not found
    */
-  private getPlayerFromDb(userId: number): { symbol: string } | null {
-    if (!this.db) return null;
+  private async getPlayerFromDb(userId: number): Promise<{ symbol: string } | null> {
+    if (!this.prisma) return null;
 
-    const gameRow = this.db.prepare('SELECT id FROM Games WHERE roomId = ?').get(this.roomId) as
-      | { id: number }
-      | undefined;
+    const game = await this.prisma.games.findUnique({
+      where: { roomId: this.roomId },
+      select: { id: true },
+    });
 
-    if (!gameRow) return null;
+    if (!game) return null;
 
-    const playerRow = this.db
-      .prepare('SELECT symbol FROM GamePlayers WHERE gameId = ? AND userId = ?')
-      .get(gameRow.id, userId) as { symbol: string } | undefined;
+    const playerRow = await this.prisma.gamePlayers.findFirst({
+      where: {
+        gameId: game.id,
+        userId: userId,
+      },
+      select: { symbol: true },
+    });
 
-    return playerRow ?? null;
+    return playerRow;
   }
 
   /**
@@ -113,10 +119,10 @@ export class GameRoom {
    * @param username - Player's display name
    * @returns true if added/reconnected successfully, false otherwise
    */
-  addPlayer(socket: WebSocket, userId: number, username: string): boolean {
+  async addPlayer(socket: WebSocket, userId: number, username: string): Promise<boolean> {
     if (this.players.has(userId)) return false;
 
-    const existingPlayer = this.getPlayerFromDb(userId);
+    const existingPlayer = await this.getPlayerFromDb(userId);
     if (existingPlayer) {
       this.players.set(userId, { socket, userId, username });
 
@@ -139,7 +145,7 @@ export class GameRoom {
 
     this.players.set(userId, { socket, userId, username });
 
-    if (this.db) {
+    if (this.prisma) {
       const symbols = this.mode === '1v1' ? ['X', 'O'] : ['X', 'O', 'Y'];
       const playerIndex = this.players.size - 1;
 
@@ -148,18 +154,21 @@ export class GameRoom {
         throw new Error('Too many players for game mode');
       }
 
-      const symbol = symbols[playerIndex];
-      const gameRow = this.db.prepare('SELECT id FROM Games WHERE roomId = ?').get(this.roomId) as
-        | { id: number }
-        | undefined;
+      const symbol = symbols[playerIndex]!;
+      const game = await this.prisma.games.findUnique({
+        where: { roomId: this.roomId },
+        select: { id: true },
+      });
 
-      if (gameRow) {
-        this.db
-          .prepare(
-            `INSERT INTO GamePlayers (gameId, userId, symbol, joinedAtMs)
-             VALUES (?, ?, ?, ?)`
-          )
-          .run(gameRow.id, userId, symbol, Date.now());
+      if (game) {
+        await this.prisma.gamePlayers.create({
+          data: {
+            gameId: game.id,
+            userId: userId,
+            symbol: symbol,
+            joinedAtMs: Date.now(),
+          },
+        });
       }
     }
 
@@ -191,7 +200,7 @@ export class GameRoom {
   /**
    * Starts the game once all players are present
    */
-  private startGame(): void {
+  private async startGame(): Promise<void> {
     if (this.engine) {
       this.isStarting = false;
       return;
@@ -217,13 +226,14 @@ export class GameRoom {
       );
     }
 
-    if (this.db) {
-      this.db
-        .prepare(
-          `UPDATE Games SET status = 'playing', startedAtMs = ?
-           WHERE roomId = ?`
-        )
-        .run(Date.now(), this.roomId);
+    if (this.prisma) {
+      await this.prisma.games.update({
+        where: { roomId: this.roomId },
+        data: {
+          status: 'playing',
+          startedAtMs: Date.now(),
+        },
+      });
     }
 
     this.broadcastState('game_start');
@@ -240,7 +250,7 @@ export class GameRoom {
    * @param row - Row coordinate (0-2 for 3x3 board)
    * @param col - Column coordinate (0-2 for 3x3 board)
    */
-  handleMove(userId: number, row: number, col: number): void {
+  async handleMove(userId: number, row: number, col: number): Promise<void> {
     if (!this.engine) return;
 
     if (
@@ -262,19 +272,24 @@ export class GameRoom {
     try {
       const newState = this.engine.makeMove(userId, row, col);
 
-      if (this.db) {
+      if (this.prisma) {
         this.moveNumber++;
-        const gameRow = this.db
-          .prepare('SELECT id FROM Games WHERE roomId = ?')
-          .get(this.roomId) as { id: number } | undefined;
+        const game = await this.prisma.games.findUnique({
+          where: { roomId: this.roomId },
+          select: { id: true },
+        });
 
-        if (gameRow) {
-          this.db
-            .prepare(
-              `INSERT INTO GameMoves (gameId, playerId, moveNumber, row, col, timestamp)
-               VALUES (?, ?, ?, ?, ?, ?)`
-            )
-            .run(gameRow.id, userId, this.moveNumber, row, col, Date.now());
+        if (game) {
+          await this.prisma.gameMoves.create({
+            data: {
+              gameId: game.id,
+              playerId: userId,
+              moveNumber: this.moveNumber,
+              row: row,
+              col: col,
+              timestamp: Date.now(),
+            },
+          });
         }
       }
 
@@ -283,74 +298,46 @@ export class GameRoom {
       if (this.engine.isGameOver()) {
         this.broadcastState('game_end', newState);
 
-        if (this.db) {
+        if (this.prisma) {
           const winnerId = newState.winner;
           const now = Date.now();
 
-          const gameRow = this.db
-            .prepare('SELECT id FROM Games WHERE roomId = ?')
-            .get(this.roomId) as { id: number } | undefined;
+          const game = await this.prisma.games.findUnique({
+            where: { roomId: this.roomId },
+            select: {
+              id: true,
+              players: {
+                select: { userId: true },
+              },
+            },
+          });
 
-          if (gameRow) {
-            const gamePlayers = this.db
-              .prepare('SELECT userId FROM GamePlayers WHERE gameId = ?')
-              .all(gameRow.id) as { userId: number }[];
+          if (game) {
+            await this.prisma.games.update({
+              where: { id: game.id },
+              data: {
+                status: 'finished',
+                winnerId: winnerId,
+                endedAtMs: now,
+              },
+            });
 
-            for (const { userId: playerId } of gamePlayers) {
-              const existingStats = this.db
-                .prepare('SELECT id FROM PlayerStats WHERE userId = ?')
-                .get(playerId) as { id: number } | undefined;
+            const statsService = new StatsService(this.prisma!);
 
-              if (!existingStats) {
-                this.db
-                  .prepare(
-                    `INSERT INTO PlayerStats (userId, gamesPlayed, gamesWon, gamesLost, gamesDraw, winStreak, bestWinStreak, lastPlayedAtMs)
-                     VALUES (?, 0, 0, 0, 0, 0, 0, ?)`
-                  )
-                  .run(playerId, now);
-              }
-
-              if (winnerId === null) {
-                this.db
-                  .prepare(
-                    `UPDATE PlayerStats SET
-                       gamesPlayed = gamesPlayed + 1,
-                       gamesDraw = gamesDraw + 1,
-                       winStreak = 0,
-                       lastPlayedAtMs = ?
-                     WHERE userId = ?`
-                  )
-                  .run(now, playerId);
-              } else if (winnerId === playerId) {
-                this.db
-                  .prepare(
-                    `UPDATE PlayerStats SET
-                       gamesPlayed = gamesPlayed + 1,
-                       gamesWon = gamesWon + 1,
-                       winStreak = winStreak + 1,
-                       bestWinStreak = MAX(bestWinStreak, winStreak + 1),
-                       lastPlayedAtMs = ?
-                     WHERE userId = ?`
-                  )
-                  .run(now, playerId);
+            for (const { userId: playerId } of game.players) {
+              let result: 'win' | 'loss' | 'draw';
+              if (winnerId == null) {
+                result = 'draw';
+              } else if (winnerId == playerId) {
+                result = 'win';
               } else {
-                this.db
-                  .prepare(
-                    `UPDATE PlayerStats SET
-                       gamesPlayed = gamesPlayed + 1,
-                       gamesLost = gamesLost + 1,
-                       winStreak = 0,
-                       lastPlayedAtMs = ?
-                     WHERE userId = ?`
-                  )
-                  .run(now, playerId);
+                result = 'loss';
               }
-            }
 
-            this.db.prepare('DELETE FROM Games WHERE id = ?').run(gameRow.id);
+              await statsService.updateStatsAfterGame(playerId, result);
+            }
           }
         }
-
         if (this.onGameEnd) {
           this.onGameEnd();
         }

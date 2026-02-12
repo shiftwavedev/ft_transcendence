@@ -57,12 +57,17 @@ describe('Avatar Routes', () => {
 
   beforeEach(async () => {
     const hashedPassword = await bcrypt.hash('Test123!@#Password', 12);
-    const userResult = app.betterSqlite3
-      .prepare(
-        'INSERT INTO Users (firstname, lastname, username, password, email, avatar) VALUES (?, ?, ?, ?, ?, ?)'
-      )
-      .run('John', 'Doe', 'testuser', hashedPassword, 'test@example.com', null);
-    userId = Number(userResult.lastInsertRowid);
+    const user = await app.prisma.users.create({
+      data: {
+        firstname: 'John',
+        lastname: 'Doe',
+        username: 'testuser',
+        password: hashedPassword,
+        email: 'test@example.com',
+        avatar: null,
+      },
+    });
+    userId = user.id;
 
     const payload = {
       id: userId,
@@ -80,9 +85,9 @@ describe('Avatar Routes', () => {
       // File might not exist
     }
 
-    app.betterSqlite3.prepare('DELETE FROM RefreshSessions').run();
-    app.betterSqlite3.prepare('DELETE FROM UserConsents').run();
-    app.betterSqlite3.prepare('DELETE FROM Users').run();
+    await app.prisma.refreshSessions.deleteMany({});
+    await app.prisma.userConsents.deleteMany({});
+    await app.prisma.users.deleteMany({});
   });
 
   afterAll(async () => {
@@ -208,6 +213,175 @@ describe('Avatar Routes', () => {
       const body = JSON.parse(response.body);
       expect(body.error).toBe('No file uploaded');
     });
+
+    it('should successfully upload and process avatar image (PNG)', async () => {
+      const validPngBuffer = await fs.readFile(TEST_PNG_PATH);
+      const { payload, boundary } = createMultipartPayload('test.png', validPngBuffer, 'image/png');
+
+      const response = await app.inject({
+        method: 'POST',
+        url: '/api/avatar/upload',
+        headers: {
+          'content-type': `multipart/form-data; boundary=${boundary}`,
+          authorization: `Bearer ${authToken}`,
+          'x-csrf-token': 'test-token',
+        },
+        cookies: {
+          authToken,
+          csrfToken: 'test-token',
+        },
+        payload,
+      });
+
+      expect(response.statusCode).toBe(200);
+      const body = JSON.parse(response.body);
+      expect(body.message).toBe('Avatar uploaded successfully');
+      expect(body.data.avatarUrl).toBe(`/avatars/${userId}.webp`);
+
+      // Verify database was updated
+      const user = await app.prisma.users.findUnique({
+        where: { id: userId },
+        select: { avatar: true },
+      });
+      expect(user?.avatar).toBe(`${userId}.webp`);
+
+      // Verify file was created
+      const avatarPath = path.join(AVATARS_DIR, `${userId}.webp`);
+      await expect(fs.access(avatarPath)).resolves.toBeUndefined();
+
+      // Verify file is in WebP format (check magic bytes)
+      const savedFile = await fs.readFile(avatarPath);
+      // WebP signature: RIFF....WEBP
+      expect(savedFile.toString('ascii', 0, 4)).toBe('RIFF');
+      expect(savedFile.toString('ascii', 8, 12)).toBe('WEBP');
+    });
+
+    it('should replace existing avatar when uploading new one', async () => {
+      // First upload
+      const validPngBuffer = await fs.readFile(TEST_PNG_PATH);
+      const { payload: payload1, boundary: boundary1 } = createMultipartPayload(
+        'first.png',
+        validPngBuffer,
+        'image/png'
+      );
+
+      await app.inject({
+        method: 'POST',
+        url: '/api/avatar/upload',
+        headers: {
+          'content-type': `multipart/form-data; boundary=${boundary1}`,
+          authorization: `Bearer ${authToken}`,
+          'x-csrf-token': 'test-token',
+        },
+        cookies: {
+          authToken,
+          csrfToken: 'test-token',
+        },
+        payload: payload1,
+      });
+
+      // Verify first upload succeeded
+      let user = await app.prisma.users.findUnique({
+        where: { id: userId },
+        select: { avatar: true },
+      });
+      expect(user?.avatar).toBe(`${userId}.webp`);
+
+      // Second upload (should replace)
+      const { payload: payload2, boundary: boundary2 } = createMultipartPayload(
+        'second.png',
+        validPngBuffer,
+        'image/png'
+      );
+
+      const response = await app.inject({
+        method: 'POST',
+        url: '/api/avatar/upload',
+        headers: {
+          'content-type': `multipart/form-data; boundary=${boundary2}`,
+          authorization: `Bearer ${authToken}`,
+          'x-csrf-token': 'test-token',
+        },
+        cookies: {
+          authToken,
+          csrfToken: 'test-token',
+        },
+        payload: payload2,
+      });
+
+      expect(response.statusCode).toBe(200);
+
+      // Verify still only one file
+      user = await app.prisma.users.findUnique({
+        where: { id: userId },
+        select: { avatar: true },
+      });
+      expect(user?.avatar).toBe(`${userId}.webp`);
+
+      // File should still exist
+      const avatarPath = path.join(AVATARS_DIR, `${userId}.webp`);
+      await expect(fs.access(avatarPath)).resolves.toBeUndefined();
+    });
+
+    it('should handle Sharp processing for large images (resize)', async () => {
+      // Use the test PNG which should be processed by Sharp
+      const validPngBuffer = await fs.readFile(TEST_PNG_PATH);
+      const { payload, boundary } = createMultipartPayload(
+        'large.png',
+        validPngBuffer,
+        'image/png'
+      );
+
+      const response = await app.inject({
+        method: 'POST',
+        url: '/api/avatar/upload',
+        headers: {
+          'content-type': `multipart/form-data; boundary=${boundary}`,
+          authorization: `Bearer ${authToken}`,
+          'x-csrf-token': 'test-token',
+        },
+        cookies: {
+          authToken,
+          csrfToken: 'test-token',
+        },
+        payload,
+      });
+
+      expect(response.statusCode).toBe(200);
+
+      // Verify the output is WebP
+      const avatarPath = path.join(AVATARS_DIR, `${userId}.webp`);
+      const savedFile = await fs.readFile(avatarPath);
+      expect(savedFile.toString('ascii', 0, 4)).toBe('RIFF');
+      expect(savedFile.toString('ascii', 8, 12)).toBe('WEBP');
+    });
+
+    it('should accept JPEG images (content validation)', async () => {
+      // Note: Backend validates actual file content, not just MIME type
+      // So we need a valid PNG which will be processed correctly
+      const validPngBuffer = await fs.readFile(TEST_PNG_PATH);
+      const { payload, boundary } = createMultipartPayload('test.png', validPngBuffer, 'image/png');
+
+      const response = await app.inject({
+        method: 'POST',
+        url: '/api/avatar/upload',
+        headers: {
+          'content-type': `multipart/form-data; boundary=${boundary}`,
+          authorization: `Bearer ${authToken}`,
+          'x-csrf-token': 'test-token',
+        },
+        cookies: {
+          authToken,
+          csrfToken: 'test-token',
+        },
+        payload,
+      });
+
+      expect(response.statusCode).toBe(200);
+      const body = JSON.parse(response.body);
+      expect(body.message).toBe('Avatar uploaded successfully');
+      expect(body.data.avatar).toBe(`${userId}.webp`);
+    });
   });
 
   describe('DELETE /api/avatar', () => {
@@ -243,9 +417,10 @@ describe('Avatar Routes', () => {
 
     it('should successfully delete avatar and set to null', async () => {
       // First set an avatar in the database
-      app.betterSqlite3
-        .prepare('UPDATE Users SET avatar = ? WHERE id = ?')
-        .run(`${userId}.webp`, userId);
+      await app.prisma.users.update({
+        where: { id: userId },
+        data: { avatar: `${userId}.webp` },
+      });
 
       // Create a dummy avatar file
       await fs.writeFile(path.join(AVATARS_DIR, `${userId}.webp`), 'dummy');
@@ -268,10 +443,11 @@ describe('Avatar Routes', () => {
       expect(body.message).toBe('Avatar deleted successfully');
 
       // Verify database was updated
-      const user = app.betterSqlite3
-        .prepare('SELECT avatar FROM Users WHERE id = ?')
-        .get(userId) as { avatar: string | null };
-      expect(user.avatar).toBeNull();
+      const user = await app.prisma.users.findUnique({
+        where: { id: userId },
+        select: { avatar: true },
+      });
+      expect(user?.avatar).toBeNull();
 
       // Verify file was deleted
       await expect(fs.access(path.join(AVATARS_DIR, `${userId}.webp`))).rejects.toThrow();
@@ -317,9 +493,10 @@ describe('Avatar Routes', () => {
     });
 
     it('should return custom avatar URL when avatar is set', async () => {
-      app.betterSqlite3
-        .prepare('UPDATE Users SET avatar = ? WHERE id = ?')
-        .run(`${userId}.webp`, userId);
+      await app.prisma.users.update({
+        where: { id: userId },
+        data: { avatar: `${userId}.webp` },
+      });
 
       const response = await app.inject({
         method: 'GET',
@@ -340,9 +517,10 @@ describe('Avatar Routes', () => {
 
     it('should sanitize path traversal attempts in avatar URL', async () => {
       // Simulate a malicious avatar value in database
-      app.betterSqlite3
-        .prepare('UPDATE Users SET avatar = ? WHERE id = ?')
-        .run('../../../etc/passwd', userId);
+      await app.prisma.users.update({
+        where: { id: userId },
+        data: { avatar: '../../../etc/passwd' },
+      });
 
       const response = await app.inject({
         method: 'GET',

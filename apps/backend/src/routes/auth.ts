@@ -13,7 +13,6 @@ import bcrypt from 'bcrypt';
 import type { FastifyInstance, FastifyReply } from 'fastify';
 import type { ZodTypeProvider } from 'fastify-type-provider-zod';
 
-import { type UserRecord } from '../schemas/db.js';
 import { cookieBaseOptions } from '../utils/cookies.js';
 import { sha256Hex } from '../utils/crypto.js';
 import { getBcryptSaltRounds } from '../utils/env.js';
@@ -51,11 +50,16 @@ async function establishSession(
 
   const refreshHash = sha256Hex(refreshToken);
 
-  fastify.betterSqlite3
-    .prepare(
-      'INSERT INTO RefreshSessions (userId, jti, tokenHash, expiresAtMs, createdAtMs, userAgent) VALUES (?, ?, ?, ?, ?, ?)'
-    )
-    .run(user.id, refreshJti, refreshHash, refreshExpiresAtMs, now, userAgent);
+  await fastify.prisma.refreshSessions.create({
+    data: {
+      userId: user.id,
+      jti: refreshJti,
+      tokenHash: refreshHash,
+      expiresAtMs: refreshExpiresAtMs,
+      createdAtMs: now,
+      userAgent: userAgent,
+    },
+  });
 
   reply.setCookie('authToken', authToken, {
     ...cookieBaseOptions(),
@@ -95,31 +99,37 @@ export async function registerAuthRoutes(fastify: FastifyInstance): Promise<void
 
       try {
         // Check for account lockout
-        const recentFailures = fastify.betterSqlite3
-          .prepare(
-            'SELECT COUNT(*) as count FROM LoginAttempts WHERE username = ? AND successful = 0 AND attemptedAtMs > ?'
-          )
-          .get(body.username, now - LOCKOUT_WINDOW_MS) as { count: number };
+        const recentFailures = await fastify.prisma.loginAttempts.count({
+          where: {
+            username: body.username,
+            successful: 0,
+            attemptedAtMs: {
+              gt: now - LOCKOUT_WINDOW_MS,
+            },
+          },
+        });
 
-        if (recentFailures.count >= MAX_LOGIN_ATTEMPTS) {
+        if (recentFailures >= MAX_LOGIN_ATTEMPTS) {
           return reply.code(429).send({
             statusCode: 429,
             error: 'Account temporarily locked. Try again in 15 minutes.',
           });
         }
 
-        const stmt = fastify.betterSqlite3.prepare<[string], UserRecord>(
-          'SELECT * FROM Users WHERE username = ?'
-        );
-        const user = stmt.get(body.username);
+        const user = await fastify.prisma.users.findUnique({
+          where: { username: body.username },
+        });
 
         if (!user) {
           // Log failed attempt (user not found)
-          fastify.betterSqlite3
-            .prepare(
-              'INSERT INTO LoginAttempts (username, ipAddress, attemptedAtMs, successful) VALUES (?, ?, ?, 0)'
-            )
-            .run(body.username, ipAddress, now);
+          await fastify.prisma.loginAttempts.create({
+            data: {
+              username: body.username,
+              ipAddress,
+              attemptedAtMs: now,
+              successful: 0,
+            },
+          });
 
           return reply.code(401).send({
             statusCode: 401,
@@ -131,11 +141,14 @@ export async function registerAuthRoutes(fastify: FastifyInstance): Promise<void
 
         if (!passwordMatch) {
           // Log failed attempt (wrong password)
-          fastify.betterSqlite3
-            .prepare(
-              'INSERT INTO LoginAttempts (username, ipAddress, attemptedAtMs, successful) VALUES (?, ?, ?, 0)'
-            )
-            .run(body.username, ipAddress, now);
+          await fastify.prisma.loginAttempts.create({
+            data: {
+              username: body.username,
+              ipAddress,
+              attemptedAtMs: now,
+              successful: 0,
+            },
+          });
 
           return reply.code(401).send({
             statusCode: 401,
@@ -144,11 +157,14 @@ export async function registerAuthRoutes(fastify: FastifyInstance): Promise<void
         }
 
         // Log successful login
-        fastify.betterSqlite3
-          .prepare(
-            'INSERT INTO LoginAttempts (username, ipAddress, attemptedAtMs, successful) VALUES (?, ?, ?, 1)'
-          )
-          .run(body.username, ipAddress, now);
+        await fastify.prisma.loginAttempts.create({
+          data: {
+            username: body.username,
+            ipAddress,
+            attemptedAtMs: now,
+            successful: 1,
+          },
+        });
 
         const userAgent = getHeaderString(request.headers['user-agent']) || null;
         await establishSession(fastify, reply, user, userAgent);
@@ -192,13 +208,14 @@ export async function registerAuthRoutes(fastify: FastifyInstance): Promise<void
         }
 
         const tokenHash = sha256Hex(rt);
-        const session = fastify.betterSqlite3
-          .prepare(
-            'SELECT userId, revokedAtMs, expiresAtMs FROM RefreshSessions WHERE tokenHash = ? LIMIT 1'
-          )
-          .get(tokenHash) as
-          | { userId: number; revokedAtMs: number | null; expiresAtMs: number }
-          | undefined;
+        const session = await fastify.prisma.refreshSessions.findUnique({
+          where: { tokenHash },
+          select: {
+            userId: true,
+            revokedAtMs: true,
+            expiresAtMs: true,
+          },
+        });
 
         if (!session || session.userId !== payload.id) {
           return reply.code(401).send({ statusCode: 401, error: 'Unauthorized' });
@@ -232,17 +249,22 @@ export async function registerAuthRoutes(fastify: FastifyInstance): Promise<void
         const newRefreshHash = sha256Hex(newRefreshToken);
         const userAgent = getHeaderString(request.headers['user-agent']) || null;
 
-        const tx = fastify.betterSqlite3.transaction(() => {
-          fastify.betterSqlite3
-            .prepare(
-              'INSERT INTO RefreshSessions (userId, jti, tokenHash, expiresAtMs, createdAtMs, userAgent) VALUES (?, ?, ?, ?, ?, ?)'
-            )
-            .run(payload.id, newJti, newRefreshHash, refreshExpiresAtMs, now, userAgent);
-          fastify.betterSqlite3
-            .prepare('UPDATE RefreshSessions SET revokedAtMs = ? WHERE tokenHash = ?')
-            .run(now, tokenHash);
-        });
-        tx();
+        await fastify.prisma.$transaction([
+          fastify.prisma.refreshSessions.create({
+            data: {
+              userId: payload.id,
+              jti: newJti,
+              tokenHash: newRefreshHash,
+              expiresAtMs: refreshExpiresAtMs,
+              createdAtMs: now,
+              userAgent,
+            },
+          }),
+          fastify.prisma.refreshSessions.update({
+            where: { tokenHash },
+            data: { revokedAtMs: now },
+          }),
+        ]);
 
         reply.setCookie('authToken', newAuthToken, {
           ...cookieBaseOptions(),
@@ -277,11 +299,15 @@ export async function registerAuthRoutes(fastify: FastifyInstance): Promise<void
         const rt = request.cookies.refreshToken as string | undefined;
         if (rt) {
           const tokenHash = sha256Hex(rt);
-          fastify.betterSqlite3
-            .prepare(
-              'UPDATE RefreshSessions SET revokedAtMs = ? WHERE tokenHash = ? AND revokedAtMs IS NULL'
-            )
-            .run(Date.now(), tokenHash);
+          await fastify.prisma.refreshSessions.updateMany({
+            where: {
+              tokenHash,
+              revokedAtMs: null,
+            },
+            data: {
+              revokedAtMs: Date.now(),
+            },
+          });
         }
       } catch (error) {
         fastify.log.error(error);
@@ -317,12 +343,13 @@ export async function registerAuthRoutes(fastify: FastifyInstance): Promise<void
       const body = request.body;
 
       try {
-        const stmtCopyCheck = fastify.betterSqlite3.prepare(
-          'SELECT * FROM Users WHERE email = ? OR username = ?'
-        );
-        const resultCopyCheck = stmtCopyCheck.all(body.email, body.username);
+        const existingUser = await fastify.prisma.users.findFirst({
+          where: {
+            OR: [{ email: body.email }, { username: body.username }],
+          },
+        });
 
-        if (resultCopyCheck.length !== 0) {
+        if (existingUser) {
           return reply.code(409).send({
             statusCode: 409,
             error: 'Username or email already used',
@@ -337,35 +364,31 @@ export async function registerAuthRoutes(fastify: FastifyInstance): Promise<void
         }
 
         const hashedPassword = await bcrypt.hash(body.password, getBcryptSaltRounds());
-
         const consentDate = Date.now();
 
-        const tx = fastify.betterSqlite3.transaction(() => {
-          const stmt = fastify.betterSqlite3.prepare(
-            'INSERT INTO Users (firstname, lastname, username, password, email) VALUES (?, ?, ?, ?, ?)'
-          );
-          const result = stmt.run(
-            body.firstname,
-            body.lastname,
-            body.username,
-            hashedPassword,
-            body.email
-          );
-
-          const userId = Number(result.lastInsertRowid);
-
-          const consentStmt = fastify.betterSqlite3.prepare(
-            'INSERT INTO UserConsents (userId, consentGiven, consentDate) VALUES (?, ?, ?)'
-          );
-          consentStmt.run(userId, 1, consentDate);
-
-          return userId;
+        const newUser = await fastify.prisma.users.create({
+          data: {
+            firstname: body.firstname,
+            lastname: body.lastname,
+            username: body.username,
+            password: hashedPassword,
+            email: body.email,
+            UserConsents: {
+              create: {
+                consentGiven: 1,
+                consentDate,
+              },
+            },
+          },
         });
 
-        const userId = tx();
-
         const userAgent = getHeaderString(request.headers['user-agent']) || null;
-        await establishSession(fastify, reply, { id: userId, username: body.username }, userAgent);
+        await establishSession(
+          fastify,
+          reply,
+          { id: newUser.id, username: newUser.username },
+          userAgent
+        );
 
         return reply.send({
           statusCode: 200,
@@ -376,7 +399,7 @@ export async function registerAuthRoutes(fastify: FastifyInstance): Promise<void
             username: body.username,
             email: body.email,
           },
-          saveId: userId,
+          saveId: newUser.id,
         });
       } catch (error) {
         fastify.log.error(error);

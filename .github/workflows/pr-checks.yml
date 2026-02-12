@@ -36,6 +36,11 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Generate Prisma Client
+        run: |
+          cd apps/backend
+          npx prisma generate
+
       - name: Run Linter
         id: lint
         run: |

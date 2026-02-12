@@ -3,6 +3,8 @@ import type {
   UserProfile,
   CreateGame,
   CreateGameResponse,
+  PlayerStats,
+  MatchHistoryEntry,
 } from '@ft-transcendence/shared-types';
 import {
   avatarDeleteResponseSchema,
@@ -18,6 +20,8 @@ import {
   publicProfileResponseSchema,
   friendsListResponseSchema,
   createGameResponseSchema,
+  statsResponseSchema,
+  matchHistoryResponseSchema,
   // pendingRequestsResponseSchema,
 } from '@ft-transcendence/shared-types';
 
@@ -456,5 +460,61 @@ export const api = {
     });
 
     return response.data;
+  },
+
+  /**
+   * Get current user's statistics
+   */
+  getMyStats: async (): Promise<PlayerStats> => {
+    const response = await fetchValidated(`${API_BASE}/api/stats/me`, statsResponseSchema, {
+      method: 'GET',
+      credentials: 'include',
+    });
+    return response.data;
+  },
+
+  /**
+   * Get another user's statistics by userId
+   */
+  getUserStats: async (userId: number): Promise<PlayerStats> => {
+    const response = await fetchValidated(
+      `${API_BASE}/api/stats/user/${userId}`,
+      statsResponseSchema,
+      {
+        method: 'GET',
+        credentials: 'include',
+      }
+    );
+    return response.data;
+  },
+
+  /**
+   * Get current user's match history
+   */
+  getMyMatchHistory: async (limit: number = 20): Promise<MatchHistoryEntry[]> => {
+    const response = await fetchValidated(
+      `${API_BASE}/api/stats/history/me?limit=${limit}`,
+      matchHistoryResponseSchema,
+      {
+        method: 'GET',
+        credentials: 'include',
+      }
+    );
+    return response.data.history;
+  },
+
+  /**
+   * Get another user's match history by userId
+   */
+  getUserMatchHistory: async (userId: number, limit: number = 20): Promise<MatchHistoryEntry[]> => {
+    const response = await fetchValidated(
+      `${API_BASE}/api/stats/history/user/${userId}?limit=${limit}`,
+      matchHistoryResponseSchema,
+      {
+        method: 'GET',
+        credentials: 'include',
+      }
+    );
+    return response.data.history;
   },
 };

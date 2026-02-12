@@ -13,15 +13,6 @@ import { encrypt, decryptMessage } from '../utils/crypto.js';
 
 import { getAvatarUrl } from './avatar.js';
 
-interface MessageRow {
-  id: number;
-  senderId: number;
-  content: string;
-  createdAtMs: number;
-  username: string;
-  avatar: string | null;
-}
-
 interface ConnectedClient {
   socket: WebSocket;
   userId: number;
@@ -73,24 +64,27 @@ export async function registerChatRoutes(fastify: FastifyInstance): Promise<void
     },
     async (_, reply) => {
       try {
-        const messages = fastify.betterSqlite3
-          .prepare(
-            `
-            SELECT m.id, m.senderId, m.content, m.createdAtMs, u.username, u.avatar
-            FROM Messages m
-            JOIN Users u ON m.senderId = u.id
-            ORDER BY m.createdAtMs DESC
-            LIMIT 50
-          `
-          )
-          .all() as MessageRow[];
+        const messages = await fastify.prisma.messages.findMany({
+          take: 50,
+          orderBy: {
+            createdAtMs: 'desc',
+          },
+          include: {
+            sender: {
+              select: {
+                username: true,
+                avatar: true,
+              },
+            },
+          },
+        });
 
         // Reverse to get chronological order (oldest first)
         const formattedMessages: ChatMessage[] = messages.reverse().map((m) => ({
           id: m.id,
           senderId: m.senderId,
-          senderUsername: m.username,
-          senderAvatarUrl: getAvatarUrl(m.avatar),
+          senderUsername: m.sender.username,
+          senderAvatarUrl: getAvatarUrl(m.sender.avatar),
           content: decryptMessage(m.content),
           createdAt: m.createdAtMs,
         }));
@@ -186,22 +180,28 @@ export async function registerChatRoutes(fastify: FastifyInstance): Promise<void
 
         const encryptedContent = encrypt(content);
 
-        // Save message to database
-        const result = fastify.betterSqlite3
-          .prepare('INSERT INTO Messages (senderId, content, createdAtMs) VALUES (?, ?, ?)')
-          .run(user!.id, encryptedContent, now);
-
-        // Get user avatar
-        const userRow = fastify.betterSqlite3
-          .prepare('SELECT avatar FROM Users WHERE id = ?')
-          .get(user!.id) as { avatar: string | null } | undefined;
+        // Save message to database and get user avatar in a single query
+        const savedMessage = await fastify.prisma.messages.create({
+          data: {
+            senderId: user!.id,
+            content: encryptedContent,
+            createdAtMs: now,
+          },
+          include: {
+            sender: {
+              select: {
+                avatar: true,
+              },
+            },
+          },
+        });
 
         // Create message object
         const message: ChatMessage = {
-          id: result.lastInsertRowid as number,
+          id: savedMessage.id,
           senderId: user!.id,
           senderUsername: user!.username,
-          senderAvatarUrl: getAvatarUrl(userRow?.avatar ?? null),
+          senderAvatarUrl: getAvatarUrl(savedMessage.sender.avatar),
           content,
           createdAt: now,
         };

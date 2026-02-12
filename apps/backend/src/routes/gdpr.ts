@@ -22,7 +22,7 @@ export async function registerGdprRoutes(fastify: FastifyInstance): Promise<void
       const userId = (request.user as JwtPayload).id;
 
       try {
-        const exportData = exportAllUserData(userId, fastify.betterSqlite3);
+        const exportData = await exportAllUserData(userId, fastify.prisma);
 
         return reply.send({
           statusCode: 200,
