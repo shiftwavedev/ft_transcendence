@@ -13,3 +13,4 @@ export * from './schemas/friends.js';
 export * from './schemas/publicProfil.js';
 export * from './schemas/chat.js';
 export * from './schemas/game.js';
+export * from './schemas/stats.js';

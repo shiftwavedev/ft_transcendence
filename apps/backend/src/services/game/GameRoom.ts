@@ -1,12 +1,14 @@
 import type { WebSocket } from '@fastify/websocket';
 import type { GameState } from '@ft-transcendence/shared-types';
-import type { PrismaClient } from '@prisma/client';
 
+import type { PrismaClient } from '../../generated/prisma/client.js';
+
+export type GameMode = '1v1' | '1v1v1';
 import { GAME_RULES, GAME_TIMING, WS_CLOSE_CODE, WS_READY_STATE } from './constants.js';
 import type { GameEngine } from './GameEngine.js';
+import { StatsService } from './stats.js';
 import { TicTacToe2Players } from './TicTacToe2Players.js';
 import { TicTacToe3Players } from './TicTacToe3Players.js';
-export type GameMode = '1v1' | '1v1v1';
 
 /**
  * Represents a player connected to a room
@@ -312,85 +314,31 @@ export class GameRoom {
           });
 
           if (game) {
-            // Update stats for all players
-            for (const { userId: playerId } of game.players) {
-              // Get current stats to calculate new bestWinStreak
-              const currentStats = await this.prisma.playerStats.findUnique({
-                where: { userId: playerId },
-                select: { winStreak: true, bestWinStreak: true },
-              });
-
-              if (winnerId === null) {
-                // Draw
-                await this.prisma.playerStats.upsert({
-                  where: { userId: playerId },
-                  create: {
-                    userId: playerId,
-                    gamesPlayed: 1,
-                    gamesDraw: 1,
-                    winStreak: 0,
-                    bestWinStreak: 0,
-                    lastPlayedAtMs: now,
-                  },
-                  update: {
-                    gamesPlayed: { increment: 1 },
-                    gamesDraw: { increment: 1 },
-                    winStreak: 0,
-                    lastPlayedAtMs: now,
-                  },
-                });
-              } else if (winnerId === playerId) {
-                // Win
-                const newWinStreak = (currentStats?.winStreak ?? 0) + 1;
-                const newBestWinStreak = Math.max(currentStats?.bestWinStreak ?? 0, newWinStreak);
-
-                await this.prisma.playerStats.upsert({
-                  where: { userId: playerId },
-                  create: {
-                    userId: playerId,
-                    gamesPlayed: 1,
-                    gamesWon: 1,
-                    winStreak: 1,
-                    bestWinStreak: 1,
-                    lastPlayedAtMs: now,
-                  },
-                  update: {
-                    gamesPlayed: { increment: 1 },
-                    gamesWon: { increment: 1 },
-                    winStreak: newWinStreak,
-                    bestWinStreak: newBestWinStreak,
-                    lastPlayedAtMs: now,
-                  },
-                });
-              } else {
-                // Loss
-                await this.prisma.playerStats.upsert({
-                  where: { userId: playerId },
-                  create: {
-                    userId: playerId,
-                    gamesPlayed: 1,
-                    gamesLost: 1,
-                    winStreak: 0,
-                    bestWinStreak: 0,
-                    lastPlayedAtMs: now,
-                  },
-                  update: {
-                    gamesPlayed: { increment: 1 },
-                    gamesLost: { increment: 1 },
-                    winStreak: 0,
-                    lastPlayedAtMs: now,
-                  },
-                });
-              }
-            }
-
-            // Delete the game (cascade will delete GamePlayers and GameMoves)
-            await this.prisma.games.delete({
+            await this.prisma.games.update({
               where: { id: game.id },
+              data: {
+                status: 'finished',
+                winnerId: winnerId,
+                endedAtMs: now,
+              },
             });
+
+            const statsService = new StatsService(this.prisma!);
+
+            for (const { userId: playerId } of game.players) {
+              let result: 'win' | 'loss' | 'draw';
+              if (winnerId == null) {
+                result = 'draw';
+              } else if (winnerId == playerId) {
+                result = 'win';
+              } else {
+                result = 'loss';
+              }
+
+              await statsService.updateStatsAfterGame(playerId, result);
+            }
           }
         }
-
         if (this.onGameEnd) {
           this.onGameEnd();
         }

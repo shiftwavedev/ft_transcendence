@@ -112,14 +112,14 @@ export const fr = {
     },
     about: {
       title: 'À propos',
-      description: 'Jeu Pong créé par des étudiants de 42 !',
+      description: 'Jeu Tic-Tac-Toe créé par des étudiants de 42 !',
     },
     notFound: {
       title: 'Page non trouvée',
       description: "La page que vous recherchez n'existe pas.",
     },
     profil: {
-      title: 'Parametres',
+      title: 'Paramètres',
       tabs: {
         personalInformation: 'Informations',
         changePassword: 'Mot de passe',
@@ -280,6 +280,25 @@ export const fr = {
     friendsOfUser: 'Amis de {username}',
     myFriends: 'Mes amis',
     pendingRequests: 'Demandes en attente',
+    stats: {
+      title: 'Statistiques',
+      gamesPlayed: 'Parties jouées',
+      gamesWon: 'Parties gagnées',
+      gamesLost: 'Parties perdues',
+      gamesDrawn: 'Parties nulles',
+      winRate: 'Taux de victoire',
+    },
+    matchHistory: {
+      title: 'Historique des parties',
+      noMatches: 'Aucune partie jouée pour le moment',
+      table: {
+        date: 'Date',
+        room: 'Salle',
+        opponent: 'Adversaire',
+        mode: 'Mode',
+        result: 'Résultat',
+      },
+    },
     emptyStates: {
       noFriends: "Vous n'avez pas encore d'amis",
       noPendingRequests: 'Aucune demande en attente',
