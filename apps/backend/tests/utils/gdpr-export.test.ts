@@ -1,6 +1,6 @@
 import { PrismaLibSql } from '@prisma/adapter-libsql';
+import { PrismaClient } from '@prisma/client';
 
-import { PrismaClient } from '../../src/generated/prisma/client.js';
 import {
   exportAllUserData,
   exportConsents,

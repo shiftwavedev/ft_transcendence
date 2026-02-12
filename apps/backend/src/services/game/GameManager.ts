@@ -1,8 +1,7 @@
 import { randomUUID } from 'crypto';
 
 import type { WebSocket } from '@fastify/websocket';
-
-import type { PrismaClient } from '../../generated/prisma/client.js';
+import type { PrismaClient } from '@prisma/client';
 
 import { GameRoom } from './GameRoom.js';
 import type { GameMode } from './GameRoom.js';

@@ -6,8 +6,7 @@ import type {
   MessagesExport,
   UserProfileExport,
 } from '@ft-transcendence/shared-types';
-
-import type { PrismaClient } from '../generated/prisma/client.js';
+import type { PrismaClient } from '@prisma/client';
 
 import { decryptMessage } from './crypto.js';
 

@@ -4,6 +4,7 @@ import cors from '@fastify/cors';
 import fjwt from '@fastify/jwt';
 import multipart from '@fastify/multipart';
 import { PrismaLibSql } from '@prisma/adapter-libsql';
+import { PrismaClient } from '@prisma/client';
 import type { FastifyInstance, FastifyRequest, FastifyReply } from 'fastify';
 import Fastify from 'fastify';
 import {
@@ -12,7 +13,6 @@ import {
   type ZodTypeProvider,
 } from 'fastify-type-provider-zod';
 
-import { PrismaClient } from '../src/generated/prisma/client.js';
 import { registerStaticPlugin } from '../src/plugins/static.js';
 import { registerAuthRoutes } from '../src/routes/auth.js';
 import { registerAvatarRoutes } from '../src/routes/avatar.js';
