@@ -24,7 +24,7 @@ catalog:
 
   # React Query
   '@tanstack/react-query': 5.90.20
-  '@tanstack/react-query-devtools': 5.91.2
+  '@tanstack/react-query-devtools': 5.91.3
 
   # Testing
   vitest: 4.0.18
