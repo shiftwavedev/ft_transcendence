@@ -19,6 +19,11 @@ export function GameStatistics({ gameState }: GameStatisticsProps) {
 
     const startTime = gameState.createdAt || Date.now();
 
+    if (gameState.status == 'finished') {
+      const endTime = gameState.lastMoveAt || Date.now();
+      setElapsed(endTime - startTime);
+      return;
+    }
     // Initial update
     setElapsed(Date.now() - startTime);
 
@@ -29,7 +34,7 @@ export function GameStatistics({ gameState }: GameStatisticsProps) {
     }, 1000);
 
     return () => clearInterval(interval);
-  }, [gameState?.status, gameState?.createdAt]);
+  }, [gameState?.status, gameState?.createdAt, gameState?.lastMoveAt]);
 
   // Format time as MM:SS
   const formatTime = (ms: number) => {
