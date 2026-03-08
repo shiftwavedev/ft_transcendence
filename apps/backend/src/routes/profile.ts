@@ -64,6 +64,7 @@ export async function registerProfileRoutes(fastify: FastifyInstance): Promise<v
             email: profil.email ?? '',
             avatar: profil.avatar,
             avatarUrl: getAvatarUrl(profil.avatar),
+            role: profil.role,
           },
         });
       } catch (error) {

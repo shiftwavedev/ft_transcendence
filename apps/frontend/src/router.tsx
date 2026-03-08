@@ -1,7 +1,8 @@
 import { createBrowserRouter, RouterProvider } from 'react-router-dom';
 
-import { ProtectedRoute, RootLayout } from './components/layout';
+import { AdminRoute, ProtectedRoute, RootLayout } from './components/layout';
 import { AboutPage } from './pages/AboutPage';
+import { AdminDashboardPage } from './pages/AdminDashboardPage';
 import { GamePage } from './pages/GamePage';
 import { HomePage } from './pages/HomePage.tsx';
 import { LoginPage } from './pages/LoginPage';
@@ -66,6 +67,16 @@ export const router = createBrowserRouter([
       {
         path: '*',
         element: <NotFoundPage />,
+      },
+      {
+        path: 'admin',
+        element: <AdminRoute />,
+        children: [
+          {
+            path: 'dashboard',
+            element: <AdminDashboardPage />,
+          },
+        ],
       },
     ],
   },

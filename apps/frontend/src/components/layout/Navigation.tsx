@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 
+import { useAuth } from '../../hooks/useAuth';
 import { useTranslation } from '../../hooks/useTranslation';
 
 import { AuthLinks } from './AuthLinks';
@@ -24,6 +25,8 @@ const NAV_LINK_CSS =
  */
 export function Navigation({ className = '' }: { className?: string }) {
   const { t } = useTranslation();
+  const { user } = useAuth();
+  const isAdmin = user?.role === 'admin';
   return (
     <nav
       className={`bg-gray-50 rounded-lg shadow-sm border border-gray-200 m-4 relative ${className}`.trim()}
@@ -47,6 +50,11 @@ export function Navigation({ className = '' }: { className?: string }) {
                 {t(link.translationKey)}
               </Link>
             ))}
+            {isAdmin && (
+              <Link to="/admin/dashboard" className={NAV_LINK_CSS}>
+                {t('admin.navLink')}
+              </Link>
+            )}
           </nav>
         </div>
 

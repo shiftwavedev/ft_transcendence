@@ -468,3 +468,6 @@ node_modules/@prisma/client/
 # Custom Prisma output location
 **/src/generated/prisma/
 apps/backend/src/generated/
+
+# Project subject (remove before pushing)
+subject.txt
