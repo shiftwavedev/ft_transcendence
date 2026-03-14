@@ -173,8 +173,22 @@ const buildServer = () => {
   fastify.decorate('authenticateAdmin', async (request: FastifyRequest, reply: FastifyReply) => {
     await fastify.authenticate(request, reply);
     if (reply.sent) return;
-    const user = request.user as { role?: string };
-    if (user.role !== 'admin') {
+
+    const user = request.user as { id?: number };
+    if (!user.id) {
+      return reply.code(401).send({ statusCode: 401, error: 'Unauthorized: invalid user payload' });
+    }
+
+    const dbUser = await prisma.users.findUnique({
+      where: { id: user.id },
+      select: { role: true },
+    });
+
+    if (!dbUser) {
+      return reply.code(401).send({ statusCode: 401, error: 'Unauthorized: user not found' });
+    }
+
+    if (dbUser.role !== 'admin') {
       return reply.code(403).send({ statusCode: 403, error: 'Forbidden: admins only' });
     }
   });
