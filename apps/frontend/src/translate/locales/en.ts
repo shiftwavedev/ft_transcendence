@@ -368,6 +368,12 @@ export const en = {
       players: 'Players',
       winner: 'Winner',
       createdAt: 'Created',
+      statusValues: {
+        waiting: 'Waiting',
+        playing: 'Playing',
+        finished: 'Finished',
+        abandoned: 'Abandoned',
+      },
     },
   },
 };

@@ -337,6 +337,14 @@ export function AdminDashboardPage() {
   });
 
   const fmtDate = (ms: number) => new Date(ms).toLocaleDateString();
+  const getGameStatusLabel = (status: string): string => {
+    if (status === 'finished') return t('admin.tables.statusValues.finished') as string;
+    if (status === 'playing') return t('admin.tables.statusValues.playing') as string;
+    if (status === 'abandoned') return t('admin.tables.statusValues.abandoned') as string;
+    if (status === 'waiting') return t('admin.tables.statusValues.waiting') as string;
+
+    return status;
+  };
 
   return (
     <div className="max-w-6xl mx-auto px-4 py-8 space-y-10">
@@ -559,7 +567,7 @@ export function AdminDashboardPage() {
                                   : 'bg-gray-100 text-gray-600'
                           }`}
                         >
-                          {g.status}
+                          {getGameStatusLabel(g.status)}
                         </span>
                       </td>
                       <td className="px-2 py-2 text-gray-600 sm:px-4">

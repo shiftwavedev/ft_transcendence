@@ -367,6 +367,12 @@ export const es = {
       players: 'Jugadores',
       winner: 'Ganador',
       createdAt: 'Creada el',
+      statusValues: {
+        waiting: 'En espera',
+        playing: 'En curso',
+        finished: 'Terminada',
+        abandoned: 'Abandonada',
+      },
     },
   },
 };
