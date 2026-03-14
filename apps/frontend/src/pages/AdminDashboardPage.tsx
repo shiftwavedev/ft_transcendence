@@ -10,6 +10,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 
 import { Card } from '../components/ui/Card';
+import { useAuth } from '../hooks/useAuth';
 import { useTranslation } from '../hooks/useTranslation';
 import { api } from '../lib/api';
 
@@ -147,6 +148,7 @@ function Section({ title, children }: { title: string | string[]; children: Reac
 
 export function AdminDashboardPage() {
   const { t } = useTranslation();
+  const { user } = useAuth();
   const queryClient = useQueryClient();
   const [gamesPage, setGamesPage] = useState(0);
   const [usersPage, setUsersPage] = useState(0);
@@ -330,8 +332,8 @@ export function AdminDashboardPage() {
                             role: u.role === 'admin' ? 'user' : 'admin',
                           })
                         }
-                        className="text-xs text-blue-600 hover:underline disabled:opacity-40"
-                        disabled={roleMutation.isPending}
+                        className="text-xs text-blue-600 hover:underline disabled:cursor-not-allowed disabled:no-underline disabled:opacity-40"
+                        disabled={roleMutation.isPending || user?.id === u.id}
                       >
                         {u.role === 'admin' ? t('admin.tables.demote') : t('admin.tables.promote')}
                       </button>

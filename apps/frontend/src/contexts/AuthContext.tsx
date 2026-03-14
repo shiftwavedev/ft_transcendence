@@ -43,7 +43,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const { data: user, isLoading } = useQuery({
     queryKey: ['user'],
     queryFn: api.getCurrentUser,
-    staleTime: Infinity,
+    staleTime: 10_000,
+    refetchInterval: (query) => (query.state.data ? 10_000 : false),
+    refetchOnWindowFocus: true,
+    refetchOnReconnect: true,
+    refetchOnMount: true,
     retry: false,
   });
 
