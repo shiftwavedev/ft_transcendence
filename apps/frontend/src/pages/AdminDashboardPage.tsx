@@ -6,109 +6,247 @@ import type {
   TimeSeriesPoint,
   TopPlayer,
 } from '@ft-transcendence/shared-types';
+import type { ApexOptions } from 'apexcharts';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
+import Chart from 'react-apexcharts';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { Card } from '../components/ui/Card';
 import { useAuth } from '../hooks/useAuth';
 import { useTranslation } from '../hooks/useTranslation';
 import { api } from '../lib/api';
 
-// ─── Simple bar chart (pure SVG, no deps) ────────────────────────────────────
+function AreaChart({
+  data,
+  color = '#3b82f6',
+  seriesName = 'Series',
+}: {
+  data: TimeSeriesPoint[];
+  color?: string;
+  seriesName?: string;
+}) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [containerWidth, setContainerWidth] = useState(0);
 
-function BarChart({ data, color = '#3b82f6' }: { data: TimeSeriesPoint[]; color?: string }) {
-  const maxVal = Math.max(...data.map((d) => d.count), 1);
-  const w = 600;
-  const h = 120;
-  const barW = Math.max(2, Math.floor(w / data.length) - 1);
-  const labelStep = Math.ceil(data.length / 8);
+  useEffect(() => {
+    const element = containerRef.current;
+    if (!element) return;
+
+    const updateWidth = () => {
+      const nextWidth = Math.round(element.getBoundingClientRect().width);
+      setContainerWidth((prev) => (prev === nextWidth ? prev : nextWidth));
+    };
+
+    updateWidth();
+
+    if (typeof ResizeObserver === 'undefined') {
+      window.addEventListener('resize', updateWidth);
+      return () => window.removeEventListener('resize', updateWidth);
+    }
+
+    const observer = new ResizeObserver(updateWidth);
+    observer.observe(element);
+
+    return () => observer.disconnect();
+  }, []);
+
+  const viewportWidth = Math.max(containerWidth, 320);
+  const isMobile = viewportWidth < 640;
+  const isNarrowMobile = viewportWidth < 420;
+  const chartHeight = isMobile ? 170 : 190;
+  const categories = useMemo(() => data.map((d) => d.date.slice(5)), [data]);
+  const seriesData = useMemo(() => data.map((d) => d.count), [data]);
+  const tickCapacity = Math.max(2, Math.floor((viewportWidth - 24) / (isMobile ? 72 : 90)));
+  const tickAmount = Math.min(Math.max(categories.length - 1, 1), tickCapacity);
+
+  const options = useMemo<ApexOptions>(
+    () => ({
+      chart: {
+        type: 'area',
+        height: chartHeight,
+        maxWidth: '100%',
+        fontFamily: 'Inter, sans-serif',
+        toolbar: { show: false },
+        dropShadow: { enabled: false },
+        redrawOnParentResize: true,
+        redrawOnWindowResize: true,
+        parentHeightOffset: 0,
+      },
+      tooltip: {
+        enabled: true,
+        x: { show: true },
+      },
+      fill: {
+        type: 'gradient',
+        gradient: {
+          opacityFrom: 0.45,
+          opacityTo: 0,
+          shade: 'light',
+          gradientToColors: [color],
+        },
+      },
+      dataLabels: { enabled: false },
+      stroke: {
+        width: isMobile ? 3 : 4,
+        curve: 'smooth',
+      },
+      grid: {
+        show: true,
+        borderColor: '#e5e7eb',
+        strokeDashArray: 4,
+        padding: {
+          left: isNarrowMobile ? 0 : 4,
+          right: 2,
+          top: -6,
+          bottom: 0,
+        },
+      },
+      colors: [color],
+      markers: {
+        size: 0,
+        hover: { sizeOffset: 4 },
+      },
+      xaxis: {
+        categories,
+        labels: {
+          show: true,
+          rotate: 0,
+          hideOverlappingLabels: true,
+          style: {
+            fontSize: isNarrowMobile ? '9px' : '10px',
+            colors: '#9ca3af',
+          },
+        },
+        axisBorder: { show: false },
+        axisTicks: { show: false },
+        tickAmount,
+      },
+      yaxis: {
+        labels: {
+          show: !isNarrowMobile,
+          style: {
+            fontSize: '10px',
+            colors: '#9ca3af',
+          },
+        },
+        min: 0,
+      },
+      responsive: [],
+    }),
+    [categories, chartHeight, color, isMobile, isNarrowMobile, tickAmount]
+  );
+
+  const series = useMemo(
+    () => [
+      {
+        name: seriesName,
+        data: seriesData,
+      },
+    ],
+    [seriesData, seriesName]
+  );
 
   return (
-    <svg viewBox={`0 0 ${w} ${h + 20}`} className="w-full" aria-label="bar chart" role="img">
-      {data.map((d, i) => {
-        const barH = Math.max(1, Math.round((d.count / maxVal) * h));
-        const x = Math.round((i / data.length) * w);
-        return (
-          <g key={d.date}>
-            <rect x={x} y={h - barH} width={barW} height={barH} fill={color} opacity={0.85} rx={1}>
-              <title>
-                {d.date}: {d.count}
-              </title>
-            </rect>
-            {i % labelStep === 0 && (
-              <text x={x + barW / 2} y={h + 14} textAnchor="middle" fontSize={9} fill="#9ca3af">
-                {d.date.slice(5)}
-              </text>
-            )}
-          </g>
-        );
-      })}
-    </svg>
+    <div ref={containerRef} className="w-full min-w-0">
+      <div className="h-[170px] w-full sm:h-[190px]">
+        <Chart options={options} series={series} type="area" height="100%" width="100%" />
+      </div>
+    </div>
   );
 }
 
-// ─── Donut chart ──────────────────────────────────────────────────────────────
+// ─── Flowbite-style pie chart (ApexCharts) ────────────────────────────────────
 
 const DONUT_COLORS = ['#3b82f6', '#6366f1', '#f59e0b', '#10b981'];
 
 function DonutChart({ data }: { data: ModeSplit[] }) {
+  const series = useMemo(() => data.map((d) => d.count), [data]);
+  const labels = useMemo(() => data.map((d) => d.mode), [data]);
   const total = data.reduce((s, d) => s + d.count, 0) || 1;
-  const r = 40;
-  const cx = 60;
-  const cy = 60;
-  const stroke = 20;
+  const colors = useMemo(
+    () => labels.map((_, i) => DONUT_COLORS[i % DONUT_COLORS.length]),
+    [labels]
+  );
 
-  let offset = 0;
-  const circ = 2 * Math.PI * r;
+  const options = useMemo<ApexOptions>(
+    () => ({
+      chart: {
+        type: 'pie',
+        width: '100%',
+        height: 320,
+        fontFamily: 'Inter, sans-serif',
+        toolbar: { show: false },
+      },
+      labels,
+      colors,
+      stroke: {
+        colors: ['#ffffff'],
+        width: 2,
+        lineCap: 'butt',
+      },
+      plotOptions: {
+        pie: {
+          expandOnClick: false,
+          dataLabels: {
+            offset: -18,
+          },
+        },
+      },
+      dataLabels: {
+        enabled: true,
+        formatter: (value: number) => `${Math.round(value)}%`,
+        style: {
+          fontFamily: 'Inter, sans-serif',
+          fontSize: '11px',
+          fontWeight: 600,
+        },
+        dropShadow: { enabled: false },
+      },
+      legend: {
+        position: 'bottom',
+        fontFamily: 'Inter, sans-serif',
+        fontSize: '12px',
+        itemMargin: {
+          horizontal: 8,
+          vertical: 4,
+        },
+      },
+      tooltip: {
+        y: {
+          formatter: (value: number) => `${value} games`,
+        },
+      },
+      responsive: [
+        {
+          breakpoint: 640,
+          options: {
+            chart: {
+              height: 260,
+            },
+            dataLabels: {
+              style: {
+                fontSize: '10px',
+              },
+            },
+            legend: {
+              fontSize: '11px',
+            },
+          },
+        },
+      ],
+    }),
+    [colors, labels]
+  );
 
   return (
-    <div className="flex items-center gap-4">
-      <svg viewBox="0 0 120 120" className="w-28 h-28 shrink-0" aria-label="donut chart" role="img">
-        {data.map((d, i) => {
-          const pct = d.count / total;
-          const dash = pct * circ;
-          const gap = circ - dash;
-          const el = (
-            <circle
-              key={d.mode}
-              r={r}
-              cx={cx}
-              cy={cy}
-              fill="none"
-              stroke={DONUT_COLORS[i % DONUT_COLORS.length]}
-              strokeWidth={stroke}
-              strokeDasharray={`${dash} ${gap}`}
-              strokeDashoffset={-offset * circ}
-              style={{ transform: 'rotate(-90deg)', transformOrigin: '50% 50%' }}
-            >
-              <title>
-                {d.mode}: {d.count}
-              </title>
-            </circle>
-          );
-          offset += pct;
-          return el;
-        })}
-        <text x={cx} y={cy + 4} textAnchor="middle" fontSize={11} fill="#374151" fontWeight="600">
-          {total}
-        </text>
-        <text x={cx} y={cy + 15} textAnchor="middle" fontSize={7} fill="#9ca3af">
-          games
-        </text>
-      </svg>
-      <ul className="space-y-1 text-sm">
-        {data.map((d, i) => (
-          <li key={d.mode} className="flex items-center gap-2">
-            <span
-              className="inline-block w-3 h-3 rounded-full shrink-0"
-              style={{ background: DONUT_COLORS[i % DONUT_COLORS.length] }}
-            />
-            <span className="text-gray-700">
-              {d.mode} — <strong>{d.count}</strong> ({Math.round((d.count / total) * 100)}%)
-            </span>
-          </li>
-        ))}
-      </ul>
+    <div className="w-full min-w-0">
+      <div className="mb-3 flex items-center justify-between border-b border-gray-100 pb-3">
+        <span className="text-sm text-gray-500">Total games by mode</span>
+        <span className="text-sm font-semibold text-gray-900">{total}</span>
+      </div>
+      <div className="h-[260px] w-full sm:h-[320px]">
+        <Chart options={options} series={series} type="pie" height="100%" width="100%" />
+      </div>
     </div>
   );
 }
@@ -137,7 +275,7 @@ function KpiCard({
 
 function Section({ title, children }: { title: string | string[]; children: React.ReactNode }) {
   return (
-    <section>
+    <section className="min-w-0">
       <h2 className="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-3">{title}</h2>
       {children}
     </section>
@@ -236,15 +374,15 @@ export function AdminDashboardPage() {
       <div className="grid md:grid-cols-2 gap-6">
         {gamesOverTime && (
           <Section title={t('admin.charts.gamesPerDay')}>
-            <Card variant="bordered">
-              <BarChart data={gamesOverTime} color="#3b82f6" />
+            <Card variant="bordered" className="p-3 sm:p-6">
+              <AreaChart data={gamesOverTime} color="#3b82f6" seriesName="Games" />
             </Card>
           </Section>
         )}
         {regsOverTime && (
           <Section title={t('admin.charts.registrationsPerDay')}>
-            <Card variant="bordered">
-              <BarChart data={regsOverTime} color="#6366f1" />
+            <Card variant="bordered" className="p-3 sm:p-6">
+              <AreaChart data={regsOverTime} color="#6366f1" seriesName="Registrations" />
             </Card>
           </Section>
         )}
@@ -262,30 +400,36 @@ export function AdminDashboardPage() {
         {topPlayers && topPlayers.length > 0 && (
           <Section title={t('admin.tables.topPlayers')}>
             <Card variant="bordered" className="p-0 overflow-hidden">
-              <table className="w-full text-sm">
-                <thead className="bg-gray-50 text-xs text-gray-500 uppercase">
-                  <tr>
-                    <th className="px-4 py-2 text-left">#</th>
-                    <th className="px-4 py-2 text-left">{t('admin.tables.player')}</th>
-                    <th className="px-4 py-2 text-right">{t('admin.tables.played')}</th>
-                    <th className="px-4 py-2 text-right">{t('admin.tables.won')}</th>
-                    <th className="px-4 py-2 text-right">{t('admin.tables.winRate')}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {topPlayers.map((p, i) => (
-                    <tr key={p.userId} className="border-t border-gray-100 hover:bg-gray-50">
-                      <td className="px-4 py-2 text-gray-400">{i + 1}</td>
-                      <td className="px-4 py-2 font-medium text-gray-800">{p.username}</td>
-                      <td className="px-4 py-2 text-right text-gray-600">{p.gamesPlayed}</td>
-                      <td className="px-4 py-2 text-right text-gray-600">{p.gamesWon}</td>
-                      <td className="px-4 py-2 text-right font-semibold text-blue-600">
-                        {p.winRate}%
-                      </td>
+              <div className="overflow-x-auto">
+                <table className="w-full min-w-[520px] text-xs sm:text-sm">
+                  <thead className="bg-gray-50 text-[11px] sm:text-xs text-gray-500 uppercase">
+                    <tr>
+                      <th className="px-2 py-2 text-left sm:px-4">#</th>
+                      <th className="px-2 py-2 text-left sm:px-4">{t('admin.tables.player')}</th>
+                      <th className="px-2 py-2 text-right sm:px-4">{t('admin.tables.played')}</th>
+                      <th className="px-2 py-2 text-right sm:px-4">{t('admin.tables.won')}</th>
+                      <th className="px-2 py-2 text-right sm:px-4">{t('admin.tables.winRate')}</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody>
+                    {topPlayers.map((p, i) => (
+                      <tr key={p.userId} className="border-t border-gray-100 hover:bg-gray-50">
+                        <td className="px-2 py-2 text-gray-400 sm:px-4">{i + 1}</td>
+                        <td className="px-2 py-2 font-medium text-gray-800 sm:px-4">
+                          {p.username}
+                        </td>
+                        <td className="px-2 py-2 text-right text-gray-600 sm:px-4">
+                          {p.gamesPlayed}
+                        </td>
+                        <td className="px-2 py-2 text-right text-gray-600 sm:px-4">{p.gamesWon}</td>
+                        <td className="px-2 py-2 text-right font-semibold text-blue-600 sm:px-4">
+                          {p.winRate}%
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             </Card>
           </Section>
         )}
@@ -295,53 +439,59 @@ export function AdminDashboardPage() {
       {usersResult && (
         <Section title={t('admin.tables.users')}>
           <Card variant="bordered" className="p-0 overflow-hidden">
-            <table className="w-full text-sm">
-              <thead className="bg-gray-50 text-xs text-gray-500 uppercase">
-                <tr>
-                  <th className="px-4 py-2 text-left">ID</th>
-                  <th className="px-4 py-2 text-left">{t('admin.tables.username')}</th>
-                  <th className="px-4 py-2 text-left">{t('admin.tables.email')}</th>
-                  <th className="px-4 py-2 text-center">{t('admin.tables.role')}</th>
-                  <th className="px-4 py-2 text-right">{t('admin.tables.played')}</th>
-                  <th className="px-4 py-2 text-center">{t('admin.tables.actions')}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {usersResult.data.map((u) => (
-                  <tr key={u.id} className="border-t border-gray-100 hover:bg-gray-50">
-                    <td className="px-4 py-2 text-gray-400">{u.id}</td>
-                    <td className="px-4 py-2 font-medium text-gray-800">{u.username}</td>
-                    <td className="px-4 py-2 text-gray-500">{u.email}</td>
-                    <td className="px-4 py-2 text-center">
-                      <span
-                        className={`px-2 py-0.5 text-xs font-semibold rounded-full ${
-                          u.role === 'admin'
-                            ? 'bg-blue-100 text-blue-700'
-                            : 'bg-gray-100 text-gray-600'
-                        }`}
-                      >
-                        {u.role}
-                      </span>
-                    </td>
-                    <td className="px-4 py-2 text-right text-gray-600">{u.gamesPlayed}</td>
-                    <td className="px-4 py-2 text-center">
-                      <button
-                        onClick={() =>
-                          roleMutation.mutate({
-                            userId: u.id,
-                            role: u.role === 'admin' ? 'user' : 'admin',
-                          })
-                        }
-                        className="text-xs text-blue-600 hover:underline disabled:cursor-not-allowed disabled:no-underline disabled:opacity-40"
-                        disabled={roleMutation.isPending || user?.id === u.id}
-                      >
-                        {u.role === 'admin' ? t('admin.tables.demote') : t('admin.tables.promote')}
-                      </button>
-                    </td>
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[760px] text-xs sm:text-sm">
+                <thead className="bg-gray-50 text-[11px] sm:text-xs text-gray-500 uppercase">
+                  <tr>
+                    <th className="px-2 py-2 text-left sm:px-4">ID</th>
+                    <th className="px-2 py-2 text-left sm:px-4">{t('admin.tables.username')}</th>
+                    <th className="px-2 py-2 text-left sm:px-4">{t('admin.tables.email')}</th>
+                    <th className="px-2 py-2 text-center sm:px-4">{t('admin.tables.role')}</th>
+                    <th className="px-2 py-2 text-right sm:px-4">{t('admin.tables.played')}</th>
+                    <th className="px-2 py-2 text-center sm:px-4">{t('admin.tables.actions')}</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {usersResult.data.map((u) => (
+                    <tr key={u.id} className="border-t border-gray-100 hover:bg-gray-50">
+                      <td className="px-2 py-2 text-gray-400 sm:px-4">{u.id}</td>
+                      <td className="px-2 py-2 font-medium text-gray-800 sm:px-4">{u.username}</td>
+                      <td className="px-2 py-2 text-gray-500 sm:px-4">{u.email}</td>
+                      <td className="px-2 py-2 text-center sm:px-4">
+                        <span
+                          className={`px-2 py-0.5 text-xs font-semibold rounded-full ${
+                            u.role === 'admin'
+                              ? 'bg-blue-100 text-blue-700'
+                              : 'bg-gray-100 text-gray-600'
+                          }`}
+                        >
+                          {u.role}
+                        </span>
+                      </td>
+                      <td className="px-2 py-2 text-right text-gray-600 sm:px-4">
+                        {u.gamesPlayed}
+                      </td>
+                      <td className="px-2 py-2 text-center sm:px-4">
+                        <button
+                          onClick={() =>
+                            roleMutation.mutate({
+                              userId: u.id,
+                              role: u.role === 'admin' ? 'user' : 'admin',
+                            })
+                          }
+                          className="text-xs text-blue-600 hover:underline disabled:cursor-not-allowed disabled:no-underline disabled:opacity-40"
+                          disabled={roleMutation.isPending || user?.id === u.id}
+                        >
+                          {u.role === 'admin'
+                            ? t('admin.tables.demote')
+                            : t('admin.tables.promote')}
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
             <div className="flex items-center justify-between px-4 py-2 border-t border-gray-100 text-sm text-gray-500">
               <span>
                 {usersPage * PAGE_SIZE + 1}–
@@ -372,54 +522,58 @@ export function AdminDashboardPage() {
       {gamesResult && (
         <Section title={t('admin.tables.games')}>
           <Card variant="bordered" className="p-0 overflow-hidden">
-            <table className="w-full text-sm">
-              <thead className="bg-gray-50 text-xs text-gray-500 uppercase">
-                <tr>
-                  <th className="px-4 py-2 text-left">ID</th>
-                  <th className="px-4 py-2 text-left">{t('admin.tables.room')}</th>
-                  <th className="px-4 py-2 text-center">{t('admin.tables.mode')}</th>
-                  <th className="px-4 py-2 text-center">{t('admin.tables.status')}</th>
-                  <th className="px-4 py-2 text-left">{t('admin.tables.players')}</th>
-                  <th className="px-4 py-2 text-left">{t('admin.tables.winner')}</th>
-                  <th className="px-4 py-2 text-right">{t('admin.tables.createdAt')}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {gamesResult.data.map((g) => (
-                  <tr key={g.id} className="border-t border-gray-100 hover:bg-gray-50">
-                    <td className="px-4 py-2 text-gray-400">{g.id}</td>
-                    <td className="px-4 py-2 font-medium text-gray-800 max-w-28 truncate">
-                      {g.roomName}
-                    </td>
-                    <td className="px-4 py-2 text-center">
-                      <span className="px-1.5 py-0.5 bg-gray-100 rounded text-xs text-gray-600">
-                        {g.mode}
-                      </span>
-                    </td>
-                    <td className="px-4 py-2 text-center">
-                      <span
-                        className={`px-1.5 py-0.5 rounded text-xs font-medium ${
-                          g.status === 'finished'
-                            ? 'bg-green-100 text-green-700'
-                            : g.status === 'playing'
-                              ? 'bg-blue-100 text-blue-700'
-                              : g.status === 'abandoned'
-                                ? 'bg-red-100 text-red-600'
-                                : 'bg-gray-100 text-gray-600'
-                        }`}
-                      >
-                        {g.status}
-                      </span>
-                    </td>
-                    <td className="px-4 py-2 text-gray-600">
-                      {g.players.map((p) => p.username).join(', ')}
-                    </td>
-                    <td className="px-4 py-2 text-gray-600">{g.winnerUsername ?? '—'}</td>
-                    <td className="px-4 py-2 text-right text-gray-400">{fmtDate(g.createdAtMs)}</td>
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[920px] text-xs sm:text-sm">
+                <thead className="bg-gray-50 text-[11px] sm:text-xs text-gray-500 uppercase">
+                  <tr>
+                    <th className="px-2 py-2 text-left sm:px-4">ID</th>
+                    <th className="px-2 py-2 text-left sm:px-4">{t('admin.tables.room')}</th>
+                    <th className="px-2 py-2 text-center sm:px-4">{t('admin.tables.mode')}</th>
+                    <th className="px-2 py-2 text-center sm:px-4">{t('admin.tables.status')}</th>
+                    <th className="px-2 py-2 text-left sm:px-4">{t('admin.tables.players')}</th>
+                    <th className="px-2 py-2 text-left sm:px-4">{t('admin.tables.winner')}</th>
+                    <th className="px-2 py-2 text-right sm:px-4">{t('admin.tables.createdAt')}</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {gamesResult.data.map((g) => (
+                    <tr key={g.id} className="border-t border-gray-100 hover:bg-gray-50">
+                      <td className="px-2 py-2 text-gray-400 sm:px-4">{g.id}</td>
+                      <td className="px-2 py-2 font-medium text-gray-800 max-w-28 truncate sm:px-4">
+                        {g.roomName}
+                      </td>
+                      <td className="px-2 py-2 text-center sm:px-4">
+                        <span className="px-1.5 py-0.5 bg-gray-100 rounded text-xs text-gray-600">
+                          {g.mode}
+                        </span>
+                      </td>
+                      <td className="px-2 py-2 text-center sm:px-4">
+                        <span
+                          className={`px-1.5 py-0.5 rounded text-xs font-medium ${
+                            g.status === 'finished'
+                              ? 'bg-green-100 text-green-700'
+                              : g.status === 'playing'
+                                ? 'bg-blue-100 text-blue-700'
+                                : g.status === 'abandoned'
+                                  ? 'bg-red-100 text-red-600'
+                                  : 'bg-gray-100 text-gray-600'
+                          }`}
+                        >
+                          {g.status}
+                        </span>
+                      </td>
+                      <td className="px-2 py-2 text-gray-600 sm:px-4">
+                        {g.players.map((p) => p.username).join(', ')}
+                      </td>
+                      <td className="px-2 py-2 text-gray-600 sm:px-4">{g.winnerUsername ?? '—'}</td>
+                      <td className="px-2 py-2 text-right text-gray-400 sm:px-4">
+                        {fmtDate(g.createdAtMs)}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
             <div className="flex items-center justify-between px-4 py-2 border-t border-gray-100 text-sm text-gray-500">
               <span>
                 {gamesPage * PAGE_SIZE + 1}–
