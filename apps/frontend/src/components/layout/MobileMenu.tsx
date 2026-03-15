@@ -87,6 +87,11 @@ export function MobileMenu({ navLinks, className = '' }: MobileMenuProps) {
               <span className={ITEM_CSS}>{t('pages.home.loading')}</span>
             ) : isAuthenticated && user ? (
               <>
+                {user.role === 'admin' && (
+                  <Link to="/admin/dashboard" onClick={closeMenu} className={ITEM_CSS}>
+                    {t('admin.navLink')}
+                  </Link>
+                )}
                 <Link to={`/users/${user.username}`} onClick={closeMenu} className={ITEM_CSS}>
                   {t('connection.myProfile')}
                 </Link>

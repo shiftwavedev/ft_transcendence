@@ -1,0 +1,302 @@
+import type { JwtPayload } from '@ft-transcendence/shared-types';
+import type { FastifyInstance } from 'fastify';
+
+import { getAvatarUrl } from './avatar.js';
+
+/**
+ * @brief Registers admin-only analytics routes
+ *
+ * All routes require authentication + admin role.
+ * Guard: fastify.authenticateAdmin
+ *
+ * @param fastify - Fastify instance
+ */
+export async function registerAdminRoutes(fastify: FastifyInstance): Promise<void> {
+  // ─────────────────────────────────────────────────────────────────────────
+  // GET /api/admin/stats/overview
+  // Global KPIs: total users, games, active sessions, messages
+  // ─────────────────────────────────────────────────────────────────────────
+  fastify.get(
+    '/api/admin/stats/overview',
+    { onRequest: [fastify.authenticateAdmin] },
+    async (_request, reply) => {
+      const [totalUsers, totalGames, finishedGames, activeGames, totalMessages, activeSessions] =
+        await Promise.all([
+          fastify.prisma.users.count(),
+          fastify.prisma.games.count(),
+          fastify.prisma.games.count({ where: { status: 'finished' } }),
+          fastify.prisma.games.count({ where: { status: 'playing' } }),
+          fastify.prisma.messages.count(),
+          fastify.prisma.refreshSessions.count({
+            where: { revokedAtMs: null, expiresAtMs: { gt: Date.now() } },
+          }),
+        ]);
+
+      return reply.send({
+        statusCode: 200,
+        data: {
+          totalUsers,
+          totalGames,
+          finishedGames,
+          activeGames,
+          totalMessages,
+          activeSessions,
+        },
+      });
+    }
+  );
+
+  // ─────────────────────────────────────────────────────────────────────────
+  // GET /api/admin/stats/games-over-time?days=30
+  // Daily game creation count for the last N days
+  // ─────────────────────────────────────────────────────────────────────────
+  fastify.get<{ Querystring: { days?: string } }>(
+    '/api/admin/stats/games-over-time',
+    { onRequest: [fastify.authenticateAdmin] },
+    async (request, reply) => {
+      const days = Math.min(parseInt(request.query.days ?? '30', 10) || 30, 90);
+      const fromMs = Date.now() - days * 24 * 60 * 60 * 1000;
+
+      const games = await fastify.prisma.games.findMany({
+        where: { createdAtMs: { gte: fromMs } },
+        select: { createdAtMs: true },
+        orderBy: { createdAtMs: 'asc' },
+      });
+
+      const counts = buildDailyCounts(
+        games.map((g) => g.createdAtMs),
+        days
+      );
+
+      return reply.send({ statusCode: 200, data: counts });
+    }
+  );
+
+  // ─────────────────────────────────────────────────────────────────────────
+  // GET /api/admin/stats/registrations-over-time?days=30
+  // Daily user registration count for the last N days
+  // ─────────────────────────────────────────────────────────────────────────
+  fastify.get<{ Querystring: { days?: string } }>(
+    '/api/admin/stats/registrations-over-time',
+    { onRequest: [fastify.authenticateAdmin] },
+    async (request, reply) => {
+      // We derive registration date from the earliest RefreshSession per user
+      // as Users table has no createdAtMs. We use UserConsents.consentDate as proxy.
+      const days = Math.min(parseInt(request.query.days ?? '30', 10) || 30, 90);
+      const fromMs = Date.now() - days * 24 * 60 * 60 * 1000;
+
+      const consents = await fastify.prisma.userConsents.findMany({
+        where: { consentDate: { gte: fromMs } },
+        select: { consentDate: true },
+        orderBy: { consentDate: 'asc' },
+      });
+
+      const counts = buildDailyCounts(
+        consents.map((c) => c.consentDate),
+        days
+      );
+      return reply.send({ statusCode: 200, data: counts });
+    }
+  );
+
+  // ─────────────────────────────────────────────────────────────────────────
+  // GET /api/admin/stats/mode-distribution
+  // Breakdown of games by mode ('1v1', '1v1v1')
+  // ─────────────────────────────────────────────────────────────────────────
+  fastify.get(
+    '/api/admin/stats/mode-distribution',
+    { onRequest: [fastify.authenticateAdmin] },
+    async (_request, reply) => {
+      const groups = await fastify.prisma.games.groupBy({
+        by: ['mode'],
+        _count: { id: true },
+      });
+
+      const data = groups.map((g) => ({ mode: g.mode, count: g._count.id }));
+      return reply.send({ statusCode: 200, data });
+    }
+  );
+
+  // ─────────────────────────────────────────────────────────────────────────
+  // GET /api/admin/stats/top-players?limit=10
+  // Leaderboard: top players by win rate (min 1 game played)
+  // ─────────────────────────────────────────────────────────────────────────
+  fastify.get<{ Querystring: { limit?: string } }>(
+    '/api/admin/stats/top-players',
+    { onRequest: [fastify.authenticateAdmin] },
+    async (request, reply) => {
+      const limit = Math.min(parseInt(request.query.limit ?? '10', 10) || 10, 50);
+
+      const stats = await fastify.prisma.playerStats.findMany({
+        where: { gamesPlayed: { gt: 0 } },
+        orderBy: { gamesWon: 'desc' },
+        take: limit,
+        include: {
+          user: { select: { id: true, username: true, avatar: true } },
+        },
+      });
+
+      const data = stats.map((s) => ({
+        userId: s.userId,
+        username: s.user.username,
+        avatarUrl: getAvatarUrl(s.user.avatar),
+        gamesPlayed: s.gamesPlayed,
+        gamesWon: s.gamesWon,
+        winRate: s.gamesPlayed > 0 ? Math.round((s.gamesWon / s.gamesPlayed) * 100) : 0,
+      }));
+
+      return reply.send({ statusCode: 200, data });
+    }
+  );
+
+  // ─────────────────────────────────────────────────────────────────────────
+  // GET /api/admin/games?limit=20&offset=0
+  // Paginated list of all games with details
+  // ─────────────────────────────────────────────────────────────────────────
+  fastify.get<{ Querystring: { limit?: string; offset?: string } }>(
+    '/api/admin/games',
+    { onRequest: [fastify.authenticateAdmin] },
+    async (request, reply) => {
+      const limit = Math.min(parseInt(request.query.limit ?? '20', 10) || 20, 100);
+      const offset = parseInt(request.query.offset ?? '0', 10) || 0;
+
+      const [games, total] = await Promise.all([
+        fastify.prisma.games.findMany({
+          orderBy: { createdAtMs: 'desc' },
+          take: limit,
+          skip: offset,
+          include: {
+            players: {
+              include: { user: { select: { id: true, username: true } } },
+            },
+            winner: { select: { username: true } },
+          },
+        }),
+        fastify.prisma.games.count(),
+      ]);
+
+      const data = games.map((g) => ({
+        id: g.id,
+        roomName: g.roomName,
+        mode: g.mode,
+        status: g.status,
+        visibility: g.visibility,
+        createdAtMs: g.createdAtMs,
+        startedAtMs: g.startedAtMs ?? null,
+        endedAtMs: g.endedAtMs ?? null,
+        players: g.players.map((p) => ({
+          userId: p.userId,
+          username: p.user.username,
+          symbol: p.symbol,
+        })),
+        winnerUsername: g.winner?.username ?? null,
+      }));
+
+      return reply.send({ statusCode: 200, data, total });
+    }
+  );
+
+  // ─────────────────────────────────────────────────────────────────────────
+  // GET /api/admin/users?limit=20&offset=0
+  // Paginated list of all users with role and stats
+  // ─────────────────────────────────────────────────────────────────────────
+  fastify.get<{ Querystring: { limit?: string; offset?: string } }>(
+    '/api/admin/users',
+    { onRequest: [fastify.authenticateAdmin] },
+    async (request, reply) => {
+      const limit = Math.min(parseInt(request.query.limit ?? '20', 10) || 20, 100);
+      const offset = parseInt(request.query.offset ?? '0', 10) || 0;
+
+      const [users, total] = await Promise.all([
+        fastify.prisma.users.findMany({
+          orderBy: { id: 'asc' },
+          take: limit,
+          skip: offset,
+          select: {
+            id: true,
+            username: true,
+            email: true,
+            firstname: true,
+            lastname: true,
+            role: true,
+            avatar: true,
+            PlayerStats: { select: { gamesPlayed: true } },
+          },
+        }),
+        fastify.prisma.users.count(),
+      ]);
+
+      const data = users.map((u) => ({
+        id: u.id,
+        username: u.username,
+        email: u.email,
+        firstname: u.firstname,
+        lastname: u.lastname,
+        role: u.role,
+        avatarUrl: getAvatarUrl(u.avatar),
+        gamesPlayed: u.PlayerStats?.gamesPlayed ?? 0,
+      }));
+
+      return reply.send({ statusCode: 200, data, total });
+    }
+  );
+
+  // ─────────────────────────────────────────────────────────────────────────
+  // PUT /api/admin/users/:userId/role
+  // Promote or demote a user role
+  // Body: { role: 'user' | 'admin' }
+  // ─────────────────────────────────────────────────────────────────────────
+  fastify.put<{ Params: { userId: string }; Body: { role: string } }>(
+    '/api/admin/users/:userId/role',
+    { onRequest: [fastify.authenticateAdmin] },
+    async (request, reply) => {
+      const targetId = parseInt(request.params.userId, 10);
+      const currentUser = request.user as JwtPayload;
+
+      if (isNaN(targetId) || targetId <= 0) {
+        return reply.code(400).send({ statusCode: 400, error: 'Invalid user ID' });
+      }
+      if (targetId === currentUser.id) {
+        return reply.code(400).send({ statusCode: 400, error: 'Cannot change your own role' });
+      }
+
+      const newRole = request.body.role;
+      if (newRole !== 'user' && newRole !== 'admin') {
+        return reply.code(400).send({ statusCode: 400, error: 'Role must be "user" or "admin"' });
+      }
+
+      const updated = await fastify.prisma.users.update({
+        where: { id: targetId },
+        data: { role: newRole },
+        select: { id: true, username: true, role: true },
+      });
+
+      return reply.send({ statusCode: 200, data: updated });
+    }
+  );
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Helper: build a date → count map from an array of timestamps
+// ─────────────────────────────────────────────────────────────────────────────
+function buildDailyCounts(
+  timestamps: number[],
+  days: number
+): Array<{ date: string; count: number }> {
+  const now = new Date();
+  const result: Array<{ date: string; count: number }> = [];
+
+  for (let i = days - 1; i >= 0; i--) {
+    const d = new Date(now);
+    d.setDate(d.getDate() - i);
+    result.push({ date: d.toISOString().slice(0, 10), count: 0 });
+  }
+
+  for (const ts of timestamps) {
+    const dateStr = new Date(ts).toISOString().slice(0, 10);
+    const entry = result.find((r) => r.date === dateStr);
+    if (entry) entry.count++;
+  }
+
+  return result;
+}

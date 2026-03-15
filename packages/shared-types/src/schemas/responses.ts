@@ -66,6 +66,7 @@ export const profileResponseSchema = z.object({
     email: z.string(),
     avatar: z.string().nullable(),
     avatarUrl: z.string(),
+    role: z.string(),
   }),
 });
 
