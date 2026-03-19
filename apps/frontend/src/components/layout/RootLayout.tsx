@@ -10,7 +10,7 @@ import { Navigation } from './Navigation';
  */
 export function RootLayout() {
   return (
-    <div className="flex min-h-screen flex-col">
+    <div className="relative flex min-h-screen flex-col bg-game-base">
       <Navigation />
       <main className="flex-1">
         <Outlet />
