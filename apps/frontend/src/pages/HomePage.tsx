@@ -30,10 +30,10 @@ export function HomePage() {
 
         {isAuthenticated ? (
           <Card variant="elevated" className="text-center">
-            <h2 className="text-2xl font-bold text-gray-900 mb-4">
+            <h2 className="text-2xl font-bold text-game-primary mb-4">
               {t('pages.home.welcomeBack', { username: user?.username || '' })}
             </h2>
-            <p className="text-gray-600 mb-6">{t('pages.home.readyToPlay')}</p>
+            <p className="text-game-secondary mb-6">{t('pages.home.readyToPlay')}</p>
             <div className="flex justify-center gap-4">
               <Button variant="primary" onClick={handleOpen}>
                 {t('pages.home.startGame')}
@@ -48,8 +48,10 @@ export function HomePage() {
         ) : (
           <div className="grid md:grid-cols-2 gap-6">
             <Card variant="bordered" className="text-center">
-              <h2 className="text-2xl font-bold text-gray-900 mb-4">{t('pages.home.newPlayer')}</h2>
-              <p className="text-gray-600 mb-6">{t('pages.home.newPlayerDesc')}</p>
+              <h2 className="text-2xl font-bold text-game-primary mb-4">
+                {t('pages.home.newPlayer')}
+              </h2>
+              <p className="text-game-secondary mb-6">{t('pages.home.newPlayerDesc')}</p>
               <Link to="/register">
                 <Button variant="primary" fullWidth>
                   {t('pages.home.createAccount')}
@@ -58,10 +60,10 @@ export function HomePage() {
             </Card>
 
             <Card variant="bordered" className="text-center">
-              <h2 className="text-2xl font-bold text-gray-900 mb-4">
+              <h2 className="text-2xl font-bold text-game-primary mb-4">
                 {t('pages.home.returningPlayer')}
               </h2>
-              <p className="text-gray-600 mb-6">{t('pages.home.returningPlayerDesc')}</p>
+              <p className="text-game-secondary mb-6">{t('pages.home.returningPlayerDesc')}</p>
               <Link to="/login">
                 <Button variant="secondary" fullWidth>
                   {t('pages.home.signIn')}

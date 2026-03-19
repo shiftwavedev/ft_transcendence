@@ -30,7 +30,7 @@ export function GamePage() {
   });
 
   return (
-    <div className="flex-1 bg-gradient-to-br from-slate-50 to-slate-200 min-h-screen">
+    <div className="flex-1 bg-game-base min-h-screen">
       <div className="max-w-6xl mx-auto px-4 py-12">
         <Header
           title={roomName || t('pages.game.title')}
@@ -41,13 +41,10 @@ export function GamePage() {
           }
           level={1}
           className="mb-12"
-          headingClassName="text-slate-800 tracking-tight"
+          headingClassName="tracking-tight"
         />
 
-        <Card
-          variant="elevated"
-          className="text-center p-8 shadow-2xl border border-white/50 bg-white/80 backdrop-blur-sm rounded-2xl"
-        >
+        <Card variant="elevated" className="text-center p-8 shadow-2xl rounded-2xl">
           <GameStatus status={status} gameState={gameState} gameMode={gameMode} error={error} />
 
           <div className="flex flex-col xl:flex-row gap-8 items-center xl:items-start justify-center">

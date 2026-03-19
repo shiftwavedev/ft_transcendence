@@ -117,7 +117,7 @@ export function ProfilePage() {
   if (isProfileLoading) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[calc(100vh-200px)]">
-        <div className="text-xl text-gray-500">{t('userProfile.loading')}</div>
+        <div className="text-xl text-game-muted">{t('userProfile.loading')}</div>
       </div>
     );
   }
@@ -125,7 +125,7 @@ export function ProfilePage() {
   if (profileError || !profile) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[calc(100vh-200px)]">
-        <div className="text-xl text-red-500">{t('userProfile.notFound')}</div>
+        <div className="text-xl text-game-danger">{t('userProfile.notFound')}</div>
       </div>
     );
   }
@@ -140,10 +140,10 @@ export function ProfilePage() {
         <img
           src={profile.avatarUrl}
           alt={profile.username}
-          className="w-32 h-32 rounded-full object-cover border-4 border-white shadow-lg"
+          className="w-32 h-32 rounded-full object-cover border-4 border-game-border-accent shadow-lg"
         />
         <div className="text-center">
-          <h1 className="text-3xl font-bold text-gray-800">{profile.username}</h1>
+          <h1 className="text-3xl font-bold font-display text-game-primary">{profile.username}</h1>
         </div>
 
         {/* Action Button (only if NOT my profile) */}
@@ -174,14 +174,14 @@ export function ProfilePage() {
       {isMyProfile && (
         <div className="w-full flex flex-col gap-8">
           <Card className="w-full">
-            <h2 className="text-2xl font-bold mb-6 text-gray-800 border-b pb-2">
+            <h2 className="text-2xl font-bold mb-6 text-game-primary border-b border-game-border pb-2">
               {t('userProfile.pendingRequests')} ({pendingData?.friendslist?.length || 0})
             </h2>
             <FriendsListTable friends={pendingData?.friendslist || []} mode="pending" />
           </Card>
 
           <Card className="w-full">
-            <h2 className="text-2xl font-bold mb-6 text-gray-800 border-b pb-2">
+            <h2 className="text-2xl font-bold mb-6 text-game-primary border-b border-game-border pb-2">
               {t('userProfile.myFriends')} ({profileFriendsData?.friendslist?.length || 0})
             </h2>
             <FriendsListTable friends={profileFriendsData?.friendslist || []} mode="friends" />
@@ -193,7 +193,7 @@ export function ProfilePage() {
       {!isMyProfile && currentUser && (
         <div className="w-full flex flex-col gap-8">
           <Card className="w-full">
-            <h2 className="text-2xl font-bold mb-6 text-gray-800 border-b pb-2">
+            <h2 className="text-2xl font-bold mb-6 text-game-primary border-b border-game-border pb-2">
               {t('userProfile.friendsOfUser', { username: profile.username })} (
               {profileFriendsData?.friendslist?.length || 0})
             </h2>
@@ -256,7 +256,7 @@ function StatsOverview({ stats }: { stats: PlayerStats }) {
       </div>
       {/* Win Rate */}
       <div className="mt-6 text-center">
-        <p className="text-gray-600">{t('userProfile.stats.winRate')}</p>
+        <p className="text-game-secondary">{t('userProfile.stats.winRate')}</p>
         <p className="text-4xl font-bold">{stats.winRate?.toFixed(1)}%</p>
       </div>
     </Card>
@@ -276,10 +276,10 @@ function StatCard({
   icon?: string;
 }) {
   return (
-    <div className="bg-gray-50 rounded-lg p-4 text-center">
+    <div className="bg-game-elevated rounded-lg p-4 text-center">
       {icon && <div className="text-3xl mb-2">{icon}</div>}
-      <p className="text-gray-600 text-sm">{label}</p>
-      <p className="text-2xl font-bold">{value}</p>
+      <p className="text-game-secondary text-sm">{label}</p>
+      <p className="text-2xl font-bold font-mono text-game-primary">{value}</p>
     </div>
   );
 }
@@ -305,7 +305,9 @@ function MatchHistoryTable({ history }: { history: MatchHistoryEntry[] }) {
       </h2>
 
       {history.length === 0 ? (
-        <p className="text-gray-500 text-center py-8">{t('userProfile.matchHistory.noMatches')}</p>
+        <p className="text-game-muted text-center py-8">
+          {t('userProfile.matchHistory.noMatches')}
+        </p>
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full">
@@ -324,8 +326,11 @@ function MatchHistoryTable({ history }: { history: MatchHistoryEntry[] }) {
             </thead>
             <tbody>
               {history.map((match) => (
-                <tr key={match.gameId} className="border-b hover:bg-gray-50">
-                  <td className="py-3 px-4 text-sm text-gray-600">
+                <tr
+                  key={match.gameId}
+                  className="border-b border-game-border hover:bg-game-elevated"
+                >
+                  <td className="py-3 px-4 text-sm text-game-secondary">
                     {formatDate(match.playedAtMs)}
                   </td>
                   <td className="py-3 px-4 font-medium">{match.roomName}</td>
@@ -337,10 +342,10 @@ function MatchHistoryTable({ history }: { history: MatchHistoryEntry[] }) {
                     <span
                       className={`px-2 py-1 rounded text-sm font-medium ${
                         match.result === 'win'
-                          ? 'bg-green-100 text-green-800'
+                          ? 'bg-game-success/15 text-game-success'
                           : match.result === 'loss'
-                            ? 'bg-red-100 text-red-800'
-                            : 'bg-gray-100 text-gray-800'
+                            ? 'bg-game-danger/15 text-game-danger'
+                            : 'bg-game-elevated text-game-secondary'
                       }`}
                     >
                       {match.result.toUpperCase()}

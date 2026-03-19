@@ -48,9 +48,9 @@ export function ChatWidget() {
     <div className="fixed bottom-0 right-0 w-full z-50 p-2 md:bottom-4 md:right-4 md:w-auto md:p-0 flex flex-col items-end pointer-events-none">
       {/* Chat Window */}
       {isOpen && (
-        <div className="mb-2 w-full h-[60vh] md:w-80 md:h-96 md:max-h-[80vh] bg-white rounded-lg shadow-xl border border-gray-200 flex flex-col pointer-events-auto">
+        <div className="mb-2 w-full h-[60vh] md:w-80 md:h-96 md:max-h-[80vh] bg-game-surface rounded-lg shadow-xl border border-game-border flex flex-col pointer-events-auto">
           {/* Header */}
-          <div className="px-4 py-3 bg-blue-600 text-white rounded-t-lg flex justify-between items-center">
+          <div className="px-4 py-3 bg-game-accent text-game-base rounded-t-lg flex justify-between items-center">
             <div className="flex items-center gap-2">
               <span className="font-semibold">{t('chat.title')}</span>
               <span
@@ -70,7 +70,7 @@ export function ChatWidget() {
           {/* Messages */}
           <div className="flex-1 overflow-y-auto p-3 space-y-3">
             {messages.length === 0 ? (
-              <p className="text-gray-500 text-center text-sm">{t('chat.noMessages')}</p>
+              <p className="text-game-muted text-center text-sm">{t('chat.noMessages')}</p>
             ) : (
               messages.map((msg) => (
                 <div key={msg.id} className="flex gap-2">
@@ -83,13 +83,13 @@ export function ChatWidget() {
                     <div className="flex items-baseline gap-2">
                       <Link
                         to={`/users/${msg.senderUsername}`}
-                        className="font-medium text-sm text-blue-600 hover:underline"
+                        className="font-medium text-sm text-game-accent hover:underline"
                       >
                         {msg.senderUsername}
                       </Link>
-                      <span className="text-xs text-gray-400">{formatTime(msg.createdAt)}</span>
+                      <span className="text-xs text-game-muted">{formatTime(msg.createdAt)}</span>
                     </div>
-                    <p className="text-sm text-gray-800 break-normal whitespace-pre-wrap">
+                    <p className="text-sm text-game-primary break-normal whitespace-pre-wrap">
                       {msg.content}
                     </p>
                   </div>
@@ -100,7 +100,7 @@ export function ChatWidget() {
           </div>
 
           {/* Input */}
-          <form onSubmit={handleSubmit} className="p-3 border-t border-gray-200">
+          <form onSubmit={handleSubmit} className="p-3 border-t border-game-border">
             <div className="flex gap-2">
               <input
                 type="text"
@@ -108,13 +108,13 @@ export function ChatWidget() {
                 onChange={(e) => setInputValue(e.target.value)}
                 placeholder={t('chat.placeholder') as string}
                 maxLength={500}
-                className="flex-1 px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="flex-1 px-3 py-2 border border-game-border bg-game-elevated text-game-primary placeholder:text-game-muted rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-game-accent"
                 disabled={status !== 'connected'}
               />
               <button
                 type="submit"
                 disabled={!inputValue.trim() || status !== 'connected'}
-                className="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700 disabled:bg-gray-400 disabled:cursor-not-allowed"
+                className="px-4 py-2 bg-game-accent text-game-base rounded-lg text-sm font-medium hover:bg-[var(--color-accent-primary-hover)] disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {t('chat.send')}
               </button>
@@ -126,7 +126,7 @@ export function ChatWidget() {
       {/* Toggle Button */}
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="w-14 h-14 bg-blue-600 text-white rounded-full shadow-lg hover:bg-blue-700 flex items-center justify-center pointer-events-auto"
+        className="w-14 h-14 bg-game-accent text-game-base rounded-full shadow-lg hover:bg-[var(--color-accent-primary-hover)] flex items-center justify-center pointer-events-auto"
       >
         {isOpen ? (
           <span className="text-2xl">×</span>

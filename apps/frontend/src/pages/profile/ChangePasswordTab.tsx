@@ -69,7 +69,7 @@ export function ChangePasswordTab() {
       <form onSubmit={handleSubmit} className="flex flex-col space-y-4">
         {message && (
           <div
-            className={`p-3 rounded ${message.isError ? 'bg-red-50 text-red-800 border border-red-200' : 'bg-green-50 text-green-800 border border-green-200'}`}
+            className={`p-3 rounded ${message.isError ? 'bg-game-danger/10 text-game-danger border border-game-danger/30' : 'bg-game-success/10 text-game-success border border-game-success/30'}`}
           >
             {message.text}
           </div>

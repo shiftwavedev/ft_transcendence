@@ -35,7 +35,7 @@ export function FriendsListTable({ friends, mode, readonly = false }: FriendsLis
 
   if (friends.length === 0) {
     return (
-      <div className="text-center text-gray-500 py-4">
+      <div className="text-center text-game-muted py-4">
         {mode === 'friends'
           ? t('userProfile.emptyStates.noFriends')
           : t('userProfile.emptyStates.noPendingRequests')}
@@ -47,12 +47,12 @@ export function FriendsListTable({ friends, mode, readonly = false }: FriendsLis
     <div className="overflow-x-auto w-full">
       <table className="w-full text-left border-collapse">
         <thead>
-          <tr className="border-b border-gray-200">
-            <th className="py-3 px-4 font-semibold text-gray-700">
+          <tr className="border-b border-game-border">
+            <th className="py-3 px-4 font-semibold text-game-secondary">
               {t('friendsList.table.userColumn')}
             </th>
             {!readonly && (
-              <th className="py-3 px-4 font-semibold text-gray-700 text-right">
+              <th className="py-3 px-4 font-semibold text-game-secondary text-right">
                 {t('friendsList.table.actionsColumn')}
               </th>
             )}
@@ -60,15 +60,15 @@ export function FriendsListTable({ friends, mode, readonly = false }: FriendsLis
         </thead>
         <tbody>
           {friends.map((friend) => (
-            <tr key={friend.id} className="border-b border-gray-100 hover:bg-gray-50">
+            <tr key={friend.id} className="border-b border-game-border hover:bg-game-elevated">
               <td className="py-3 px-4 flex items-center gap-3">
                 <img
                   src={friend.avatarUrl}
                   alt={friend.username}
-                  className="w-10 h-10 rounded-full object-cover border border-gray-200"
+                  className="w-10 h-10 rounded-full object-cover border border-game-border"
                 />
                 <div>
-                  <div className="font-medium text-gray-900">{friend.username}</div>
+                  <div className="font-medium text-game-primary">{friend.username}</div>
                 </div>
               </td>
               {!readonly && (
