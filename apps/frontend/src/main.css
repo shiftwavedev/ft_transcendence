@@ -1,1 +1,163 @@
 @import 'tailwindcss';
+
+/* ─────────────────────────────────────────
+   DARK MODE TOKENS (default / :root)
+───────────────────────────────────────── */
+:root {
+  /* Backgrounds */
+  --color-bg-base: #0f0d1a;
+  --color-bg-surface: #1a1630;
+  --color-bg-elevated: #231e40;
+
+  /* Borders */
+  --color-border: #3a3260;
+  --color-border-accent: #b389f7;
+
+  /* Text */
+  --color-text-primary: #f0ecff;
+  --color-text-secondary: #a89bc5;
+  --color-text-muted: #6b5f8a;
+
+  /* Accents */
+  --color-accent-primary: #b389f7;
+  --color-accent-primary-hover: #c9a8ff;
+  --color-accent-secondary: #f9ed59;
+  --color-accent-secondary-hover: #fff176;
+  --color-accent-gold: #cac572;
+
+  /* Semantic */
+  --color-danger: #f87171;
+  --color-danger-hover: #fca5a5;
+  --color-success: #86efac;
+  --color-warning: #fde047;
+
+  /* Misc */
+  --color-overlay: rgba(15, 13, 26, 0.85);
+
+  /* Typography */
+  --font-display: 'Orbitron', system-ui, sans-serif;
+  --font-body: 'DM Sans', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+}
+
+/* ─────────────────────────────────────────
+   LIGHT MODE OVERRIDES
+───────────────────────────────────────── */
+[data-theme='light'] {
+  /* Backgrounds */
+  --color-bg-base: #faf8ff;
+  --color-bg-surface: #ffffff;
+  --color-bg-elevated: #f3eefc;
+
+  /* Borders */
+  --color-border: #e2d9f3;
+  --color-border-accent: #9b6de0;
+
+  /* Text */
+  --color-text-primary: #1a1133;
+  --color-text-secondary: #5b4a7a;
+  --color-text-muted: #9280b0;
+
+  /* Accents */
+  --color-accent-primary: #7c4dcc;
+  --color-accent-primary-hover: #6a3db8;
+  --color-accent-secondary: #c8a800;
+  --color-accent-secondary-hover: #a88f00;
+  --color-accent-gold: #8a7d2a;
+
+  /* Semantic */
+  --color-danger: #dc2626;
+  --color-danger-hover: #b91c1c;
+  --color-success: #16a34a;
+  --color-warning: #ca8a04;
+
+  /* Misc */
+  --color-overlay: rgba(26, 17, 51, 0.6);
+}
+
+/* ─────────────────────────────────────────
+   TAILWIND v4 THEME — exposes CSS custom utilities
+───────────────────────────────────────── */
+@theme {
+  /* Backgrounds */
+  --color-game-base: var(--color-bg-base);
+  --color-game-surface: var(--color-bg-surface);
+  --color-game-elevated: var(--color-bg-elevated);
+
+  /* Borders */
+  --color-game-border: var(--color-border);
+  --color-game-border-accent: var(--color-border-accent);
+
+  /* Text */
+  --color-game-primary: var(--color-text-primary);
+  --color-game-secondary: var(--color-text-secondary);
+  --color-game-muted: var(--color-text-muted);
+
+  /* Accents */
+  --color-game-accent: var(--color-accent-primary);
+  --color-game-cta: var(--color-accent-secondary);
+  --color-game-gold: var(--color-accent-gold);
+
+  /* Semantic */
+  --color-game-danger: var(--color-danger);
+  --color-game-success: var(--color-success);
+  --color-game-warning: var(--color-warning);
+
+  /* Typography */
+  --font-family-display: var(--font-display);
+  --font-family-body: var(--font-body);
+  --font-family-mono: var(--font-mono);
+}
+
+/* ─────────────────────────────────────────
+   BASE LAYER
+───────────────────────────────────────── */
+@layer base {
+  html,
+  body {
+    background-color: var(--color-bg-base);
+    color: var(--color-text-primary);
+    font-family: var(--font-body);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  *,
+  *::before,
+  *::after {
+    border-color: var(--color-border);
+  }
+}
+
+/* ─────────────────────────────────────────
+   CUSTOM UTILITIES
+───────────────────────────────────────── */
+@utility glow-accent {
+  box-shadow:
+    0 0 8px var(--color-accent-primary),
+    0 0 20px color-mix(in srgb, var(--color-accent-primary) 30%, transparent);
+}
+
+@utility glow-cta {
+  box-shadow:
+    0 0 8px var(--color-accent-secondary),
+    0 0 20px color-mix(in srgb, var(--color-accent-secondary) 25%, transparent);
+}
+
+/* ─────────────────────────────────────────
+   DARK MODE: subtle dot-grid background texture
+───────────────────────────────────────── */
+:root body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: radial-gradient(circle, var(--color-border) 1px, transparent 1px);
+  background-size: 28px 28px;
+  opacity: 0.25;
+  pointer-events: none;
+  z-index: 0;
+}
+
+[data-theme='light'] body::before {
+  opacity: 0.12;
+}
