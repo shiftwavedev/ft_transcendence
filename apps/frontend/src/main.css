@@ -1,6 +1,14 @@
 @import 'tailwindcss';
 
 /* ─────────────────────────────────────────
+   FONTS
+───────────────────────────────────────── */
+@import '@fontsource/orbitron/700.css';
+@import '@fontsource/orbitron/900.css';
+@import '@fontsource-variable/dm-sans';
+@import '@fontsource/jetbrains-mono/400.css';
+
+/* ─────────────────────────────────────────
    DARK MODE TOKENS (default / :root)
 ───────────────────────────────────────── */
 :root {
