@@ -4,6 +4,7 @@ import { useAuth } from '../../hooks/useAuth';
 import { useTranslation } from '../../hooks/useTranslation';
 
 import { ThemeToggle } from '../ui/ThemeToggle';
+import { TttLogo } from '../ui/TttLogo';
 
 import { AuthLinks } from './AuthLinks';
 import { LanguageSwitcher } from './LanguageSwitcher';
@@ -37,9 +38,10 @@ export function Navigation({ className = '' }: { className?: string }) {
         <div className="flex items-center">
           <Link
             to="/"
-            className="font-display font-bold tracking-widest text-game-accent hover:text-[var(--color-accent-primary-hover)] transition-colors text-base"
+            aria-label="Home"
+            className="flex items-center hover:opacity-80 transition-opacity"
           >
-            TTT
+            <TttLogo size={28} />
           </Link>
         </div>
 
