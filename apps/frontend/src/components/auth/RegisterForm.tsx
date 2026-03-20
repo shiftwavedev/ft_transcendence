@@ -84,6 +84,7 @@ export function RegisterForm() {
             email: user.email || '',
             password: user.password,
             consentPrivacyPolicy: true,
+            language: language as Language,
           })
         }
         disabled={isRegistering}

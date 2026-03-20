@@ -43,6 +43,7 @@ export function PersonalInformationTab({ user }: { user: UserProfile }) {
         lastname: userData.lastname,
         username: userData.username,
         email: userData.email,
+        language: (userData.language || 'en') as Language,
       });
       setMessage({
         text: t('pages.profil.personalInformation.success') as string,
