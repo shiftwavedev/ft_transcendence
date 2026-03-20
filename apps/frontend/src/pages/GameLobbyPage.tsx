@@ -280,7 +280,7 @@ export function GameLobbyPage() {
   const { t } = useTranslation();
 
   return (
-    <div className="flex-1 bg-game-base min-h-screen">
+    <div className="flex-1 bg-game-base">
       <div className="max-w-6xl mx-auto px-4 py-10">
         {/* Page heading */}
         <div className="mb-8">
