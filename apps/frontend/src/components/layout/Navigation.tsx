@@ -33,7 +33,7 @@ export function Navigation({ className = '' }: { className?: string }) {
     <nav
       className={`bg-game-surface rounded-lg shadow-sm border border-game-border m-4 relative ${className}`.trim()}
     >
-      <div className="w-full mx-auto max-w-screen-xl grid grid-cols-[1fr_auto_1fr] items-center px-4 sm:px-6 py-3 sm:py-4">
+      <div className="w-full mx-auto max-w-screen-xl flex items-center justify-between lg:grid lg:grid-cols-[1fr_auto_1fr] px-4 sm:px-6 py-3 sm:py-4">
         {/* Left: Logo */}
         <div className="flex items-center">
           <Link
@@ -59,14 +59,26 @@ export function Navigation({ className = '' }: { className?: string }) {
           )}
         </div>
 
-        {/* Right: UserMenu → Language (guests only) → Theme | Mobile menu */}
+        {/* Right */}
         <div className="flex items-center justify-end gap-3">
+          {/* Desktop */}
           <div className="hidden lg:flex items-center gap-3">
             {isAuthenticated ? <UserMenu /> : <AuthLinks />}
             {!isAuthenticated && <LanguageSwitcher />}
             <ThemeToggle />
           </div>
-          <MobileMenu navLinks={NAV_LINKS} />
+
+          {/* Mobile: avatar + theme when connected, hamburger when not */}
+          <div className="flex lg:hidden items-center gap-2">
+            {isAuthenticated ? (
+              <>
+                <ThemeToggle />
+                <UserMenu />
+              </>
+            ) : (
+              <MobileMenu navLinks={NAV_LINKS} />
+            )}
+          </div>
         </div>
       </div>
     </nav>
