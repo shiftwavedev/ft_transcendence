@@ -187,7 +187,6 @@ function RoomRow({ room }: { room: AvailableRoom }) {
       <Button
         type="button"
         variant="secondary"
-        size="sm"
         disabled={isFull}
         onClick={handleJoin}
         className="shrink-0"
