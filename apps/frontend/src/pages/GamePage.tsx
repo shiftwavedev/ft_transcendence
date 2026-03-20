@@ -5,7 +5,6 @@ import { GameOverlay } from '../components/game/GameOverlay';
 import { GameScoreboard } from '../components/game/GameScoreboard';
 import { GameStatistics } from '../components/game/GameStatistics';
 import { GameStatus } from '../components/game/GameStatus';
-import { Header } from '../components/layout/Header';
 import { Card } from '../components/ui/Card';
 import { useAuth } from '../hooks/useAuth';
 import { useGameRoom } from '../hooks/useGameRoom';
@@ -31,18 +30,17 @@ export function GamePage() {
 
   return (
     <div className="flex-1 bg-game-base">
-      <div className="max-w-6xl mx-auto px-4 py-12">
-        <Header
-          title={roomName || t('pages.game.title')}
-          subtitle={
-            user?.username
+      <div className="max-w-6xl mx-auto px-4 py-10">
+        <div className="mb-8">
+          <h1 className="text-3xl font-bold font-display text-game-primary tracking-tight">
+            {roomName || t('pages.game.title')}
+          </h1>
+          <p className="text-game-secondary mt-1 text-sm">
+            {user?.username
               ? `${t('pages.game.player')}: ${user.username}`
-              : t('pages.game.subtitle')
-          }
-          level={1}
-          className="mb-12"
-          headingClassName="tracking-tight"
-        />
+              : t('pages.game.subtitle')}
+          </p>
+        </div>
 
         <Card variant="elevated" className="text-center p-8 shadow-2xl rounded-2xl">
           <GameStatus status={status} gameState={gameState} gameMode={gameMode} error={error} />
