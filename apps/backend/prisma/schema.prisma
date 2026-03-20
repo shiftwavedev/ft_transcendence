@@ -15,6 +15,7 @@ model Users {
   email                String            @unique(map: "sqlite_autoindex_Users_2")
   avatar               String?           // Filename like "123.webp", null = use default
   role                 String            @default("user") // 'user' | 'admin'
+  language             String            @default("en")  // 'en' | 'fr' | 'es'
   RefreshSessions      RefreshSessions[]
   UserConsents         UserConsents[]
   FriendshipsRequested Friendships[]     @relation("Requester")

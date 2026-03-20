@@ -269,6 +269,7 @@ export const fr = {
     loading: 'Chargement...',
     saving: 'Enregistrement...',
     changing: 'Modification...',
+    language: 'Langue',
   },
   footer: {
     about: 'À propos',

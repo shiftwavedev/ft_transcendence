@@ -2,6 +2,7 @@ import { registerSchema } from '@ft-transcendence/shared-types';
 import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 
+import type { Language } from '../../contexts/LanguageContext';
 import { useAuth } from '../../hooks/useAuth';
 import { useTranslation } from '../../hooks/useTranslation';
 import { DevUserSelector } from '../dev/DevUserSelector';
@@ -17,8 +18,14 @@ import { Input } from '../ui/Input';
  * <RegisterForm />
  * ```
  */
+const LANGUAGES: { code: Language; label: string; flag: string }[] = [
+  { code: 'en', label: 'EN', flag: '🇬🇧' },
+  { code: 'fr', label: 'FR', flag: '🇫🇷' },
+  { code: 'es', label: 'ES', flag: '🇪🇸' },
+];
+
 export function RegisterForm() {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const { register, isRegistering } = useAuth();
   const navigate = useNavigate();
   const [formData, setFormData] = useState({
@@ -28,6 +35,7 @@ export function RegisterForm() {
     email: '',
     password: '',
     consentPrivacyPolicy: false,
+    language: language as Language,
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [apiError, setApiError] = useState<string>('');
@@ -149,6 +157,31 @@ export function RegisterForm() {
         fullWidth
         autoComplete="new-password"
       />
+
+      {/* Language selector */}
+      <div>
+        <p className="text-sm font-medium text-game-primary mb-2">
+          {t('common.language') as string}
+        </p>
+        <div className="flex gap-2">
+          {LANGUAGES.map((lang) => (
+            <button
+              key={lang.code}
+              type="button"
+              onClick={() => setFormData({ ...formData, language: lang.code })}
+              disabled={isRegistering}
+              className={`flex items-center gap-1.5 px-3 py-2 rounded-md text-sm font-medium border transition-colors ${
+                formData.language === lang.code
+                  ? 'bg-game-accent text-game-base border-game-accent'
+                  : 'bg-game-elevated text-game-secondary border-game-border hover:border-game-accent hover:text-game-primary'
+              }`}
+            >
+              <span>{lang.flag}</span>
+              <span>{lang.label}</span>
+            </button>
+          ))}
+        </div>
+      </div>
 
       <Checkbox
         label={t('pages.register.consentLabel') as string}

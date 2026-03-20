@@ -58,6 +58,7 @@ function mapToUserProfile(response: {
     avatar: string | null;
     avatarUrl: string;
     role: string;
+    language: string;
   };
 }): UserProfile {
   const profile: UserProfile = {
@@ -69,6 +70,7 @@ function mapToUserProfile(response: {
     avatar: response.profil.avatar,
     avatarUrl: response.profil.avatarUrl,
     role: response.profil.role,
+    language: response.profil.language,
   };
 
   // Runtime validation with Zod
@@ -207,6 +209,7 @@ export const api = {
       avatar: response.data.avatar,
       avatarUrl: response.data.avatarUrl,
       role: (data as UserProfile).role,
+      language: response.data.language,
     };
 
     return userProfileSchema.parse(profile);

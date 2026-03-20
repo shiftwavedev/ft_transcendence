@@ -270,6 +270,7 @@ export const en = {
     loading: 'Loading...',
     saving: 'Saving...',
     changing: 'Changing...',
+    language: 'Language',
     //    deleting: 'Deleting...', // duplicate
   },
   footer: {

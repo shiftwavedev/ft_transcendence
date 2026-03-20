@@ -270,6 +270,7 @@ export const es = {
     loading: 'Cargando...',
     saving: 'Guardando...',
     changing: 'Cambiando...',
+    language: 'Idioma',
   },
   footer: {
     about: 'Acerca de',

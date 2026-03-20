@@ -61,6 +61,7 @@ export type UserProfile = {
   avatar: string | null;
   avatarUrl: string;
   role?: string;
+  language?: string;
 };
 
 /**
@@ -80,6 +81,7 @@ export const userProfileSchema = z.object({
   avatar: z.string().nullable(),
   avatarUrl: z.string(),
   role: z.string().optional(),
+  language: z.string().optional(),
 });
 
 // =============================================================================

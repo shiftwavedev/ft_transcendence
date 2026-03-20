@@ -59,11 +59,11 @@ export function Navigation({ className = '' }: { className?: string }) {
           )}
         </div>
 
-        {/* Right: UserMenu → Language → Theme | Mobile menu */}
+        {/* Right: UserMenu → Language (guests only) → Theme | Mobile menu */}
         <div className="flex items-center justify-end gap-3">
           <div className="hidden lg:flex items-center gap-3">
             {isAuthenticated ? <UserMenu /> : <AuthLinks />}
-            <LanguageSwitcher />
+            {!isAuthenticated && <LanguageSwitcher />}
             <ThemeToggle />
           </div>
           <MobileMenu navLinks={NAV_LINKS} />
