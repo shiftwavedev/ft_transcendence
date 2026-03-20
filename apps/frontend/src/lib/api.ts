@@ -4,6 +4,7 @@ import type {
   CreateGame,
   CreateGameResponse,
   AvailableRoom,
+  FriendsLeaderboardEntry,
   PlayerStats,
   MatchHistoryEntry,
   AdminOverview,
@@ -28,6 +29,7 @@ import {
   friendsListResponseSchema,
   createGameResponseSchema,
   availableRoomsResponseSchema,
+  friendsLeaderboardResponseSchema,
   statsResponseSchema,
   matchHistoryResponseSchema,
   // pendingRequestsResponseSchema,
@@ -489,6 +491,18 @@ export const api = {
       }
     );
     return response.data.rooms;
+  },
+
+  /**
+   * Get friends leaderboard (current user + accepted friends), sorted by win rate
+   */
+  getFriendsLeaderboard: async (): Promise<FriendsLeaderboardEntry[]> => {
+    const response = await fetchValidated(
+      `${API_BASE}/api/stats/friends`,
+      friendsLeaderboardResponseSchema,
+      { method: 'GET', credentials: 'include' }
+    );
+    return response.data;
   },
 
   /**
