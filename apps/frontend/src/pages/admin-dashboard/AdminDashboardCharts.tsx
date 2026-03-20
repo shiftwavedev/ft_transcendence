@@ -228,9 +228,9 @@ export function ModePieChart({ data }: ModePieChartProps) {
 
   return (
     <div className="w-full min-w-0">
-      <div className="mb-3 flex items-center justify-between border-b border-gray-100 pb-3">
-        <span className="text-sm text-gray-500">Total games by mode</span>
-        <span className="text-sm font-semibold text-gray-900">{total}</span>
+      <div className="mb-3 flex items-center justify-between border-b border-game-border pb-3">
+        <span className="text-sm text-game-secondary">Total games by mode</span>
+        <span className="text-sm font-semibold text-game-primary">{total}</span>
       </div>
       <div className="h-65 w-full sm:h-80">
         <Chart options={options} series={series} type="pie" height="100%" width="100%" />
