@@ -124,14 +124,14 @@ export function AdminDashboardPage() {
         {gamesOverTime && (
           <Section title={t('admin.charts.gamesPerDay')}>
             <Card variant="bordered" className="p-3 sm:p-6">
-              <AreaChart data={gamesOverTime} color="#3b82f6" seriesName="Games" />
+              <AreaChart data={gamesOverTime} color="#B389F7" seriesName="Games" />
             </Card>
           </Section>
         )}
         {regsOverTime && (
           <Section title={t('admin.charts.registrationsPerDay')}>
             <Card variant="bordered" className="p-3 sm:p-6">
-              <AreaChart data={regsOverTime} color="#6366f1" seriesName="Registrations" />
+              <AreaChart data={regsOverTime} color="#fbbf24" seriesName="Registrations" />
             </Card>
           </Section>
         )}
