@@ -32,43 +32,38 @@ export function Navigation({ className = '' }: { className?: string }) {
     <nav
       className={`bg-game-surface rounded-lg shadow-sm border border-game-border m-4 relative ${className}`.trim()}
     >
-      <div className="w-full mx-auto max-w-screen-xl flex items-center px-4 sm:px-6 py-3 sm:py-4">
+      <div className="w-full mx-auto max-w-screen-xl grid grid-cols-[1fr_auto_1fr] items-center px-4 sm:px-6 py-3 sm:py-4">
         {/* Left: Logo */}
-        <div className="flex-1">
+        <div className="flex items-center">
           <Link
             to="/"
-            className="flex items-center font-display font-bold tracking-widest text-game-accent hover:text-[var(--color-accent-primary-hover)] transition-colors text-base"
+            className="font-display font-bold tracking-widest text-game-accent hover:text-[var(--color-accent-primary-hover)] transition-colors text-base"
           >
             TTT
           </Link>
         </div>
 
-        {/* Center: Nav links (desktop) */}
-        <div className="hidden lg:flex flex-1 justify-center">
-          <nav className="flex gap-4">
-            {NAV_LINKS.map((link) => (
-              <Link key={link.href} to={link.href} className={NAV_LINK_CSS}>
-                {t(link.translationKey)}
-              </Link>
-            ))}
-            {isAdmin && (
-              <Link to="/admin/dashboard" className={NAV_LINK_CSS}>
-                {t('admin.navLink')}
-              </Link>
-            )}
-          </nav>
+        {/* Center: Nav links (desktop only) */}
+        <div className="hidden lg:flex items-center gap-1">
+          {NAV_LINKS.map((link) => (
+            <Link key={link.href} to={link.href} className={NAV_LINK_CSS}>
+              {t(link.translationKey)}
+            </Link>
+          ))}
+          {isAdmin && (
+            <Link to="/admin/dashboard" className={NAV_LINK_CSS}>
+              {t('admin.navLink')}
+            </Link>
+          )}
         </div>
 
-        {/* Right: Auth + Language (desktop) | Mobile menu (mobile) */}
-        <div className="flex-1 flex justify-end items-center gap-2 sm:gap-4">
-          {/* Desktop */}
-          <div className="hidden lg:flex items-center gap-4">
+        {/* Right: UserMenu → Language → Theme | Mobile menu */}
+        <div className="flex items-center justify-end gap-3">
+          <div className="hidden lg:flex items-center gap-3">
+            {isAuthenticated ? <UserMenu /> : <AuthLinks />}
             <LanguageSwitcher />
             <ThemeToggle />
-            {isAuthenticated ? <UserMenu /> : <AuthLinks />}
           </div>
-
-          {/* Mobile */}
           <MobileMenu navLinks={NAV_LINKS} />
         </div>
       </div>
