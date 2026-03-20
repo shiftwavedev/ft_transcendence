@@ -10,6 +10,7 @@ export const es = {
     logout: 'Cerrar sesión',
     settings: 'Ajustes',
     myProfile: 'Perfil',
+    signedInAs: 'Conectado como',
   },
   pages: {
     game: {

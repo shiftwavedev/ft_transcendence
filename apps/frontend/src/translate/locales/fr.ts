@@ -10,6 +10,7 @@ export const fr = {
     logout: 'Déconnexion',
     settings: 'Paramètres',
     myProfile: 'Profil',
+    signedInAs: 'Connecté en tant que',
   },
   pages: {
     game: {

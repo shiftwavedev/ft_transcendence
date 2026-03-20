@@ -10,6 +10,7 @@ export const en = {
     logout: 'Sign out',
     settings: 'Settings',
     myProfile: 'Profile',
+    signedInAs: 'Signed in as',
   },
   pages: {
     game: {

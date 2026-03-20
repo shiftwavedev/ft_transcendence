@@ -8,16 +8,14 @@ import { ThemeToggle } from '../ui/ThemeToggle';
 import { AuthLinks } from './AuthLinks';
 import { LanguageSwitcher } from './LanguageSwitcher';
 import { MobileMenu } from './MobileMenu';
+import { UserMenu } from './UserMenu';
 
 interface NavLink {
   href: string;
   translationKey: string;
 }
 
-const NAV_LINKS: NavLink[] = [
-  { href: '/', translationKey: 'nav.home' },
-  { href: '/about', translationKey: 'nav.about' },
-];
+const NAV_LINKS: NavLink[] = [{ href: '/', translationKey: 'nav.home' }];
 
 const NAV_LINK_CSS =
   'px-3 sm:px-4 py-2 text-sm font-medium text-game-secondary hover:text-game-primary hover:underline transition-colors whitespace-nowrap';
@@ -27,8 +25,9 @@ const NAV_LINK_CSS =
  */
 export function Navigation({ className = '' }: { className?: string }) {
   const { t } = useTranslation();
-  const { user } = useAuth();
+  const { user, isAuthenticated } = useAuth();
   const isAdmin = user?.role === 'admin';
+
   return (
     <nav
       className={`bg-game-surface rounded-lg shadow-sm border border-game-border m-4 relative ${className}`.trim()}
@@ -64,9 +63,9 @@ export function Navigation({ className = '' }: { className?: string }) {
         <div className="flex-1 flex justify-end items-center gap-2 sm:gap-4">
           {/* Desktop */}
           <div className="hidden lg:flex items-center gap-4">
-            <AuthLinks />
             <LanguageSwitcher />
             <ThemeToggle />
+            {isAuthenticated ? <UserMenu /> : <AuthLinks />}
           </div>
 
           {/* Mobile */}
