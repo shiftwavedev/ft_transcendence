@@ -225,7 +225,7 @@ function StatsOverview({ stats }: { stats: PlayerStats }) {
 
   return (
     <Card className="w-full">
-      <h2 className="text-2xl font-bold mb-6 text-gray-800 border-b pb-2">
+      <h2 className="text-2xl font-bold mb-6 text-game-primary border-b border-game-border pb-2">
         {t('userProfile.stats.title')}
       </h2>
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
@@ -300,7 +300,7 @@ function MatchHistoryTable({ history }: { history: MatchHistoryEntry[] }) {
 
   return (
     <Card className="w-full">
-      <h2 className="text-2xl font-bold mb-6 text-gray-800 border-b pb-2">
+      <h2 className="text-2xl font-bold mb-6 text-game-primary border-b border-game-border pb-2">
         {t('userProfile.matchHistory.title')}
       </h2>
 
@@ -312,14 +312,20 @@ function MatchHistoryTable({ history }: { history: MatchHistoryEntry[] }) {
         <div className="overflow-x-auto">
           <table className="w-full">
             <thead>
-              <tr className="border-b">
-                <th className="text-left py-2 px-4">{t('userProfile.matchHistory.table.date')}</th>
-                <th className="text-left py-2 px-4">{t('userProfile.matchHistory.table.room')}</th>
-                <th className="text-left py-2 px-4">
+              <tr className="border-b border-game-border">
+                <th className="text-left py-2 px-4 text-game-secondary font-medium">
+                  {t('userProfile.matchHistory.table.date')}
+                </th>
+                <th className="text-left py-2 px-4 text-game-secondary font-medium">
+                  {t('userProfile.matchHistory.table.room')}
+                </th>
+                <th className="text-left py-2 px-4 text-game-secondary font-medium">
                   {t('userProfile.matchHistory.table.opponent')}
                 </th>
-                <th className="text-left py-2 px-4">{t('userProfile.matchHistory.table.mode')}</th>
-                <th className="text-left py-2 px-4">
+                <th className="text-left py-2 px-4 text-game-secondary font-medium">
+                  {t('userProfile.matchHistory.table.mode')}
+                </th>
+                <th className="text-left py-2 px-4 text-game-secondary font-medium">
                   {t('userProfile.matchHistory.table.result')}
                 </th>
               </tr>
@@ -333,9 +339,9 @@ function MatchHistoryTable({ history }: { history: MatchHistoryEntry[] }) {
                   <td className="py-3 px-4 text-sm text-game-secondary">
                     {formatDate(match.playedAtMs)}
                   </td>
-                  <td className="py-3 px-4 font-medium">{match.roomName}</td>
-                  <td className="py-3 px-4">{match.opponentUsername}</td>
-                  <td className="py-3 px-4 text-sm">
+                  <td className="py-3 px-4 font-medium text-game-primary">{match.roomName}</td>
+                  <td className="py-3 px-4 text-game-primary">{match.opponentUsername}</td>
+                  <td className="py-3 px-4 text-sm text-game-secondary">
                     {match.mode === '1v1' ? '1 vs 1' : '1 vs 1 vs 1'}
                   </td>
                   <td className="py-3 px-4">
