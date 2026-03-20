@@ -13,25 +13,25 @@
 ───────────────────────────────────────── */
 :root {
   /* Backgrounds */
-  --color-bg-base: #0f0d1a;
-  --color-bg-surface: #1a1630;
-  --color-bg-elevated: #231e40;
+  --color-bg-base: #1c1917;
+  --color-bg-surface: #292524;
+  --color-bg-elevated: #3c3836;
 
   /* Borders */
-  --color-border: #3a3260;
-  --color-border-accent: #b389f7;
+  --color-border: #57534e;
+  --color-border-accent: #fbbf24;
 
   /* Text */
-  --color-text-primary: #f0ecff;
-  --color-text-secondary: #a89bc5;
-  --color-text-muted: #6b5f8a;
+  --color-text-primary: #fdf6e3;
+  --color-text-secondary: #d4c9a8;
+  --color-text-muted: #a09070;
 
   /* Accents */
-  --color-accent-primary: #b389f7;
-  --color-accent-primary-hover: #c9a8ff;
-  --color-accent-secondary: #f9ed59;
-  --color-accent-secondary-hover: #fff176;
-  --color-accent-gold: #cac572;
+  --color-accent-primary: #fbbf24;
+  --color-accent-primary-hover: #fcd34d;
+  --color-accent-secondary: #fb923c;
+  --color-accent-secondary-hover: #fdba74;
+  --color-accent-gold: #d97706;
 
   /* Semantic */
   --color-danger: #f87171;
@@ -40,7 +40,7 @@
   --color-warning: #fde047;
 
   /* Misc */
-  --color-overlay: rgba(15, 13, 26, 0.85);
+  --color-overlay: rgba(28, 25, 23, 0.85);
 
   /* Typography */
   --font-display: 'Orbitron', system-ui, sans-serif;
@@ -53,25 +53,25 @@
 ───────────────────────────────────────── */
 [data-theme='light'] {
   /* Backgrounds */
-  --color-bg-base: #faf8ff;
+  --color-bg-base: #fdfaf5;
   --color-bg-surface: #ffffff;
-  --color-bg-elevated: #f3eefc;
+  --color-bg-elevated: #fef9ed;
 
   /* Borders */
-  --color-border: #e2d9f3;
-  --color-border-accent: #9b6de0;
+  --color-border: #d6d3d1;
+  --color-border-accent: #d97706;
 
   /* Text */
-  --color-text-primary: #1a1133;
-  --color-text-secondary: #5b4a7a;
-  --color-text-muted: #9280b0;
+  --color-text-primary: #1c1917;
+  --color-text-secondary: #57534e;
+  --color-text-muted: #a8a29e;
 
   /* Accents */
-  --color-accent-primary: #7c4dcc;
-  --color-accent-primary-hover: #6a3db8;
-  --color-accent-secondary: #c8a800;
-  --color-accent-secondary-hover: #a88f00;
-  --color-accent-gold: #8a7d2a;
+  --color-accent-primary: #d97706;
+  --color-accent-primary-hover: #b45309;
+  --color-accent-secondary: #ea580c;
+  --color-accent-secondary-hover: #c2410c;
+  --color-accent-gold: #92400e;
 
   /* Semantic */
   --color-danger: #dc2626;
