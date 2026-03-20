@@ -3,6 +3,7 @@ import type {
   UserProfile,
   CreateGame,
   CreateGameResponse,
+  AvailableRoom,
   PlayerStats,
   MatchHistoryEntry,
   AdminOverview,
@@ -26,6 +27,7 @@ import {
   publicProfileResponseSchema,
   friendsListResponseSchema,
   createGameResponseSchema,
+  availableRoomsResponseSchema,
   statsResponseSchema,
   matchHistoryResponseSchema,
   // pendingRequestsResponseSchema,
@@ -472,6 +474,21 @@ export const api = {
     });
 
     return response.data;
+  },
+
+  /**
+   * Get list of available public game rooms
+   */
+  getPublicRooms: async (): Promise<AvailableRoom[]> => {
+    const response = await fetchValidated(
+      `${API_BASE}/api/game/rooms`,
+      availableRoomsResponseSchema,
+      {
+        method: 'GET',
+        credentials: 'include',
+      }
+    );
+    return response.data.rooms;
   },
 
   /**

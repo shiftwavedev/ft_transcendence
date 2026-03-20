@@ -1,6 +1,7 @@
 export const fr = {
   nav: {
     home: 'Accueil',
+    game: 'Jouer',
     formulaire: 'Formulaire',
     about: 'À propos',
   },
@@ -79,6 +80,42 @@ export const fr = {
           roomNameTaken: 'Ce nom de partie est déjà utilisé. Veuillez en choisir un autre.',
           createFailed: 'Échec de la création de la partie. Veuillez réessayer.',
         },
+      },
+    },
+    lobby: {
+      title: 'Salon de jeu',
+      subtitle: 'Créez une partie ou rejoignez un salon public',
+      create: {
+        title: 'Nouvelle partie',
+        mode: {
+          title: 'Mode de jeu',
+          oneVsOne: '1 contre 1',
+          battleRoyale: '1 contre 1 contre 1',
+        },
+        visibility: {
+          title: 'Visibilité',
+          private: 'Privé',
+          public: 'Public',
+        },
+        roomName: 'Nom du salon',
+        submit: 'Créer la partie',
+        creating: 'Création...',
+        errors: {
+          roomNameTaken: 'Ce nom de salon est déjà pris.',
+          createFailed: 'Impossible de créer le salon.',
+        },
+      },
+      rooms: {
+        title: 'Salons publics',
+        refresh: 'Actualiser',
+        join: 'Rejoindre',
+        empty: 'Aucun salon public disponible. Créez-en un !',
+        full: 'Complet',
+        players: '{current}/{max} joueurs',
+        mode1v1: '1 contre 1',
+        mode1v1v1: '1 contre 1 contre 1',
+        statusWaiting: 'En attente',
+        statusPlaying: 'En cours',
       },
     },
     login: {

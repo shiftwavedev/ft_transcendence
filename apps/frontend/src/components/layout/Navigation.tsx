@@ -52,6 +52,11 @@ export function Navigation({ className = '' }: { className?: string }) {
               {t(link.translationKey)}
             </Link>
           ))}
+          {isAuthenticated && (
+            <Link to="/game" className={NAV_LINK_CSS}>
+              {t('nav.game')}
+            </Link>
+          )}
           {isAdmin && (
             <Link to="/admin/dashboard" className={NAV_LINK_CSS}>
               {t('admin.navLink')}

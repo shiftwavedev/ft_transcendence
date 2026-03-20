@@ -1,6 +1,7 @@
 export const en = {
   nav: {
     home: 'Home',
+    game: 'Play',
     formulaire: 'Form',
     about: 'About',
   },
@@ -79,6 +80,42 @@ export const en = {
           roomNameTaken: 'This room name is already taken. Please choose another name.',
           createFailed: 'Failed to create game room. Please try again.',
         },
+      },
+    },
+    lobby: {
+      title: 'Game Lobby',
+      subtitle: 'Create a game or join a public room',
+      create: {
+        title: 'New Game',
+        mode: {
+          title: 'Game Mode',
+          oneVsOne: '1 vs 1',
+          battleRoyale: '1 vs 1 vs 1',
+        },
+        visibility: {
+          title: 'Visibility',
+          private: 'Private',
+          public: 'Public',
+        },
+        roomName: 'Room Name',
+        submit: 'Create Game',
+        creating: 'Creating...',
+        errors: {
+          roomNameTaken: 'This room name is already taken.',
+          createFailed: 'Failed to create game room.',
+        },
+      },
+      rooms: {
+        title: 'Public Rooms',
+        refresh: 'Refresh',
+        join: 'Join',
+        empty: 'No public rooms available. Create one!',
+        full: 'Full',
+        players: '{current}/{max} players',
+        mode1v1: '1 vs 1',
+        mode1v1v1: '1 vs 1 vs 1',
+        statusWaiting: 'Waiting',
+        statusPlaying: 'Playing',
       },
     },
     login: {
