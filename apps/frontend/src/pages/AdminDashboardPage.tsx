@@ -97,9 +97,6 @@ export function AdminDashboardPage() {
         <h1 className="text-2xl font-bold font-display text-game-primary">
           {t('admin.dashboard.title')}
         </h1>
-        <span className="rounded-full bg-game-accent/15 px-2 py-0.5 text-xs font-semibold text-game-accent">
-          {t('admin.badge')}
-        </span>
       </div>
 
       {overview && (
