@@ -155,7 +155,6 @@ export async function checkAndUnlock(userId: number, prisma: PrismaClient): Prom
         achievementKey: key,
         unlockedAtMs: now,
       })),
-      skipDuplicates: true,
     });
   }
 
