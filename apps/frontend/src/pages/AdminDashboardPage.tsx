@@ -1,4 +1,5 @@
 import type {
+  AdminEditUserBody,
   AdminGameEntry,
   AdminOverview,
   AdminUserEntry,
@@ -30,6 +31,12 @@ export function AdminDashboardPage() {
   const queryClient = useQueryClient();
   const [gamesPage, setGamesPage] = useState(0);
   const [usersPage, setUsersPage] = useState(0);
+
+  // Modal state
+  const [editTarget, setEditTarget] = useState<AdminUserEntry | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<AdminUserEntry | null>(null);
+  const [editForm, setEditForm] = useState<AdminEditUserBody>({});
+  const [editError, setEditError] = useState<string | null>(null);
 
   const { data: overview } = useQuery<AdminOverview>({
     queryKey: ['adminOverview'],
@@ -67,11 +74,24 @@ export function AdminDashboardPage() {
     queryFn: () => api.getAdminGames(PAGE_SIZE, gamesPage * PAGE_SIZE),
   });
 
-  const roleMutation = useMutation({
-    mutationFn: ({ userId, role }: { userId: number; role: 'user' | 'admin' }) =>
-      api.setAdminUserRole(userId, role),
+  const editMutation = useMutation({
+    mutationFn: ({ userId, body }: { userId: number; body: AdminEditUserBody }) =>
+      api.editAdminUser(userId, body),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['adminUsers'] });
+      setEditTarget(null);
+      setEditError(null);
+    },
+    onError: (err: Error) => {
+      setEditError(err.message);
+    },
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: (userId: number) => api.deleteAdminUser(userId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['adminUsers'] });
+      setDeleteTarget(null);
     },
   });
 
@@ -80,15 +100,24 @@ export function AdminDashboardPage() {
     if (status === 'playing') return t('admin.tables.statusValues.playing') as string;
     if (status === 'abandoned') return t('admin.tables.statusValues.abandoned') as string;
     if (status === 'waiting') return t('admin.tables.statusValues.waiting') as string;
-
     return status;
   };
 
-  const handleToggleRole = (targetUser: AdminUserEntry): void => {
-    roleMutation.mutate({
-      userId: targetUser.id,
-      role: targetUser.role === 'admin' ? 'user' : 'admin',
+  const handleOpenEdit = (target: AdminUserEntry) => {
+    setEditTarget(target);
+    setEditError(null);
+    setEditForm({
+      username: target.username,
+      email: target.email,
+      firstname: target.firstname,
+      lastname: target.lastname,
+      role: target.role as 'user' | 'admin',
     });
+  };
+
+  const handleSubmitEdit = () => {
+    if (!editTarget) return;
+    editMutation.mutate({ userId: editTarget.id, body: editForm });
   };
 
   return (
@@ -159,8 +188,8 @@ export function AdminDashboardPage() {
             usersPage={usersPage}
             pageSize={PAGE_SIZE}
             currentUserId={user?.id}
-            isRoleMutationPending={roleMutation.isPending}
-            onToggleRole={handleToggleRole}
+            onEdit={handleOpenEdit}
+            onDelete={setDeleteTarget}
             onUsersPageChange={setUsersPage}
             t={t}
           />
@@ -178,6 +207,103 @@ export function AdminDashboardPage() {
             t={t}
           />
         </Section>
+      )}
+
+      {/* ── Edit Modal ─────────────────────────────────────────────────────── */}
+      {editTarget && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 px-4">
+          <div className="w-full max-w-md rounded-2xl border border-game-border bg-game-surface p-6 shadow-2xl">
+            <h2 className="mb-5 text-lg font-bold text-game-primary">
+              {t('admin.modals.editTitle')} — {editTarget.username}
+            </h2>
+
+            <div className="flex flex-col gap-3">
+              {(
+                [
+                  { key: 'username', label: t('admin.modals.username') },
+                  { key: 'firstname', label: t('admin.modals.firstname') },
+                  { key: 'lastname', label: t('admin.modals.lastname') },
+                  { key: 'email', label: t('admin.modals.email') },
+                ] as { key: keyof AdminEditUserBody; label: string | string[] }[]
+              ).map(({ key, label }) => (
+                <div key={key} className="flex flex-col gap-1">
+                  <label className="text-xs text-game-muted">{String(label)}</label>
+                  <input
+                    type={key === 'email' ? 'email' : 'text'}
+                    value={(editForm[key] as string) ?? ''}
+                    onChange={(e) => setEditForm((prev) => ({ ...prev, [key]: e.target.value }))}
+                    className="rounded-lg border border-game-border bg-game-elevated px-3 py-2 text-sm text-game-primary outline-none focus:border-game-accent"
+                  />
+                </div>
+              ))}
+
+              <div className="flex flex-col gap-1">
+                <label className="text-xs text-game-muted">{t('admin.modals.role')}</label>
+                <select
+                  value={editForm.role ?? 'user'}
+                  onChange={(e) =>
+                    setEditForm((prev) => ({
+                      ...prev,
+                      role: e.target.value as 'user' | 'admin',
+                    }))
+                  }
+                  className="rounded-lg border border-game-border bg-game-elevated px-3 py-2 text-sm text-game-primary outline-none focus:border-game-accent"
+                  disabled={editTarget.id === user?.id}
+                >
+                  <option value="user">user</option>
+                  <option value="admin">admin</option>
+                </select>
+              </div>
+
+              {editError && <p className="text-xs text-game-danger">{editError}</p>}
+            </div>
+
+            <div className="mt-6 flex justify-end gap-3">
+              <button
+                onClick={() => setEditTarget(null)}
+                className="rounded-lg border border-game-border px-4 py-2 text-sm text-game-secondary hover:bg-game-elevated transition-colors"
+              >
+                {t('admin.modals.cancel')}
+              </button>
+              <button
+                onClick={handleSubmitEdit}
+                disabled={editMutation.isPending}
+                className="rounded-lg bg-game-accent px-4 py-2 text-sm font-semibold text-game-base hover:opacity-90 disabled:opacity-50 transition-opacity"
+              >
+                {editMutation.isPending ? '…' : String(t('admin.modals.save'))}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ── Delete Confirmation Modal ──────────────────────────────────────── */}
+      {deleteTarget && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 px-4">
+          <div className="w-full max-w-sm rounded-2xl border border-game-border bg-game-surface p-6 shadow-2xl">
+            <h2 className="mb-2 text-lg font-bold text-game-primary">
+              {t('admin.modals.deleteTitle')}
+            </h2>
+            <p className="mb-6 text-sm text-game-secondary">
+              {String(t('admin.modals.deleteConfirm')).replace('{username}', deleteTarget.username)}
+            </p>
+            <div className="flex justify-end gap-3">
+              <button
+                onClick={() => setDeleteTarget(null)}
+                className="rounded-lg border border-game-border px-4 py-2 text-sm text-game-secondary hover:bg-game-elevated transition-colors"
+              >
+                {t('admin.modals.cancel')}
+              </button>
+              <button
+                onClick={() => deleteMutation.mutate(deleteTarget.id)}
+                disabled={deleteMutation.isPending}
+                className="rounded-lg bg-game-danger px-4 py-2 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-50 transition-opacity"
+              >
+                {deleteMutation.isPending ? '…' : String(t('admin.modals.delete'))}
+              </button>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );

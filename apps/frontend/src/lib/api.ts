@@ -14,6 +14,7 @@ import type {
   TopPlayer,
   AdminGameEntry,
   AdminUserEntry,
+  AdminEditUserBody,
 } from '@ft-transcendence/shared-types';
 import {
   avatarDeleteResponseSchema,
@@ -682,5 +683,40 @@ export const api = {
       body: JSON.stringify({ role }),
     });
     if (!res.ok) throw new ApiError('Failed to update user role', res.status);
+  },
+
+  /**
+   * Edit a user's fields (admin only)
+   */
+  editAdminUser: async (userId: number, body: AdminEditUserBody): Promise<void> => {
+    const csrfToken = await getOrFetchCsrfToken();
+    const res = await fetch(`${API_BASE}/api/admin/users/${userId}`, {
+      method: 'PUT',
+      credentials: 'include',
+      headers: {
+        'Content-Type': 'application/json',
+        ...(csrfToken && { 'X-CSRF-Token': csrfToken }),
+      },
+      body: JSON.stringify(body),
+    });
+    if (!res.ok) {
+      const json = await res.json().catch(() => ({}));
+      throw new ApiError(json.error ?? 'Failed to edit user', res.status);
+    }
+  },
+
+  /**
+   * Delete a user account (admin only)
+   */
+  deleteAdminUser: async (userId: number): Promise<void> => {
+    const csrfToken = await getOrFetchCsrfToken();
+    const res = await fetch(`${API_BASE}/api/admin/users/${userId}`, {
+      method: 'DELETE',
+      credentials: 'include',
+      headers: {
+        ...(csrfToken && { 'X-CSRF-Token': csrfToken }),
+      },
+    });
+    if (!res.ok) throw new ApiError('Failed to delete user', res.status);
   },
 };

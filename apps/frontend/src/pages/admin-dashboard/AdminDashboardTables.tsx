@@ -1,4 +1,5 @@
 import type { AdminGameEntry, AdminUserEntry, TopPlayer } from '@ft-transcendence/shared-types';
+import { useNavigate } from 'react-router-dom';
 
 import { Card } from '../../components/ui/Card';
 
@@ -61,8 +62,8 @@ interface UsersTableProps {
   usersPage: number;
   pageSize: number;
   currentUserId?: number;
-  isRoleMutationPending: boolean;
-  onToggleRole: (user: AdminUserEntry) => void;
+  onEdit: (user: AdminUserEntry) => void;
+  onDelete: (user: AdminUserEntry) => void;
   onUsersPageChange: (nextPage: number) => void;
   t: TranslateFn;
 }
@@ -72,11 +73,13 @@ export function UsersTable({
   usersPage,
   pageSize,
   currentUserId,
-  isRoleMutationPending,
-  onToggleRole,
+  onEdit,
+  onDelete,
   onUsersPageChange,
   t,
 }: UsersTableProps) {
+  const navigate = useNavigate();
+
   return (
     <Card variant="bordered" className="overflow-hidden p-0">
       <div className="overflow-x-auto">
@@ -112,13 +115,30 @@ export function UsersTable({
                   {user.gamesPlayed}
                 </td>
                 <td className="px-2 py-2 text-center sm:px-4">
-                  <button
-                    onClick={() => onToggleRole(user)}
-                    className="text-xs text-game-accent hover:underline disabled:cursor-not-allowed disabled:no-underline disabled:opacity-40"
-                    disabled={isRoleMutationPending || currentUserId === user.id}
-                  >
-                    {user.role === 'admin' ? t('admin.tables.demote') : t('admin.tables.promote')}
-                  </button>
+                  <div className="flex items-center justify-center gap-2">
+                    <button
+                      onClick={() => navigate(`/users/${user.username}`)}
+                      className="text-xs text-game-secondary hover:text-game-primary transition-colors"
+                      title={String(t('admin.tables.view'))}
+                    >
+                      👁
+                    </button>
+                    <button
+                      onClick={() => onEdit(user)}
+                      className="text-xs text-game-accent hover:text-game-primary transition-colors"
+                      title={String(t('admin.tables.edit'))}
+                    >
+                      ✏️
+                    </button>
+                    <button
+                      onClick={() => onDelete(user)}
+                      disabled={currentUserId === user.id}
+                      className="text-xs text-game-danger hover:opacity-80 transition-opacity disabled:opacity-30 disabled:cursor-not-allowed"
+                      title={String(t('admin.tables.delete'))}
+                    >
+                      🗑
+                    </button>
+                  </div>
                 </td>
               </tr>
             ))}
