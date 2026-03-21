@@ -374,6 +374,10 @@ export const es = {
         result: 'Resultado',
       },
     },
+    achievements: {
+      title: 'Logros',
+      unlocked: '¡Logro desbloqueado!',
+    },
     emptyStates: {
       noFriends: 'Aún no tienes amigos',
       noPendingRequests: 'No hay solicitudes pendientes',

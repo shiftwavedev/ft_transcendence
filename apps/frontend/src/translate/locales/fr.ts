@@ -373,6 +373,10 @@ export const fr = {
         result: 'Résultat',
       },
     },
+    achievements: {
+      title: 'Succès',
+      unlocked: 'Succès débloqué !',
+    },
     emptyStates: {
       noFriends: "Vous n'avez pas encore d'amis",
       noPendingRequests: 'Aucune demande en attente',

@@ -375,6 +375,10 @@ export const en = {
         result: 'Result',
       },
     },
+    achievements: {
+      title: 'Achievements',
+      unlocked: 'Achievement Unlocked!',
+    },
     emptyStates: {
       noFriends: "You don't have any friends yet",
       noPendingRequests: 'No pending requests',

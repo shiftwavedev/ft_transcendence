@@ -4,6 +4,7 @@ import type {
   CreateGame,
   CreateGameResponse,
   AvailableRoom,
+  AchievementEntry,
   FriendsLeaderboardEntry,
   PlayerStats,
   MatchHistoryEntry,
@@ -29,6 +30,7 @@ import {
   friendsListResponseSchema,
   createGameResponseSchema,
   availableRoomsResponseSchema,
+  achievementsResponseSchema,
   friendsLeaderboardResponseSchema,
   statsResponseSchema,
   matchHistoryResponseSchema,
@@ -559,6 +561,20 @@ export const api = {
       }
     );
     return response.data.history;
+  },
+
+  // ── Achievements endpoints ───────────────────────────────────────────────
+
+  /**
+   * Get all achievements for a user (unlocked + locked)
+   */
+  getAchievements: async (userId: number): Promise<AchievementEntry[]> => {
+    const response = await fetchValidated(
+      `${API_BASE}/api/achievements/${userId}`,
+      achievementsResponseSchema,
+      { method: 'GET', credentials: 'include' }
+    );
+    return response.data.achievements;
   },
 
   // ── Admin endpoints ──────────────────────────────────────────────────────
