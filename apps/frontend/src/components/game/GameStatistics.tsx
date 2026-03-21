@@ -19,12 +19,15 @@ export function GameStatistics({ gameState }: GameStatisticsProps) {
 
     const startTime = gameState.createdAt || Date.now();
 
-    // Initial update
+    // Set elapsed once immediately
     setElapsed(Date.now() - startTime);
 
+    // Freeze timer when game is finished
+    if (gameState.status === 'finished') {
+      return;
+    }
+
     const interval = setInterval(() => {
-      // If game is finished, we could stop updating, but for now let's keep it live or freeze it?
-      // Let's keep it simpler: always show time since start if active or finished
       setElapsed(Date.now() - startTime);
     }, 1000);
 
