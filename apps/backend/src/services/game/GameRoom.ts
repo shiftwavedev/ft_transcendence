@@ -5,6 +5,7 @@ import type { PrismaClient } from '@prisma/client';
 export type GameMode = '1v1' | '1v1v1';
 import { GAME_RULES, GAME_TIMING, WS_CLOSE_CODE, WS_READY_STATE } from './constants.js';
 import type { GameEngine } from './GameEngine.js';
+import { checkAndUnlock } from '../achievements.js';
 import { StatsService } from './stats.js';
 import { TicTacToe2Players } from './TicTacToe2Players.js';
 import { TicTacToe3Players } from './TicTacToe3Players.js';
@@ -335,6 +336,7 @@ export class GameRoom {
               }
 
               await statsService.updateStatsAfterGame(playerId, result);
+              await checkAndUnlock(playerId, this.prisma!);
             }
           }
         }

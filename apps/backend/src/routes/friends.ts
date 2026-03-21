@@ -3,6 +3,7 @@ import type { FastifyInstance } from 'fastify';
 import type { ZodTypeProvider } from 'fastify-type-provider-zod';
 import { z } from 'zod';
 
+import { checkAndUnlock } from '../services/achievements.js';
 import { getAvatarUrl } from './avatar.js';
 
 const successResponseSchema = z.object({
@@ -113,6 +114,11 @@ export async function registerFriendsRoutes(fastify: FastifyInstance): Promise<v
 
       if (result.count === 0) {
         return reply.code(404).send({ statusCode: 404, error: 'Friend request not found' });
+      }
+
+      if (accept) {
+        await checkAndUnlock(currentUserId, fastify.prisma);
+        await checkAndUnlock(requesterId, fastify.prisma);
       }
 
       return reply.send({
