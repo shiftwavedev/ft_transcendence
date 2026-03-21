@@ -178,6 +178,14 @@ export const en = {
     about: {
       title: 'About',
       description: 'Tic-Tac-Toe game made by 42 students!',
+      project: {
+        title: 'ft_transcendence',
+        body: 'ft_transcendence is a real-time multiplayer Tic-Tac-Toe web application developed as part of the 42 school common core curriculum. The objective of this project is to build a fully functional web application featuring real-time gameplay, secure authentication with session management, a friends system, live chat, game statistics, and internationalization support.',
+      },
+      team: {
+        title: 'The Team',
+        subtitle: 'This project was realized by',
+      },
     },
     notFound: {
       title: 'Page Not Found',

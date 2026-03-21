@@ -178,6 +178,14 @@ export const es = {
     about: {
       title: 'Acerca de',
       description: '¡Juego Tic-Tac-Toe creado por estudiantes de 42!',
+      project: {
+        title: 'ft_transcendence',
+        body: 'ft_transcendence es una aplicación web de Tic-Tac-Toe multijugador en tiempo real, desarrollada como parte del currículo del tronco común de la escuela 42. El objetivo de este proyecto es construir una aplicación web completamente funcional con partidas en tiempo real, autenticación segura con gestión de sesiones, sistema de amigos, chat en vivo, estadísticas de juego y soporte de internacionalización.',
+      },
+      team: {
+        title: 'El equipo',
+        subtitle: 'Este proyecto fue realizado por',
+      },
     },
     notFound: {
       title: 'Página no encontrada',
