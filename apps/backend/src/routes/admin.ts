@@ -274,6 +274,110 @@ export async function registerAdminRoutes(fastify: FastifyInstance): Promise<voi
       return reply.send({ statusCode: 200, data: updated });
     }
   );
+
+  // ─────────────────────────────────────────────────────────────────────────
+  // PUT /api/admin/users/:userId
+  // Edit user fields: username, email, firstname, lastname, role
+  // ─────────────────────────────────────────────────────────────────────────
+  fastify.put<{
+    Params: { userId: string };
+    Body: {
+      username?: string;
+      email?: string;
+      firstname?: string;
+      lastname?: string;
+      role?: string;
+    };
+  }>(
+    '/api/admin/users/:userId',
+    { onRequest: [fastify.authenticateAdmin] },
+    async (request, reply) => {
+      const targetId = parseInt(request.params.userId, 10);
+      const currentUser = request.user as JwtPayload;
+
+      if (isNaN(targetId) || targetId <= 0) {
+        return reply.code(400).send({ statusCode: 400, error: 'Invalid user ID' });
+      }
+
+      const { username, email, firstname, lastname, role } = request.body;
+
+      if (role && role !== 'user' && role !== 'admin') {
+        return reply.code(400).send({ statusCode: 400, error: 'Role must be "user" or "admin"' });
+      }
+      if (role && targetId === currentUser.id) {
+        return reply.code(400).send({ statusCode: 400, error: 'Cannot change your own role' });
+      }
+
+      const existing = await fastify.prisma.users.findUnique({ where: { id: targetId } });
+      if (!existing) {
+        return reply.code(404).send({ statusCode: 404, error: 'User not found' });
+      }
+
+      // Check username/email uniqueness if changed
+      if (username && username !== existing.username) {
+        const conflict = await fastify.prisma.users.findUnique({ where: { username } });
+        if (conflict) {
+          return reply.code(409).send({ statusCode: 409, error: 'Username already taken' });
+        }
+      }
+      if (email && email !== existing.email) {
+        const conflict = await fastify.prisma.users.findUnique({ where: { email } });
+        if (conflict) {
+          return reply.code(409).send({ statusCode: 409, error: 'Email already taken' });
+        }
+      }
+
+      const updated = await fastify.prisma.users.update({
+        where: { id: targetId },
+        data: {
+          ...(username && { username }),
+          ...(email && { email }),
+          ...(firstname && { firstname }),
+          ...(lastname && { lastname }),
+          ...(role && { role }),
+        },
+        select: {
+          id: true,
+          username: true,
+          email: true,
+          firstname: true,
+          lastname: true,
+          role: true,
+        },
+      });
+
+      return reply.send({ statusCode: 200, data: updated });
+    }
+  );
+
+  // ─────────────────────────────────────────────────────────────────────────
+  // DELETE /api/admin/users/:userId
+  // Delete a user account (cannot delete yourself)
+  // ─────────────────────────────────────────────────────────────────────────
+  fastify.delete<{ Params: { userId: string } }>(
+    '/api/admin/users/:userId',
+    { onRequest: [fastify.authenticateAdmin] },
+    async (request, reply) => {
+      const targetId = parseInt(request.params.userId, 10);
+      const currentUser = request.user as JwtPayload;
+
+      if (isNaN(targetId) || targetId <= 0) {
+        return reply.code(400).send({ statusCode: 400, error: 'Invalid user ID' });
+      }
+      if (targetId === currentUser.id) {
+        return reply.code(400).send({ statusCode: 400, error: 'Cannot delete your own account' });
+      }
+
+      const existing = await fastify.prisma.users.findUnique({ where: { id: targetId } });
+      if (!existing) {
+        return reply.code(404).send({ statusCode: 404, error: 'User not found' });
+      }
+
+      await fastify.prisma.users.delete({ where: { id: targetId } });
+
+      return reply.send({ statusCode: 200, message: 'User deleted successfully' });
+    }
+  );
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
