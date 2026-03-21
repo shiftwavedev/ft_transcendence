@@ -422,7 +422,9 @@ function AchievementsGrid({ achievements }: { achievements: AchievementEntry[] }
               <p className="text-sm font-semibold text-game-accent">
                 {t('userProfile.achievements.unlocked')}
               </p>
-              <p className="font-bold text-game-primary">{a.name}</p>
+              <p className="font-bold text-game-primary">
+                {String(t(`userProfile.achievements.list.${a.key}.name`))}
+              </p>
             </div>
           </div>
           <button
@@ -444,10 +446,12 @@ function AchievementsGrid({ achievements }: { achievements: AchievementEntry[] }
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
           {achievements.map((a) => {
             const unlocked = a.unlockedAtMs !== null;
+            const name = String(t(`userProfile.achievements.list.${a.key}.name`));
+            const description = String(t(`userProfile.achievements.list.${a.key}.description`));
             return (
               <div
                 key={a.key}
-                title={a.description}
+                title={description}
                 className={`flex flex-col items-center gap-2 rounded-xl p-4 text-center transition-colors border ${
                   unlocked
                     ? 'border-game-border-accent bg-game-elevated'
@@ -455,7 +459,7 @@ function AchievementsGrid({ achievements }: { achievements: AchievementEntry[] }
                 }`}
               >
                 <span className="text-3xl">{a.icon}</span>
-                <p className="text-xs font-semibold text-game-primary leading-tight">{a.name}</p>
+                <p className="text-xs font-semibold text-game-primary leading-tight">{name}</p>
                 {unlocked && (
                   <p className="text-[10px] text-game-muted">
                     {new Date(a.unlockedAtMs!).toLocaleDateString()}

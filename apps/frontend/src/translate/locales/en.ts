@@ -378,6 +378,18 @@ export const en = {
     achievements: {
       title: 'Achievements',
       unlocked: 'Achievement Unlocked!',
+      list: {
+        first_win: { name: 'First Win', description: 'Win your first game.' },
+        ten_games: { name: 'Getting Started', description: 'Play 10 games.' },
+        fifty_games: { name: 'Veteran', description: 'Play 50 games.' },
+        streak_3: { name: 'On Fire', description: 'Reach a win streak of 3.' },
+        streak_5: { name: 'Unstoppable', description: 'Reach a win streak of 5.' },
+        draw_5: { name: 'Draw Master', description: 'Finish 5 games in a draw.' },
+        first_friend: { name: 'Friendly', description: 'Add your first friend.' },
+        popular: { name: 'Popular', description: 'Have 5 friends.' },
+        speed_demon: { name: 'Speed Demon', description: 'Win a game in under 60 seconds.' },
+        three_company: { name: "Three's Company", description: 'Play a 1v1v1 game.' },
+      },
     },
     emptyStates: {
       noFriends: "You don't have any friends yet",

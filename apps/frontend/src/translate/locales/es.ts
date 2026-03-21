@@ -377,6 +377,21 @@ export const es = {
     achievements: {
       title: 'Logros',
       unlocked: '¡Logro desbloqueado!',
+      list: {
+        first_win: { name: 'Primera Victoria', description: 'Gana tu primera partida.' },
+        ten_games: { name: 'Empezando', description: 'Juega 10 partidas.' },
+        fifty_games: { name: 'Veterano', description: 'Juega 50 partidas.' },
+        streak_3: { name: 'En Llamas', description: 'Alcanza una racha de 3 victorias.' },
+        streak_5: { name: 'Imparable', description: 'Alcanza una racha de 5 victorias.' },
+        draw_5: { name: 'Maestro del Empate', description: 'Termina 5 partidas en empate.' },
+        first_friend: { name: 'Sociable', description: 'Añade tu primer amigo.' },
+        popular: { name: 'Popular', description: 'Ten 5 amigos.' },
+        speed_demon: {
+          name: 'Demonio de la Velocidad',
+          description: 'Gana una partida en menos de 60 segundos.',
+        },
+        three_company: { name: 'Tres en Juego', description: 'Juega una partida en 1v1v1.' },
+      },
     },
     emptyStates: {
       noFriends: 'Aún no tienes amigos',

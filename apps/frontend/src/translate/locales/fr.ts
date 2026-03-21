@@ -376,6 +376,21 @@ export const fr = {
     achievements: {
       title: 'Succès',
       unlocked: 'Succès débloqué !',
+      list: {
+        first_win: { name: 'Première Victoire', description: 'Remportez votre première partie.' },
+        ten_games: { name: 'Bien Démarré', description: 'Jouez 10 parties.' },
+        fifty_games: { name: 'Vétéran', description: 'Jouez 50 parties.' },
+        streak_3: { name: 'En Feu', description: 'Atteignez une série de 3 victoires.' },
+        streak_5: { name: 'Inarrêtable', description: 'Atteignez une série de 5 victoires.' },
+        draw_5: { name: 'Maître du Match Nul', description: 'Terminez 5 parties en égalité.' },
+        first_friend: { name: 'Sociable', description: 'Ajoutez votre premier ami.' },
+        popular: { name: 'Populaire', description: 'Ayez 5 amis.' },
+        speed_demon: {
+          name: 'Démon de Vitesse',
+          description: 'Gagnez une partie en moins de 60 secondes.',
+        },
+        three_company: { name: 'À Trois', description: 'Jouez une partie en 1v1v1.' },
+      },
     },
     emptyStates: {
       noFriends: "Vous n'avez pas encore d'amis",
