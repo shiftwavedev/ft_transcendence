@@ -99,46 +99,50 @@ export async function registerStatsRoutes(fastify: FastifyInstance) {
   // GET /api/stats/friends
   // Get friends leaderboard: current user + accepted friends, sorted by winRate
   // --------------------------------------------------------------------------
-  fastify.get('/api/stats/friends', { onRequest: [fastify.authenticate] }, async (request, reply) => {
-    const user = request.user as JwtPayload;
+  fastify.get(
+    '/api/stats/friends',
+    { onRequest: [fastify.authenticate] },
+    async (request, reply) => {
+      const user = request.user as JwtPayload;
 
-    const friendships = await fastify.prisma.friendships.findMany({
-      where: {
-        OR: [{ requesterId: user.id }, { addresseeId: user.id }],
-        status: 'accepted',
-      },
-      select: { requesterId: true, addresseeId: true },
-    });
+      const friendships = await fastify.prisma.friendships.findMany({
+        where: {
+          OR: [{ requesterId: user.id }, { addresseeId: user.id }],
+          status: 'accepted',
+        },
+        select: { requesterId: true, addresseeId: true },
+      });
 
-    const friendIds = friendships.map((f) =>
-      f.requesterId === user.id ? f.addresseeId : f.requesterId
-    );
+      const friendIds = friendships.map((f) =>
+        f.requesterId === user.id ? f.addresseeId : f.requesterId
+      );
 
-    const usersWithStats = await fastify.prisma.users.findMany({
-      where: { id: { in: [user.id, ...friendIds] } },
-      select: {
-        id: true,
-        username: true,
-        avatar: true,
-        PlayerStats: { select: { gamesPlayed: true, gamesWon: true } },
-      },
-    });
+      const usersWithStats = await fastify.prisma.users.findMany({
+        where: { id: { in: [user.id, ...friendIds] } },
+        select: {
+          id: true,
+          username: true,
+          avatar: true,
+          PlayerStats: { select: { gamesPlayed: true, gamesWon: true } },
+        },
+      });
 
-    const entries = usersWithStats
-      .map((u) => {
-        const played = u.PlayerStats?.gamesPlayed ?? 0;
-        const won = u.PlayerStats?.gamesWon ?? 0;
-        return {
-          userId: u.id,
-          username: u.username,
-          avatarUrl: getAvatarUrl(u.avatar),
-          gamesPlayed: played,
-          gamesWon: won,
-          winRate: played > 0 ? (won / played) * 100 : 0,
-        };
-      })
-      .sort((a, b) => b.winRate - a.winRate);
+      const entries = usersWithStats
+        .map((u) => {
+          const played = u.PlayerStats?.gamesPlayed ?? 0;
+          const won = u.PlayerStats?.gamesWon ?? 0;
+          return {
+            userId: u.id,
+            username: u.username,
+            avatarUrl: getAvatarUrl(u.avatar),
+            gamesPlayed: played,
+            gamesWon: won,
+            winRate: played > 0 ? (won / played) * 100 : 0,
+          };
+        })
+        .sort((a, b) => b.winRate - a.winRate);
 
-    return reply.send({ statusCode: 200, data: entries });
-  });
+      return reply.send({ statusCode: 200, data: entries });
+    }
+  );
 }
