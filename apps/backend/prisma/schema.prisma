@@ -16,6 +16,7 @@ model Users {
   avatar               String?           // Filename like "123.webp", null = use default
   role                 String            @default("user") // 'user' | 'admin'
   language             String            @default("en")  // 'en' | 'fr' | 'es'
+  lastSeenAtMs         Int?              // Last authenticated request timestamp (ms)
   RefreshSessions      RefreshSessions[]
   UserConsents         UserConsents[]
   FriendshipsRequested Friendships[]     @relation("Requester")

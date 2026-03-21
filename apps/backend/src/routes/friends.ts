@@ -167,6 +167,7 @@ export async function registerFriendsRoutes(fastify: FastifyInstance): Promise<v
               firstname: true,
               lastname: true,
               avatar: true,
+              lastSeenAtMs: true,
             },
           },
           addressee: {
@@ -176,6 +177,7 @@ export async function registerFriendsRoutes(fastify: FastifyInstance): Promise<v
               firstname: true,
               lastname: true,
               avatar: true,
+              lastSeenAtMs: true,
             },
           },
         },
@@ -191,6 +193,7 @@ export async function registerFriendsRoutes(fastify: FastifyInstance): Promise<v
           firstname: friend.firstname,
           lastname: friend.lastname,
           avatar: friend.avatar,
+          lastSeenAtMs: friend.lastSeenAtMs,
         };
       });
 
@@ -240,6 +243,7 @@ export async function registerFriendsRoutes(fastify: FastifyInstance): Promise<v
               firstname: true,
               lastname: true,
               avatar: true,
+              lastSeenAtMs: true,
             },
           },
           addressee: {
@@ -249,6 +253,7 @@ export async function registerFriendsRoutes(fastify: FastifyInstance): Promise<v
               firstname: true,
               lastname: true,
               avatar: true,
+              lastSeenAtMs: true,
             },
           },
         },
@@ -264,6 +269,7 @@ export async function registerFriendsRoutes(fastify: FastifyInstance): Promise<v
           firstname: friend.firstname,
           lastname: friend.lastname,
           avatar: friend.avatar,
+          lastSeenAtMs: friend.lastSeenAtMs,
         };
       });
 

@@ -399,6 +399,11 @@ export const en = {
       accept: 'Accept',
       reject: 'Reject',
     },
+    status: {
+      online: 'Online',
+      away: 'Away',
+      offline: 'Offline',
+    },
   },
   admin: {
     navLink: 'Admin',

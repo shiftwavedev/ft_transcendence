@@ -397,6 +397,11 @@ export const fr = {
       accept: 'Accepter',
       reject: 'Refuser',
     },
+    status: {
+      online: 'En ligne',
+      away: 'Absent',
+      offline: 'Hors ligne',
+    },
   },
   admin: {
     navLink: 'Admin',

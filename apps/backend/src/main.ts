@@ -130,6 +130,10 @@ const buildServer = () => {
                 error: 'Session revoked or expired',
               });
             }
+            // Fire-and-forget: update last seen timestamp
+            prisma.users
+              .update({ where: { id: accessPayload.id }, data: { lastSeenAtMs: Date.now() } })
+              .catch(() => {});
             return;
           }
         } catch {
@@ -158,6 +162,10 @@ const buildServer = () => {
           error: 'No active session',
         });
       }
+      // Fire-and-forget: update last seen timestamp
+      prisma.users
+        .update({ where: { id: accessPayload.id }, data: { lastSeenAtMs: Date.now() } })
+        .catch(() => {});
     } catch {
       return reply.code(401).send({
         statusCode: 401,
