@@ -1,24 +1,9 @@
-import { errorResponseSchema } from '@ft-transcendence/shared-types';
+import { achievementsResponseSchema, errorResponseSchema } from '@ft-transcendence/shared-types';
 import type { FastifyInstance } from 'fastify';
 import type { ZodTypeProvider } from 'fastify-type-provider-zod';
 import { z } from 'zod';
 
 import { ACHIEVEMENTS } from '../services/achievements.js';
-
-const achievementEntrySchema = z.object({
-  key: z.string(),
-  name: z.string(),
-  description: z.string(),
-  icon: z.string(),
-  unlockedAtMs: z.number().nullable(),
-});
-
-const achievementsResponseSchema = z.object({
-  statusCode: z.literal(200),
-  data: z.object({
-    achievements: z.array(achievementEntrySchema),
-  }),
-});
 
 export async function registerAchievementsRoutes(fastify: FastifyInstance): Promise<void> {
   /**
