@@ -244,6 +244,7 @@ describe('Profile Routes', () => {
         role: 'user',
         avatar: null,
         avatarUrl: '/avatars/default.webp',
+        language: 'en',
       });
     });
 
