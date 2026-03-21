@@ -14,6 +14,7 @@ import {
 } from 'fastify-type-provider-zod';
 
 import { registerStaticPlugin } from '../src/plugins/static.js';
+import { registerAdminRoutes } from '../src/routes/admin.js';
 import { registerAuthRoutes } from '../src/routes/auth.js';
 import { registerAvatarRoutes } from '../src/routes/avatar.js';
 import { registerChatRoutes } from '../src/routes/chat.js';
@@ -23,12 +24,14 @@ import { registerGameRoutes } from '../src/routes/game.js';
 import { registerGdprRoutes } from '../src/routes/gdpr.js';
 import { registerProfileRoutes } from '../src/routes/profile.js';
 import { registerPublicProfileRoutes } from '../src/routes/publicProfile.js';
+import { registerStatsRoutes } from '../src/routes/stats.js';
 
 import { createTestDatabase } from './utils/testDatabase.js';
 
 declare module 'fastify' {
   interface FastifyInstance {
     authenticate(request: FastifyRequest, reply: FastifyReply): Promise<void>;
+    authenticateAdmin(request: FastifyRequest, reply: FastifyReply): Promise<void>;
   }
 }
 
@@ -150,6 +153,29 @@ export async function buildTestServer(): Promise<FastifyInstance> {
     }
   });
 
+  fastify.decorate('authenticateAdmin', async (request: FastifyRequest, reply: FastifyReply) => {
+    await fastify.authenticate(request, reply);
+    if (reply.sent) return;
+
+    const user = request.user as { id?: number };
+    if (!user?.id) {
+      return reply.code(401).send({ statusCode: 401, error: 'Unauthorized: invalid user payload' });
+    }
+
+    const dbUser = await prisma.users.findUnique({
+      where: { id: user.id },
+      select: { role: true },
+    });
+
+    if (!dbUser) {
+      return reply.code(401).send({ statusCode: 401, error: 'Unauthorized: user not found' });
+    }
+
+    if (dbUser.role !== 'admin') {
+      return reply.code(403).send({ statusCode: 403, error: 'Forbidden: admins only' });
+    }
+  });
+
   /**
    * @brief CSRF protection hook for test environment
    */
@@ -176,6 +202,8 @@ export async function buildTestServer(): Promise<FastifyInstance> {
   await fastify.register(registerFriendsRoutes);
   await fastify.register(registerChatRoutes);
   await fastify.register(registerGameRoutes);
+  await fastify.register(registerStatsRoutes);
+  await fastify.register(registerAdminRoutes);
   await fastify.register(registerStaticPlugin);
 
   return fastify;
