@@ -49,6 +49,9 @@ export const en = {
         matchComplete: 'Match Complete',
         finalDuration: 'Final Duration: {time}',
       },
+      boardLabel: 'Game board',
+      emptyCell: 'Row {row}, column {col}, empty',
+      cellOccupied: 'Row {row}, column {col}, {symbol}',
     },
     home: {
       title: 'ft_transcendence',
