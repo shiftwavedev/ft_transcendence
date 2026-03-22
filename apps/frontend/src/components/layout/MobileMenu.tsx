@@ -1,8 +1,10 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 
 import type { Language } from '../../contexts/LanguageContext';
 import { useAuth } from '../../hooks/useAuth';
+import { useEscapeKey } from '../../hooks/useEscapeKey';
+import { useFocusTrap } from '../../hooks/useFocusTrap';
 import { useTranslation } from '../../hooks/useTranslation';
 import { useTheme } from '../../hooks/useTheme';
 
@@ -31,6 +33,7 @@ const LANGUAGES: { code: Language; label: string }[] = [
 export function MobileMenu({ navLinks, className = '' }: MobileMenuProps) {
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
   const { user, isAuthenticated, isLoading, logout, isLoggingOut } = useAuth();
   const { language, setLanguage, t } = useTranslation();
   const { theme, toggleTheme } = useTheme();
@@ -47,7 +50,13 @@ export function MobileMenu({ navLinks, className = '' }: MobileMenuProps) {
     return () => document.removeEventListener('click', handleClickOutside);
   }, []);
 
-  const closeMenu = () => setIsOpen(false);
+  const closeMenu = useCallback(() => {
+    setIsOpen(false);
+    triggerRef.current?.focus();
+  }, []);
+
+  useEscapeKey(closeMenu, isOpen);
+  useFocusTrap(containerRef, isOpen);
 
   const handleLogout = async () => {
     await logout();
@@ -65,10 +74,12 @@ export function MobileMenu({ navLinks, className = '' }: MobileMenuProps) {
   return (
     <div ref={containerRef} className={`lg:hidden ${className}`.trim()}>
       <button
+        ref={triggerRef}
         type="button"
         onClick={() => setIsOpen(!isOpen)}
         className="p-2 rounded-md text-game-secondary hover:text-game-primary hover:bg-game-elevated transition-colors"
         aria-label="Toggle menu"
+        aria-haspopup="menu"
         aria-expanded={isOpen}
       >
         <span className="text-xl" aria-hidden="true">
@@ -77,9 +88,18 @@ export function MobileMenu({ navLinks, className = '' }: MobileMenuProps) {
       </button>
 
       {isOpen && (
-        <div className="absolute right-4 top-full mt-2 w-48 bg-game-surface border border-game-border rounded-lg shadow-lg z-50">
+        <div
+          role="menu"
+          className="absolute right-4 top-full mt-2 w-48 bg-game-surface border border-game-border rounded-lg shadow-lg z-50"
+        >
           {navLinks.map((link) => (
-            <Link key={link.href} to={link.href} onClick={closeMenu} className={ITEM_CSS}>
+            <Link
+              key={link.href}
+              to={link.href}
+              role="menuitem"
+              onClick={closeMenu}
+              className={ITEM_CSS}
+            >
               {t(link.translationKey)}
             </Link>
           ))}
@@ -90,18 +110,29 @@ export function MobileMenu({ navLinks, className = '' }: MobileMenuProps) {
             ) : isAuthenticated && user ? (
               <>
                 {user.role === 'admin' && (
-                  <Link to="/admin/dashboard" onClick={closeMenu} className={ITEM_CSS}>
+                  <Link
+                    to="/admin/dashboard"
+                    role="menuitem"
+                    onClick={closeMenu}
+                    className={ITEM_CSS}
+                  >
                     {t('admin.navLink')}
                   </Link>
                 )}
-                <Link to={`/users/${user.username}`} onClick={closeMenu} className={ITEM_CSS}>
+                <Link
+                  to={`/users/${user.username}`}
+                  role="menuitem"
+                  onClick={closeMenu}
+                  className={ITEM_CSS}
+                >
                   {t('connection.myProfile')}
                 </Link>
-                <Link to="/profile" onClick={closeMenu} className={ITEM_CSS}>
+                <Link to="/profile" role="menuitem" onClick={closeMenu} className={ITEM_CSS}>
                   {t('connection.settings')}
                 </Link>
                 <button
                   type="button"
+                  role="menuitem"
                   onClick={handleLogout}
                   disabled={isLoggingOut}
                   className={`w-full text-left ${ITEM_CSS}`}
@@ -111,10 +142,10 @@ export function MobileMenu({ navLinks, className = '' }: MobileMenuProps) {
               </>
             ) : (
               <>
-                <Link to="/login" onClick={closeMenu} className={ITEM_CSS}>
+                <Link to="/login" role="menuitem" onClick={closeMenu} className={ITEM_CSS}>
                   {t('connection.login')}
                 </Link>
-                <Link to="/register" onClick={closeMenu} className={ITEM_CSS}>
+                <Link to="/register" role="menuitem" onClick={closeMenu} className={ITEM_CSS}>
                   {t('connection.register')}
                 </Link>
               </>
@@ -126,6 +157,7 @@ export function MobileMenu({ navLinks, className = '' }: MobileMenuProps) {
               <button
                 key={lang.code}
                 type="button"
+                role="menuitem"
                 onClick={() => handleLanguageChange(lang.code)}
                 className={`w-full text-left ${ITEM_CSS} ${language === lang.code ? 'bg-game-elevated text-game-accent font-medium' : ''}`}
               >
@@ -137,6 +169,7 @@ export function MobileMenu({ navLinks, className = '' }: MobileMenuProps) {
           <div className="border-t border-game-border">
             <button
               type="button"
+              role="menuitem"
               onClick={() => {
                 toggleTheme();
                 closeMenu();
