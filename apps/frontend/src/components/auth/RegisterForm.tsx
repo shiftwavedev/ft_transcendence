@@ -2,6 +2,7 @@ import { registerSchema } from '@ft-transcendence/shared-types';
 import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 
+import { LANGUAGES } from '../../constants/languages';
 import type { Language } from '../../contexts/LanguageContext';
 import { useAuth } from '../../hooks/useAuth';
 import { useTranslation } from '../../hooks/useTranslation';
@@ -19,12 +20,6 @@ import { Input } from '../ui/Input';
  * <RegisterForm />
  * ```
  */
-const LANGUAGES: { code: Language; label: string; flag: string }[] = [
-  { code: 'en', label: 'EN', flag: '🇬🇧' },
-  { code: 'fr', label: 'FR', flag: '🇫🇷' },
-  { code: 'es', label: 'ES', flag: '🇪🇸' },
-];
-
 export function RegisterForm() {
   const { t, language } = useTranslation();
   const { register, isRegistering } = useAuth();

@@ -7,6 +7,7 @@ import { Alert } from '../../components/ui/Alert';
 import { Button } from '../../components/ui/Button.tsx';
 import { Card } from '../../components/ui/Card.tsx';
 import { Input } from '../../components/ui/Input.tsx';
+import { LANGUAGES } from '../../constants/languages';
 import type { Language } from '../../contexts/LanguageContext';
 import { useFormMessage } from '../../hooks/useFormMessage';
 import { useTranslation } from '../../hooks/useTranslation';
@@ -14,15 +15,6 @@ import { api } from '../../lib/api';
 import { ApiError } from '../../lib/apiError';
 import { queryClient } from '../../lib/queryClient';
 import { zodErrorsToFieldErrors } from '../../lib/validation';
-
-/**
- * Personal Information tab component
- */
-const LANGUAGES: { code: Language; label: string; flag: string }[] = [
-  { code: 'en', label: 'EN', flag: '🇬🇧' },
-  { code: 'fr', label: 'FR', flag: '🇫🇷' },
-  { code: 'es', label: 'ES', flag: '🇪🇸' },
-];
 
 export function PersonalInformationTab({ user }: { user: UserProfile }) {
   const { t } = useTranslation();

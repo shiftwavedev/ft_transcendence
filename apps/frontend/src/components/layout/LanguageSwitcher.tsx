@@ -1,19 +1,9 @@
 import { useRef, useState } from 'react';
 
+import { LANGUAGES } from '../../constants/languages';
 import type { Language } from '../../contexts/LanguageContext';
 import { useClickOutside } from '../../hooks/useClickOutside';
 import { useTranslation } from '../../hooks/useTranslation';
-
-interface LanguageOption {
-  code: Language;
-  label: string;
-}
-
-const LANGUAGES: LanguageOption[] = [
-  { code: 'en', label: 'EN' },
-  { code: 'fr', label: 'FR' },
-  { code: 'es', label: 'ES' },
-];
 
 /**
  * Language switcher dropdown component

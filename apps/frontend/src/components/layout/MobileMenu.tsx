@@ -1,6 +1,7 @@
 import { useCallback, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 
+import { LANGUAGES } from '../../constants/languages';
 import type { Language } from '../../contexts/LanguageContext';
 import { useAuth } from '../../hooks/useAuth';
 import { useClickOutside } from '../../hooks/useClickOutside';
@@ -21,12 +22,6 @@ interface MobileMenuProps {
 
 const ITEM_CSS =
   'block px-4 py-2 text-sm font-medium text-game-secondary hover:text-game-primary hover:bg-game-elevated transition-colors border-b border-game-border last:border-b-0';
-
-const LANGUAGES: { code: Language; label: string }[] = [
-  { code: 'en', label: 'EN' },
-  { code: 'fr', label: 'FR' },
-  { code: 'es', label: 'ES' },
-];
 
 /**
  * Mobile navigation menu with hamburger toggle
