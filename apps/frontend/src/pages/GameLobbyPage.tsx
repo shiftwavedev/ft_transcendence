@@ -176,7 +176,7 @@ function RoomRow({ room }: { room: AvailableRoom }) {
       {/* Players badge */}
       <span
         className={`text-xs font-mono px-2 py-1 rounded-md ${
-          isFull ? 'bg-game-danger/10 text-game-danger' : 'bg-game-accent/10 text-game-accent'
+          isFull ? 'bg-game-danger text-game-base' : 'bg-game-accent text-game-on-accent'
         }`}
       >
         {(t('pages.lobby.rooms.players') as string)
