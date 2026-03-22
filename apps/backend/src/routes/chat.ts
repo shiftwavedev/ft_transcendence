@@ -163,14 +163,11 @@ export async function registerChatRoutes(fastify: FastifyInstance): Promise<void
 
     // Handle incoming messages
     socket.on('message', async (rawData: Buffer | ArrayBuffer | Buffer[]) => {
-      // console.log('📩 Raw message received:', rawData.toString()); // ← AÑADIR
       try {
         const data = JSON.parse(rawData.toString());
-        // console.log('📩 Parsed message:', data); // ← AÑADIR
         const parsed = wsClientMessageSchema.safeParse(data);
 
         if (!parsed.success) {
-          // console.log('❌ Validation failed:', parsed.error); // ← AÑADIR
           socket.send(JSON.stringify({ type: 'error', payload: 'Invalid message format' }));
           return;
         }

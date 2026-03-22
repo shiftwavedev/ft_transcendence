@@ -2,6 +2,8 @@ import fs from 'fs/promises';
 import path from 'path';
 
 import type { JwtPayload } from '@ft-transcendence/shared-types';
+
+import { getUserId } from '../utils/auth.js';
 import {
   changePasswordResponseSchema,
   changePasswordSchema,
@@ -37,7 +39,7 @@ export async function registerProfileRoutes(fastify: FastifyInstance): Promise<v
       },
     },
     async (request, reply) => {
-      const userId = (request.user as JwtPayload).id;
+      const userId = getUserId(request);
       try {
         const profil = await fastify.prisma.users.findUnique({
           where: { id: userId },
@@ -94,7 +96,7 @@ export async function registerProfileRoutes(fastify: FastifyInstance): Promise<v
       },
     },
     async (request, reply) => {
-      const userId = (request.user as JwtPayload).id;
+      const userId = getUserId(request);
 
       try {
         const body = request.body;
@@ -209,7 +211,7 @@ export async function registerProfileRoutes(fastify: FastifyInstance): Promise<v
       },
     },
     async (request, reply) => {
-      const userId = (request.user as JwtPayload).id;
+      const userId = getUserId(request);
 
       try {
         const body = request.body;
@@ -273,7 +275,7 @@ export async function registerProfileRoutes(fastify: FastifyInstance): Promise<v
       },
     },
     async (request, reply) => {
-      const userId = (request.user as JwtPayload).id;
+      const userId = getUserId(request);
 
       try {
         const body = request.body;
@@ -343,7 +345,7 @@ export async function registerProfileRoutes(fastify: FastifyInstance): Promise<v
       },
     },
     async (request, reply) => {
-      const userId = (request.user as JwtPayload).id;
+      const userId = getUserId(request);
 
       try {
         const refreshToken = request.cookies.refreshToken as string | undefined;
@@ -421,7 +423,7 @@ export async function registerProfileRoutes(fastify: FastifyInstance): Promise<v
       },
     },
     async (request, reply) => {
-      const userId = (request.user as JwtPayload).id;
+      const userId = getUserId(request);
 
       try {
         const refreshToken = request.cookies.refreshToken as string | undefined;
@@ -493,7 +495,7 @@ export async function registerProfileRoutes(fastify: FastifyInstance): Promise<v
       },
     },
     async (request, reply) => {
-      const userId = (request.user as JwtPayload).id;
+      const userId = getUserId(request);
       const { jti } = request.params;
 
       try {

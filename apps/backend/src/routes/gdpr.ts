@@ -1,8 +1,8 @@
-import type { JwtPayload } from '@ft-transcendence/shared-types';
 import { errorResponseSchema, gdprExportResponseSchema } from '@ft-transcendence/shared-types';
 import type { FastifyInstance } from 'fastify';
 import type { ZodTypeProvider } from 'fastify-type-provider-zod';
 
+import { getUserId } from '../utils/auth.js';
 import { exportAllUserData } from '../utils/gdpr-export.js';
 
 export async function registerGdprRoutes(fastify: FastifyInstance): Promise<void> {
@@ -19,7 +19,7 @@ export async function registerGdprRoutes(fastify: FastifyInstance): Promise<void
       },
     },
     async (request, reply) => {
-      const userId = (request.user as JwtPayload).id;
+      const userId = getUserId(request);
 
       try {
         const exportData = await exportAllUserData(userId, fastify.prisma);

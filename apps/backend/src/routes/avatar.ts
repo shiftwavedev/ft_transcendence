@@ -1,7 +1,7 @@
 import fs from 'fs/promises';
 import path from 'path';
 
-import type { JwtPayload } from '@ft-transcendence/shared-types';
+import { getUserId } from '../utils/auth.js';
 import {
   avatarDeleteResponseSchema,
   avatarUploadResponseSchema,
@@ -85,7 +85,7 @@ export async function registerAvatarRoutes(fastify: FastifyInstance): Promise<vo
       },
     },
     async (request, reply) => {
-      const userId = (request.user as JwtPayload).id;
+      const userId = getUserId(request);
 
       try {
         const data = await request.file();
@@ -217,7 +217,7 @@ export async function registerAvatarRoutes(fastify: FastifyInstance): Promise<vo
       },
     },
     async (request, reply) => {
-      const userId = (request.user as JwtPayload).id;
+      const userId = getUserId(request);
 
       try {
         // Get current avatar

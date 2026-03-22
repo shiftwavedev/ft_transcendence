@@ -1,5 +1,6 @@
-import type { JwtPayload } from '@ft-transcendence/shared-types';
 import type { FastifyInstance } from 'fastify';
+
+import { getUserId } from '../utils/auth.js';
 import type { ZodTypeProvider } from 'fastify-type-provider-zod';
 import { z } from 'zod';
 
@@ -32,7 +33,7 @@ export async function registerFriendsRoutes(fastify: FastifyInstance): Promise<v
       },
     },
     async (request, reply) => {
-      const currentUserId = (request.user as JwtPayload).id;
+      const currentUserId = getUserId(request);
       const { userId: addresseeId } = request.body;
 
       // Vérifications
@@ -95,7 +96,7 @@ export async function registerFriendsRoutes(fastify: FastifyInstance): Promise<v
       },
     },
     async (request, reply) => {
-      const currentUserId = (request.user as JwtPayload).id;
+      const currentUserId = getUserId(request);
       const { requesterId, accept } = request.body;
 
       const newStatus = accept ? 'accepted' : 'rejected';
@@ -135,7 +136,7 @@ export async function registerFriendsRoutes(fastify: FastifyInstance): Promise<v
       onRequest: [fastify.authenticate],
     },
     async (request, reply) => {
-      const currentUserId = (request.user as JwtPayload).id;
+      const currentUserId = getUserId(request);
       const friendId = parseInt(request.params.userId);
 
       await fastify.prisma.friendships.deleteMany({
@@ -158,7 +159,7 @@ export async function registerFriendsRoutes(fastify: FastifyInstance): Promise<v
       onRequest: [fastify.authenticate],
     },
     async (request, reply) => {
-      const currentUserId = (request.user as JwtPayload).id;
+      const currentUserId = getUserId(request);
 
       const friendships = await fastify.prisma.friendships.findMany({
         where: {
@@ -300,7 +301,7 @@ export async function registerFriendsRoutes(fastify: FastifyInstance): Promise<v
       onRequest: [fastify.authenticate],
     },
     async (request, reply) => {
-      const currentUserId = (request.user as JwtPayload).id;
+      const currentUserId = getUserId(request);
 
       const pendingRequests = await fastify.prisma.friendships.findMany({
         where: {

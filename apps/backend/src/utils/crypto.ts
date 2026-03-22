@@ -54,7 +54,6 @@ export function encrypt(plaintext: string): string {
  * @returns Decrypted plaintext
  */
 export function decrypt(encryptedData: string): string {
-  console.log('[crypto] decrypt() called. Input:', encryptedData);
   const key = getEncryptionKey();
 
   const parts = encryptedData.split(':');
@@ -75,7 +74,6 @@ export function decrypt(encryptedData: string): string {
   let decrypted = decipher.update(ciphertext, 'base64', 'utf8');
   decrypted += decipher.final('utf8');
 
-  console.log('[crypto] decrypt() returns:', decrypted);
   return decrypted;
 }
 
