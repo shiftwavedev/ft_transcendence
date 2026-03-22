@@ -6,6 +6,7 @@ import { Card } from '../../components/ui/Card.tsx';
 import { useFormMessage } from '../../hooks/useFormMessage';
 import { useTranslation } from '../../hooks/useTranslation';
 import { api } from '../../lib/api';
+import { downloadJsonFile } from '../../lib/fileExport';
 
 /**
  * Data Export tab component
@@ -17,17 +18,8 @@ export function DataExportTab() {
   const exportMutation = useMutation({
     mutationFn: api.exportUserData,
     onSuccess: (data) => {
-      const jsonString = JSON.stringify(data, null, 2);
-      const blob = new Blob([jsonString], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
       const dateStr = new Date().toISOString().split('T')[0];
-      link.href = url;
-      link.download = `gdpr-export-${dateStr}.json`;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      URL.revokeObjectURL(url);
+      downloadJsonFile(data, `gdpr-export-${dateStr}.json`);
       setSuccess(t('pages.profil.dataExport.exportSuccess') as string);
     },
     onError: (error: Error) => {
