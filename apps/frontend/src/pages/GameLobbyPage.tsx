@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 import { useAuth } from '../hooks/useAuth';
+import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { useTranslation } from '../hooks/useTranslation';
 import { api } from '../lib/api';
 import { ApiError } from '../lib/apiError';
@@ -70,7 +71,7 @@ function CreateGamePanel() {
                   value={m}
                   checked={mode === m}
                   onChange={() => setMode(m)}
-                  className="w-4 h-4 accent-[var(--color-accent-primary)] border-game-border focus:ring-game-accent"
+                  className="w-4 h-4 accent-(--color-accent-primary) border-game-border focus:ring-game-accent"
                 />
                 <span className="text-sm text-game-primary group-hover:text-game-accent transition-colors">
                   {m === '1v1'
@@ -99,7 +100,7 @@ function CreateGamePanel() {
                   value={v}
                   checked={visibility === v}
                   onChange={() => setVisibility(v)}
-                  className="w-4 h-4 accent-[var(--color-accent-primary)] border-game-border focus:ring-game-accent"
+                  className="w-4 h-4 accent-(--color-accent-primary) border-game-border focus:ring-game-accent"
                 />
                 <span className="text-sm text-game-primary group-hover:text-game-accent transition-colors">
                   {v === 'public'
@@ -277,6 +278,7 @@ function PublicRoomsPanel() {
  */
 export function GameLobbyPage() {
   const { t } = useTranslation();
+  useDocumentTitle(t('pages.lobby.title') as string);
 
   return (
     <div className="flex-1 bg-game-base">

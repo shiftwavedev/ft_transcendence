@@ -12,6 +12,7 @@ import { FriendsListTable } from '../components/friends/FriendsListTable';
 import { Button } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
 import { useAuth } from '../hooks/useAuth';
+import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { useTranslation } from '../hooks/useTranslation';
 import { api } from '../lib/api';
 
@@ -20,6 +21,7 @@ export function ProfilePage() {
   const { username } = useParams<{ username: string }>();
   const queryClient = useQueryClient();
   const { t } = useTranslation();
+  useDocumentTitle(username ?? '');
 
   // 1. Fetch Public Profile
   const {

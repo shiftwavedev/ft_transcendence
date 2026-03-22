@@ -1,4 +1,5 @@
 import { Card } from '../components/ui/Card';
+import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { useTranslation } from '../hooks/useTranslation';
 
 /**
@@ -6,6 +7,7 @@ import { useTranslation } from '../hooks/useTranslation';
  */
 export function PrivacyPolicyPage() {
   const { t } = useTranslation();
+  useDocumentTitle(t('pages.privacy.title') as string);
 
   return (
     <div className="flex flex-col items-center p-8">

@@ -16,6 +16,7 @@ export const en = {
   pages: {
     game: {
       title: 'ft_transcendence',
+      pageTitle: 'Game',
       welcome: 'Welcome',
       loading: 'Loading...',
       subtitle: 'Play Tic-Tac-Toe',
@@ -50,6 +51,7 @@ export const en = {
     },
     home: {
       title: 'ft_transcendence',
+      pageTitle: 'Home',
       welcome: 'Welcome',
       loading: 'Loading...',
       subtitle: 'Play Tic-Tac-Toe',

@@ -1,4 +1,5 @@
 import { Card } from '../components/ui/Card';
+import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { useTranslation } from '../hooks/useTranslation';
 
 const CONTRIBUTORS = [
@@ -18,6 +19,7 @@ function getInitials(login: string) {
  */
 export function AboutPage() {
   const { t } = useTranslation();
+  useDocumentTitle(t('pages.about.title') as string);
 
   return (
     <div className="flex-1 bg-game-base">
