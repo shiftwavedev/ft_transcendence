@@ -423,6 +423,9 @@ export const es = {
       offline: 'Desconectado',
     },
   },
+  a11y: {
+    skipToMain: 'Saltar al contenido principal',
+  },
   admin: {
     navLink: 'Admin',
     badge: 'Admin',

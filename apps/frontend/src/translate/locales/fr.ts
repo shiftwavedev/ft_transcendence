@@ -422,6 +422,9 @@ export const fr = {
       offline: 'Hors ligne',
     },
   },
+  a11y: {
+    skipToMain: 'Aller au contenu principal',
+  },
   admin: {
     navLink: 'Admin',
     badge: 'Admin',

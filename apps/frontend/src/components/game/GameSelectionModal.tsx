@@ -65,7 +65,7 @@ export function GameSelectionModal({ open, userName, onClose }: GameSelectionMod
       aria-labelledby="modal-modal-title"
       aria-describedby="modal-modal-description"
     >
-      <Box className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-11/12 max-w-[500px] bg-game-surface rounded-xl shadow-2xl p-6 border border-game-border outline-none">
+      <Box className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-11/12 max-w-125 bg-game-surface rounded-xl shadow-2xl p-6 border border-game-border outline-none">
         <h3 className="text-xl font-bold font-display text-game-primary mb-6 text-center">
           {t('pages.home.gameSelection.title')}
         </h3>
@@ -89,7 +89,7 @@ export function GameSelectionModal({ open, userName, onClose }: GameSelectionMod
                   id="1v1"
                   name="Mode"
                   value="1v1"
-                  className="w-4 h-4 accent-[var(--color-accent-primary)] border-game-border focus:ring-game-accent"
+                  className="w-4 h-4 accent-(--color-accent-primary) border-game-border focus:ring-game-accent"
                   defaultChecked
                 />
                 <label htmlFor="1v1" className="ml-2 text-sm text-game-primary">
@@ -102,7 +102,7 @@ export function GameSelectionModal({ open, userName, onClose }: GameSelectionMod
                   id="1v1v1"
                   name="Mode"
                   value="1v1v1"
-                  className="w-4 h-4 accent-[var(--color-accent-primary)] border-game-border focus:ring-game-accent"
+                  className="w-4 h-4 accent-(--color-accent-primary) border-game-border focus:ring-game-accent"
                 />
                 <label htmlFor="1v1v1" className="ml-2 text-sm text-game-primary">
                   {t('pages.home.gameSelection.mode.battleRoyale')}
@@ -122,7 +122,7 @@ export function GameSelectionModal({ open, userName, onClose }: GameSelectionMod
                   id="private"
                   name="Visibility"
                   value="private"
-                  className="w-4 h-4 accent-[var(--color-accent-primary)] border-game-border focus:ring-game-accent"
+                  className="w-4 h-4 accent-(--color-accent-primary) border-game-border focus:ring-game-accent"
                 />
                 <label htmlFor="private" className="ml-2 text-sm text-game-primary">
                   {t('pages.home.gameSelection.visibility.private')}
@@ -134,7 +134,7 @@ export function GameSelectionModal({ open, userName, onClose }: GameSelectionMod
                   id="public"
                   name="Visibility"
                   value="public"
-                  className="w-4 h-4 accent-[var(--color-accent-primary)] border-game-border focus:ring-game-accent"
+                  className="w-4 h-4 accent-(--color-accent-primary) border-game-border focus:ring-game-accent"
                   defaultChecked
                 />
                 <label htmlFor="public" className="ml-2 text-sm text-game-primary">

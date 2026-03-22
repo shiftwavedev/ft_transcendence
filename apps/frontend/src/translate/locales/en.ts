@@ -421,6 +421,9 @@ export const en = {
       offline: 'Offline',
     },
   },
+  a11y: {
+    skipToMain: 'Skip to main content',
+  },
   admin: {
     navLink: 'Admin',
     badge: 'Admin',
