@@ -4,6 +4,7 @@ export const fr = {
     game: 'Jouer',
     formulaire: 'Formulaire',
     about: 'À propos',
+    mainNav: 'Navigation principale',
   },
   connection: {
     register: 'Inscription',

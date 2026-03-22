@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { Link, useMatch, useResolvedPath } from 'react-router-dom';
 
 import { useAuth } from '../../hooks/useAuth';
 import { useTranslation } from '../../hooks/useTranslation';
@@ -21,6 +21,20 @@ const NAV_LINKS: NavLink[] = [{ href: '/', translationKey: 'nav.home' }];
 const NAV_LINK_CSS =
   'px-3 sm:px-4 py-2 text-sm font-medium text-game-secondary hover:text-game-primary hover:underline transition-colors whitespace-nowrap';
 
+function NavItem({ to, end, children }: { to: string; end?: boolean; children: React.ReactNode }) {
+  const resolved = useResolvedPath(to);
+  const match = useMatch({ path: resolved.pathname, end: end ?? false });
+  return (
+    <Link
+      to={to}
+      className={`${NAV_LINK_CSS}${match ? ' text-game-accent' : ''}`}
+      aria-current={match ? 'page' : undefined}
+    >
+      {children}
+    </Link>
+  );
+}
+
 /**
  * Main navigation bar with logo, links, auth, and language switcher
  */
@@ -31,9 +45,10 @@ export function Navigation({ className = '' }: { className?: string }) {
 
   return (
     <nav
+      aria-label={t('nav.mainNav') as string}
       className={`bg-game-surface rounded-lg shadow-sm border border-game-border m-4 relative ${className}`.trim()}
     >
-      <div className="w-full mx-auto max-w-screen-xl flex items-center justify-between lg:grid lg:grid-cols-[1fr_auto_1fr] px-4 sm:px-6 py-3 sm:py-4">
+      <div className="w-full mx-auto max-w-7xl flex items-center justify-between lg:grid lg:grid-cols-[1fr_auto_1fr] px-4 sm:px-6 py-3 sm:py-4">
         {/* Left: Logo */}
         <div className="flex items-center">
           <Link
@@ -48,20 +63,12 @@ export function Navigation({ className = '' }: { className?: string }) {
         {/* Center: Nav links (desktop only) */}
         <div className="hidden lg:flex items-center gap-1">
           {NAV_LINKS.map((link) => (
-            <Link key={link.href} to={link.href} className={NAV_LINK_CSS}>
+            <NavItem key={link.href} to={link.href} end>
               {t(link.translationKey)}
-            </Link>
+            </NavItem>
           ))}
-          {isAuthenticated && (
-            <Link to="/game" className={NAV_LINK_CSS}>
-              {t('nav.game')}
-            </Link>
-          )}
-          {isAdmin && (
-            <Link to="/admin/dashboard" className={NAV_LINK_CSS}>
-              {t('admin.navLink')}
-            </Link>
-          )}
+          {isAuthenticated && <NavItem to="/game">{t('nav.game')}</NavItem>}
+          {isAdmin && <NavItem to="/admin/dashboard">{t('admin.navLink')}</NavItem>}
         </div>
 
         {/* Right */}
