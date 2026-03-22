@@ -10,7 +10,7 @@ catalog:
   zod: 4.3.5
 
   # Types
-  '@types/node': 25.2.2
+  '@types/node': 25.2.3
   '@types/react': 19.2.8
   '@types/react-dom': 19.2.3
 
@@ -24,7 +24,7 @@ catalog:
 
   # React Query
   '@tanstack/react-query': 5.90.20
-  '@tanstack/react-query-devtools': 5.91.2
+  '@tanstack/react-query-devtools': 5.91.3
 
   # Testing
   vitest: 4.0.18

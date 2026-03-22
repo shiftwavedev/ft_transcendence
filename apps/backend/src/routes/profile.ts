@@ -64,6 +64,8 @@ export async function registerProfileRoutes(fastify: FastifyInstance): Promise<v
             email: profil.email ?? '',
             avatar: profil.avatar,
             avatarUrl: getAvatarUrl(profil.avatar),
+            role: profil.role,
+            language: profil.language,
           },
         });
       } catch (error) {
@@ -143,6 +145,9 @@ export async function registerProfileRoutes(fastify: FastifyInstance): Promise<v
         if (body.email !== undefined) {
           updateData.email = body.email;
         }
+        if (body.language !== undefined) {
+          updateData.language = body.language;
+        }
 
         if (Object.keys(updateData).length === 0) {
           return reply.send({
@@ -155,6 +160,7 @@ export async function registerProfileRoutes(fastify: FastifyInstance): Promise<v
               email: currentUser.email,
               avatar: currentUser.avatar,
               avatarUrl: getAvatarUrl(currentUser.avatar),
+              language: currentUser.language,
             },
           });
         }
@@ -174,6 +180,7 @@ export async function registerProfileRoutes(fastify: FastifyInstance): Promise<v
             email: updatedUser.email,
             avatar: updatedUser.avatar,
             avatarUrl: getAvatarUrl(updatedUser.avatar),
+            language: updatedUser.language,
           },
         });
       } catch (error) {

@@ -6,6 +6,7 @@ import { AvatarUpload } from '../../components/profile/AvatarUpload';
 import { Button } from '../../components/ui/Button.tsx';
 import { Card } from '../../components/ui/Card.tsx';
 import { Input } from '../../components/ui/Input.tsx';
+import type { Language } from '../../contexts/LanguageContext';
 import { useTranslation } from '../../hooks/useTranslation';
 import { api } from '../../lib/api';
 import { ApiError } from '../../lib/apiError';
@@ -15,6 +16,12 @@ import { zodErrorsToFieldErrors } from '../../lib/validation';
 /**
  * Personal Information tab component
  */
+const LANGUAGES: { code: Language; label: string; flag: string }[] = [
+  { code: 'en', label: 'EN', flag: '🇬🇧' },
+  { code: 'fr', label: 'FR', flag: '🇫🇷' },
+  { code: 'es', label: 'ES', flag: '🇪🇸' },
+];
+
 export function PersonalInformationTab({ user }: { user: UserProfile }) {
   const { t } = useTranslation();
   const [formData, setFormData] = useState({
@@ -22,6 +29,7 @@ export function PersonalInformationTab({ user }: { user: UserProfile }) {
     lastname: user?.lastname || '',
     username: user?.username || '',
     email: user?.email || '',
+    language: (user?.language || 'en') as Language,
   });
   const [message, setMessage] = useState<{ text: string; isError: boolean } | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
@@ -35,6 +43,7 @@ export function PersonalInformationTab({ user }: { user: UserProfile }) {
         lastname: userData.lastname,
         username: userData.username,
         email: userData.email,
+        language: (userData.language || 'en') as Language,
       });
       setMessage({
         text: t('pages.profil.personalInformation.success') as string,
@@ -62,6 +71,7 @@ export function PersonalInformationTab({ user }: { user: UserProfile }) {
     if (formData.lastname !== user?.lastname) changes.lastname = formData.lastname;
     if (formData.username !== user?.username) changes.username = formData.username;
     if (formData.email !== user?.email) changes.email = formData.email;
+    if (formData.language !== (user?.language || 'en')) changes.language = formData.language;
 
     if (Object.keys(changes).length === 0) {
       setMessage({ text: 'No changes to save', isError: true });
@@ -88,7 +98,7 @@ export function PersonalInformationTab({ user }: { user: UserProfile }) {
         <form onSubmit={handleSubmit} className="flex flex-col space-y-4">
           {message && (
             <div
-              className={`p-3 rounded ${message.isError ? 'bg-red-50 text-red-800 border border-red-200' : 'bg-green-50 text-green-800 border border-green-200'}`}
+              className={`p-3 rounded ${message.isError ? 'bg-game-danger/10 text-game-danger border border-game-danger/30' : 'bg-game-success/10 text-game-success border border-game-success/30'}`}
             >
               {message.text}
             </div>
@@ -125,6 +135,32 @@ export function PersonalInformationTab({ user }: { user: UserProfile }) {
             fullWidth
             error={fieldErrors.email}
           />
+
+          {/* Language selector */}
+          <div>
+            <p className="text-sm font-medium text-game-primary mb-2">
+              {t('common.language') as string}
+            </p>
+            <div className="flex gap-2">
+              {LANGUAGES.map((lang) => (
+                <button
+                  key={lang.code}
+                  type="button"
+                  onClick={() => setFormData({ ...formData, language: lang.code })}
+                  disabled={updateProfileMutation.isPending}
+                  className={`flex items-center gap-1.5 px-3 py-2 rounded-md text-sm font-medium border transition-colors ${
+                    formData.language === lang.code
+                      ? 'bg-game-accent text-game-base border-game-accent'
+                      : 'bg-game-elevated text-game-secondary border-game-border hover:border-game-accent hover:text-game-primary'
+                  }`}
+                >
+                  <span>{lang.flag}</span>
+                  <span>{lang.label}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+
           <Button
             type="submit"
             variant="primary"

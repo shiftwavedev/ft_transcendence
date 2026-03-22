@@ -31,7 +31,7 @@ export function Header({
   const sizeClass = SIZE_CLASSES[level];
 
   const renderHeading = () => {
-    const headingClass = `${sizeClass} text-gray-700 ${headingClassName}`.trim();
+    const headingClass = `${sizeClass} text-game-primary font-display ${headingClassName}`.trim();
     switch (level) {
       case 1:
         return <h1 className={headingClass}>{title}</h1>;
@@ -55,7 +55,7 @@ export function Header({
       <div className={`flex flex-col items-center w-full px-4 text-center ${className}`.trim()}>
         {renderHeading()}
         {subtitle && (
-          <p className="mt-2 text-sm sm:text-base md:text-lg text-gray-500">{subtitle}</p>
+          <p className="mt-2 text-sm sm:text-base md:text-lg text-game-secondary">{subtitle}</p>
         )}
         {children}
       </div>

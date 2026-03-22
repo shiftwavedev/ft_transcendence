@@ -65,6 +65,5 @@
       "onAutoForward": "silent"
     }
   },
-  "postCreateCommand": "/bin/bash ./.devcontainer/entrypoint.sh",
-  "remoteUser": "vscode"
+  "postCreateCommand": "/bin/bash ./.devcontainer/entrypoint.sh"
 }

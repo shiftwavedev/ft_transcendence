@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth';
 import { useTranslation } from '../../hooks/useTranslation';
 
-const LINK_CSS = 'rounded px-4 py-2 text-gray-500 hover:text-gray-700 transition-colors';
+const LINK_CSS = 'rounded px-4 py-2 text-game-secondary hover:text-game-primary transition-colors';
 
 /**
  * Authentication links component showing login/register or profile/logout

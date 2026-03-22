@@ -1,1 +1,171 @@
 @import 'tailwindcss';
+
+/* ─────────────────────────────────────────
+   FONTS
+───────────────────────────────────────── */
+@import '@fontsource/orbitron/700.css';
+@import '@fontsource/orbitron/900.css';
+@import '@fontsource-variable/dm-sans';
+@import '@fontsource/jetbrains-mono/400.css';
+
+/* ─────────────────────────────────────────
+   DARK MODE TOKENS (default / :root)
+───────────────────────────────────────── */
+:root {
+  /* Backgrounds */
+  --color-bg-base: #1c1917;
+  --color-bg-surface: #292524;
+  --color-bg-elevated: #3c3836;
+
+  /* Borders */
+  --color-border: #57534e;
+  --color-border-accent: #fbbf24;
+
+  /* Text */
+  --color-text-primary: #fdf6e3;
+  --color-text-secondary: #d4c9a8;
+  --color-text-muted: #a09070;
+
+  /* Accents */
+  --color-accent-primary: #fbbf24;
+  --color-accent-primary-hover: #fcd34d;
+  --color-accent-secondary: #fb923c;
+  --color-accent-secondary-hover: #fdba74;
+  --color-accent-gold: #d97706;
+
+  /* Semantic */
+  --color-danger: #f87171;
+  --color-danger-hover: #fca5a5;
+  --color-success: #86efac;
+  --color-warning: #fde047;
+
+  /* Misc */
+  --color-overlay: rgba(28, 25, 23, 0.85);
+
+  /* Typography */
+  --font-display: 'Orbitron', system-ui, sans-serif;
+  --font-body: 'DM Sans', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+}
+
+/* ─────────────────────────────────────────
+   LIGHT MODE OVERRIDES
+───────────────────────────────────────── */
+[data-theme='light'] {
+  /* Backgrounds */
+  --color-bg-base: #fdfaf5;
+  --color-bg-surface: #ffffff;
+  --color-bg-elevated: #fef9ed;
+
+  /* Borders */
+  --color-border: #d6d3d1;
+  --color-border-accent: #d97706;
+
+  /* Text */
+  --color-text-primary: #1c1917;
+  --color-text-secondary: #57534e;
+  --color-text-muted: #a8a29e;
+
+  /* Accents */
+  --color-accent-primary: #d97706;
+  --color-accent-primary-hover: #b45309;
+  --color-accent-secondary: #ea580c;
+  --color-accent-secondary-hover: #c2410c;
+  --color-accent-gold: #92400e;
+
+  /* Semantic */
+  --color-danger: #dc2626;
+  --color-danger-hover: #b91c1c;
+  --color-success: #16a34a;
+  --color-warning: #ca8a04;
+
+  /* Misc */
+  --color-overlay: rgba(26, 17, 51, 0.6);
+}
+
+/* ─────────────────────────────────────────
+   TAILWIND v4 THEME — exposes CSS custom utilities
+───────────────────────────────────────── */
+@theme {
+  /* Backgrounds */
+  --color-game-base: var(--color-bg-base);
+  --color-game-surface: var(--color-bg-surface);
+  --color-game-elevated: var(--color-bg-elevated);
+
+  /* Borders */
+  --color-game-border: var(--color-border);
+  --color-game-border-accent: var(--color-border-accent);
+
+  /* Text */
+  --color-game-primary: var(--color-text-primary);
+  --color-game-secondary: var(--color-text-secondary);
+  --color-game-muted: var(--color-text-muted);
+
+  /* Accents */
+  --color-game-accent: var(--color-accent-primary);
+  --color-game-cta: var(--color-accent-secondary);
+  --color-game-gold: var(--color-accent-gold);
+
+  /* Semantic */
+  --color-game-danger: var(--color-danger);
+  --color-game-success: var(--color-success);
+  --color-game-warning: var(--color-warning);
+
+  /* Typography */
+  --font-family-display: var(--font-display);
+  --font-family-body: var(--font-body);
+  --font-family-mono: var(--font-mono);
+}
+
+/* ─────────────────────────────────────────
+   BASE LAYER
+───────────────────────────────────────── */
+@layer base {
+  html,
+  body {
+    background-color: var(--color-bg-base);
+    color: var(--color-text-primary);
+    font-family: var(--font-body);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  *,
+  *::before,
+  *::after {
+    border-color: var(--color-border);
+  }
+}
+
+/* ─────────────────────────────────────────
+   CUSTOM UTILITIES
+───────────────────────────────────────── */
+@utility glow-accent {
+  box-shadow:
+    0 0 8px var(--color-accent-primary),
+    0 0 20px color-mix(in srgb, var(--color-accent-primary) 30%, transparent);
+}
+
+@utility glow-cta {
+  box-shadow:
+    0 0 8px var(--color-accent-secondary),
+    0 0 20px color-mix(in srgb, var(--color-accent-secondary) 25%, transparent);
+}
+
+/* ─────────────────────────────────────────
+   DARK MODE: subtle dot-grid background texture
+───────────────────────────────────────── */
+:root body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: radial-gradient(circle, var(--color-border) 1px, transparent 1px);
+  background-size: 28px 28px;
+  opacity: 0.25;
+  pointer-events: none;
+  z-index: 0;
+}
+
+[data-theme='light'] body::before {
+  opacity: 0.12;
+}

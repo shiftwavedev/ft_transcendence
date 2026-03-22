@@ -38,3 +38,21 @@ export const matchHistoryResponseSchema = z.object({
     history: z.array(MatchHistoryEntrySchema),
   }),
 });
+
+export const friendsLeaderboardEntrySchema = z.object({
+  userId: z.number(),
+  username: z.string(),
+  avatarUrl: z.string(),
+  gamesPlayed: z.number(),
+  gamesWon: z.number(),
+  winRate: z.number(),
+});
+
+export type FriendsLeaderboardEntry = z.infer<typeof friendsLeaderboardEntrySchema>;
+
+export const friendsLeaderboardResponseSchema = z.object({
+  statusCode: z.literal(200),
+  data: z.array(friendsLeaderboardEntrySchema),
+});
+
+export type FriendsLeaderboardResponse = z.infer<typeof friendsLeaderboardResponseSchema>;

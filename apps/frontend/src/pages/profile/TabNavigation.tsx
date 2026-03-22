@@ -49,7 +49,7 @@ export function TabNavigation({ activeTab, onTabChange }: TabNavigationProps) {
         <button
           type="button"
           onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-          className="w-full flex items-center justify-between px-4 py-3 bg-white rounded-lg border border-gray-200 shadow-sm text-left font-medium text-gray-700 hover:bg-gray-50 transition-colors"
+          className="w-full flex items-center justify-between px-4 py-3 bg-game-surface rounded-lg border border-game-border shadow-sm text-left font-medium text-game-primary hover:bg-game-elevated transition-colors"
         >
           <span>{tabLabels[activeTab]}</span>
           <svg
@@ -67,7 +67,7 @@ export function TabNavigation({ activeTab, onTabChange }: TabNavigationProps) {
           </svg>
         </button>
         {mobileMenuOpen && (
-          <div className="mt-2 bg-white rounded-lg border border-gray-200 shadow-lg overflow-hidden">
+          <div className="mt-2 bg-game-surface rounded-lg border border-game-border shadow-lg overflow-hidden">
             {ALL_TABS.map((tab) => (
               <button
                 key={tab}
@@ -76,11 +76,11 @@ export function TabNavigation({ activeTab, onTabChange }: TabNavigationProps) {
                 className={`w-full px-4 py-3 text-sm font-medium text-left border-l-4 transition-colors ${
                   activeTab === tab
                     ? tab === 'delete-account'
-                      ? 'border-red-600 text-red-600'
-                      : 'border-blue-600 text-blue-600'
+                      ? 'border-game-danger text-game-danger'
+                      : 'border-game-accent text-game-accent'
                     : tab === 'delete-account'
-                      ? 'border-transparent text-red-600 hover:text-red-700'
-                      : 'border-transparent hover:text-gray-900'
+                      ? 'border-transparent text-game-danger hover:text-[var(--color-danger-hover)]'
+                      : 'border-transparent text-game-secondary hover:text-game-primary'
                 }`}
               >
                 {tabLabels[tab]}
@@ -91,7 +91,7 @@ export function TabNavigation({ activeTab, onTabChange }: TabNavigationProps) {
       </div>
 
       {/* Desktop Sidebar */}
-      <nav className="hidden lg:block bg-white rounded-lg border border-gray-200 p-2 shadow-sm sticky top-4">
+      <nav className="hidden lg:block bg-game-surface rounded-lg border border-game-border p-2 shadow-sm sticky top-4">
         <div className="flex flex-col gap-1">
           {ALL_TABS.map((tab) => (
             <button
@@ -101,11 +101,11 @@ export function TabNavigation({ activeTab, onTabChange }: TabNavigationProps) {
               className={`w-full text-left px-4 py-2 rounded border-l-4 transition-colors ${
                 activeTab === tab
                   ? tab === 'delete-account'
-                    ? 'border-red-600 text-red-600 hover:text-red-700'
-                    : 'border-blue-600 text-blue-600 hover:text-blue-700'
+                    ? 'border-game-danger text-game-danger'
+                    : 'border-game-accent text-game-accent'
                   : tab === 'delete-account'
-                    ? 'border-transparent text-red-600 hover:text-red-700'
-                    : 'border-transparent hover:text-gray-900'
+                    ? 'border-transparent text-game-danger hover:text-[var(--color-danger-hover)]'
+                    : 'border-transparent text-game-secondary hover:text-game-primary'
               }`}
             >
               {tabLabels[tab]}

@@ -31,6 +31,7 @@ export const registerSchema = z
     consentPrivacyPolicy: z.literal(true, {
       message: 'You must accept the privacy policy',
     }),
+    language: z.enum(['en', 'fr', 'es']).optional().default('en'),
   })
   .strict();
 

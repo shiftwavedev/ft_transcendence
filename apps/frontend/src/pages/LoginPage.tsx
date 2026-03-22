@@ -14,16 +14,21 @@ export function LoginPage() {
     <div className="flex-1 flex items-center justify-center px-4">
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
-          <h1 className="text-3xl font-bold text-gray-900 mb-2">{t('pages.login.title')}</h1>
-          <p className="text-gray-600">{t('pages.login.subtitle')}</p>
+          <h1 className="text-3xl font-bold font-display text-game-primary mb-2">
+            {t('pages.login.title')}
+          </h1>
+          <p className="text-game-secondary">{t('pages.login.subtitle')}</p>
         </div>
 
         <Card variant="elevated">
           <LoginForm />
 
-          <div className="mt-4 text-center text-sm text-gray-600">
+          <div className="mt-4 text-center text-sm text-game-secondary">
             {t('pages.login.noAccount')}{' '}
-            <Link to="/register" className="text-blue-600 hover:text-blue-700 font-medium">
+            <Link
+              to="/register"
+              className="text-game-accent hover:text-[var(--color-accent-primary-hover)] font-medium"
+            >
               {t('pages.login.createOne')}
             </Link>
           </div>

@@ -25,7 +25,7 @@ const REFRESH_TOKEN_TTL = process.env.REFRESH_TOKEN_TTL ?? '7d';
 async function establishSession(
   fastify: FastifyInstance,
   reply: FastifyReply,
-  user: { id: number; username: string },
+  user: { id: number; username: string; role: string },
   userAgent: string | null
 ) {
   const now = Date.now();
@@ -36,6 +36,7 @@ async function establishSession(
   const accessPayload = {
     id: user.id,
     username: user.username,
+    role: user.role,
     typ: 'access' as const,
   };
   const authToken = await reply.jwtSign(accessPayload, { expiresIn: ACCESS_TOKEN_TTL });
@@ -233,6 +234,7 @@ export async function registerAuthRoutes(fastify: FastifyInstance): Promise<void
         const newAccessPayload = {
           id: payload.id,
           username: payload.username,
+          role: payload.role ?? 'user',
           typ: 'access' as const,
         };
         const newAuthToken = await reply.jwtSign(newAccessPayload, { expiresIn: ACCESS_TOKEN_TTL });
@@ -373,6 +375,7 @@ export async function registerAuthRoutes(fastify: FastifyInstance): Promise<void
             username: body.username,
             password: hashedPassword,
             email: body.email,
+            language: body.language ?? 'en',
             UserConsents: {
               create: {
                 consentGiven: 1,
@@ -386,7 +389,7 @@ export async function registerAuthRoutes(fastify: FastifyInstance): Promise<void
         await establishSession(
           fastify,
           reply,
-          { id: newUser.id, username: newUser.username },
+          { id: newUser.id, username: newUser.username, role: newUser.role },
           userAgent
         );
 

@@ -22,6 +22,7 @@ import { z } from 'zod';
 export interface JwtPayload {
   id: number;
   username: string;
+  role?: string;
   typ?: 'access' | 'refresh';
   jti?: string;
   iat?: number;
@@ -59,6 +60,8 @@ export type UserProfile = {
   email: string;
   avatar: string | null;
   avatarUrl: string;
+  role?: string;
+  language?: string;
 };
 
 /**
@@ -77,6 +80,8 @@ export const userProfileSchema = z.object({
   email: z.string(),
   avatar: z.string().nullable(),
   avatarUrl: z.string(),
+  role: z.string().optional(),
+  language: z.string().optional(),
 });
 
 // =============================================================================

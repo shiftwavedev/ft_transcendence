@@ -41,13 +41,13 @@ export function DataExportTab() {
     <Card className="w-full">
       {message && (
         <div
-          className={`mb-4 p-3 rounded ${message.isError ? 'bg-red-50 text-red-800 border border-red-200' : 'bg-green-50 text-green-800 border border-green-200'}`}
+          className={`mb-4 p-3 rounded ${message.isError ? 'bg-game-danger/10 text-game-danger border border-game-danger/30' : 'bg-game-success/10 text-game-success border border-game-success/30'}`}
         >
           {message.text}
         </div>
       )}
       <h2 className="text-xl font-semibold mb-2">{t('pages.profil.dataExport.title')}</h2>
-      <p className="text-sm text-gray-600 mb-6">{t('pages.profil.dataExport.description')}</p>
+      <p className="text-sm text-game-secondary mb-6">{t('pages.profil.dataExport.description')}</p>
       <Button
         type="button"
         variant="primary"

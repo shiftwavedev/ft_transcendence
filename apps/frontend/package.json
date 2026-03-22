@@ -14,10 +14,15 @@
   "dependencies": {
     "@emotion/react": "11.14.0",
     "@emotion/styled": "11.14.1",
+    "@fontsource-variable/dm-sans": "5.2.8",
+    "@fontsource/jetbrains-mono": "5.2.8",
+    "@fontsource/orbitron": "5.2.8",
     "@ft-transcendence/shared-types": "workspace:*",
-    "@mui/material": "7.3.7",
+    "@mui/material": "7.3.8",
     "@tanstack/react-query": "catalog:",
+    "apexcharts": "3.46.0",
     "react": "19.2.3",
+    "react-apexcharts": "1.4.1",
     "react-dom": "19.2.3",
     "react-router-dom": "7.13.0",
     "zod": "catalog:"

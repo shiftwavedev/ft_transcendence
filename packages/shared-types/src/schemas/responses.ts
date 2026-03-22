@@ -66,6 +66,8 @@ export const profileResponseSchema = z.object({
     email: z.string(),
     avatar: z.string().nullable(),
     avatarUrl: z.string(),
+    role: z.string(),
+    language: z.string(),
   }),
 });
 
@@ -87,6 +89,7 @@ export const editProfileResponseSchema = z.object({
     email: z.string(),
     avatar: z.string().nullable(),
     avatarUrl: z.string(),
+    language: z.string(),
   }),
 });
 

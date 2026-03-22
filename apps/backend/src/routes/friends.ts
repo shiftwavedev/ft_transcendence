@@ -3,6 +3,7 @@ import type { FastifyInstance } from 'fastify';
 import type { ZodTypeProvider } from 'fastify-type-provider-zod';
 import { z } from 'zod';
 
+import { checkAndUnlock } from '../services/achievements.js';
 import { getAvatarUrl } from './avatar.js';
 
 const successResponseSchema = z.object({
@@ -115,6 +116,11 @@ export async function registerFriendsRoutes(fastify: FastifyInstance): Promise<v
         return reply.code(404).send({ statusCode: 404, error: 'Friend request not found' });
       }
 
+      if (accept) {
+        await checkAndUnlock(currentUserId, fastify.prisma);
+        await checkAndUnlock(requesterId, fastify.prisma);
+      }
+
       return reply.send({
         statusCode: 200,
         message: accept ? 'Friend request accepted' : 'Friend request rejected',
@@ -167,6 +173,7 @@ export async function registerFriendsRoutes(fastify: FastifyInstance): Promise<v
               firstname: true,
               lastname: true,
               avatar: true,
+              lastSeenAtMs: true,
             },
           },
           addressee: {
@@ -176,6 +183,7 @@ export async function registerFriendsRoutes(fastify: FastifyInstance): Promise<v
               firstname: true,
               lastname: true,
               avatar: true,
+              lastSeenAtMs: true,
             },
           },
         },
@@ -191,6 +199,7 @@ export async function registerFriendsRoutes(fastify: FastifyInstance): Promise<v
           firstname: friend.firstname,
           lastname: friend.lastname,
           avatar: friend.avatar,
+          lastSeenAtMs: friend.lastSeenAtMs,
         };
       });
 
@@ -240,6 +249,7 @@ export async function registerFriendsRoutes(fastify: FastifyInstance): Promise<v
               firstname: true,
               lastname: true,
               avatar: true,
+              lastSeenAtMs: true,
             },
           },
           addressee: {
@@ -249,6 +259,7 @@ export async function registerFriendsRoutes(fastify: FastifyInstance): Promise<v
               firstname: true,
               lastname: true,
               avatar: true,
+              lastSeenAtMs: true,
             },
           },
         },
@@ -264,6 +275,7 @@ export async function registerFriendsRoutes(fastify: FastifyInstance): Promise<v
           firstname: friend.firstname,
           lastname: friend.lastname,
           avatar: friend.avatar,
+          lastSeenAtMs: friend.lastSeenAtMs,
         };
       });
 

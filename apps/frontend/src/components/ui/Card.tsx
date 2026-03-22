@@ -17,12 +17,12 @@ interface CardProps extends HTMLAttributes<HTMLDivElement> {
  * ```
  */
 export function Card({ children, variant = 'default', className = '', ...props }: CardProps) {
-  const baseClasses = 'rounded-lg p-6 bg-white';
+  const baseClasses = 'rounded-lg p-6 bg-game-surface';
 
   const variantClasses = {
     default: '',
-    bordered: 'border border-gray-200',
-    elevated: 'shadow-lg',
+    bordered: 'border border-game-border',
+    elevated: 'shadow-lg ring-1 ring-game-border',
   };
 
   return (

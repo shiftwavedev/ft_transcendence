@@ -20,6 +20,8 @@ import {
 
 import { prisma } from './db/prisma.js';
 import { registerStaticPlugin } from './plugins/static.js';
+import { registerAchievementsRoutes } from './routes/achievements.js';
+import { registerAdminRoutes } from './routes/admin.js';
 import { registerAuthRoutes } from './routes/auth.js';
 import { registerAvatarRoutes } from './routes/avatar.js';
 import { registerChatRoutes } from './routes/chat.js';
@@ -37,6 +39,7 @@ import { getHeaderString } from './utils/headers.js';
 declare module 'fastify' {
   interface FastifyInstance {
     authenticate(request: FastifyRequest, reply: FastifyReply): Promise<void>;
+    authenticateAdmin(request: FastifyRequest, reply: FastifyReply): Promise<void>;
   }
 }
 
@@ -128,6 +131,10 @@ const buildServer = () => {
                 error: 'Session revoked or expired',
               });
             }
+            // Fire-and-forget: update last seen timestamp
+            prisma.users
+              .update({ where: { id: accessPayload.id }, data: { lastSeenAtMs: Date.now() } })
+              .catch(() => {});
             return;
           }
         } catch {
@@ -156,6 +163,10 @@ const buildServer = () => {
           error: 'No active session',
         });
       }
+      // Fire-and-forget: update last seen timestamp
+      prisma.users
+        .update({ where: { id: accessPayload.id }, data: { lastSeenAtMs: Date.now() } })
+        .catch(() => {});
     } catch {
       return reply.code(401).send({
         statusCode: 401,
@@ -166,6 +177,30 @@ const buildServer = () => {
 
   // Register Prisma Client as a Fastify decorator
   fastify.decorate('prisma', prisma);
+
+  // Admin-only authenticate decorator
+  fastify.decorate('authenticateAdmin', async (request: FastifyRequest, reply: FastifyReply) => {
+    await fastify.authenticate(request, reply);
+    if (reply.sent) return;
+
+    const user = request.user as { id?: number };
+    if (!user.id) {
+      return reply.code(401).send({ statusCode: 401, error: 'Unauthorized: invalid user payload' });
+    }
+
+    const dbUser = await prisma.users.findUnique({
+      where: { id: user.id },
+      select: { role: true },
+    });
+
+    if (!dbUser) {
+      return reply.code(401).send({ statusCode: 401, error: 'Unauthorized: user not found' });
+    }
+
+    if (dbUser.role !== 'admin') {
+      return reply.code(403).send({ statusCode: 403, error: 'Forbidden: admins only' });
+    }
+  });
 
   // Add Prisma disconnect hook on server close
   fastify.addHook('onClose', async () => {
@@ -284,6 +319,8 @@ const buildServer = () => {
   fastify.register(registerChatRoutes);
   fastify.register(registerGameRoutes);
   fastify.register(registerStatsRoutes);
+  fastify.register(registerAdminRoutes);
+  fastify.register(registerAchievementsRoutes);
 
   if (process.env.NODE_ENV !== 'production') {
     fastify.get('/get-cookies', async (request) => {

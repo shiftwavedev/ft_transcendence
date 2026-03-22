@@ -14,16 +14,21 @@ export function RegisterPage() {
     <div className="flex-1 flex items-center justify-center px-4 py-8">
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
-          <h1 className="text-3xl font-bold text-gray-900 mb-2">{t('pages.register.title')}</h1>
-          <p className="text-gray-600">{t('pages.register.subtitle')}</p>
+          <h1 className="text-3xl font-bold font-display text-game-primary mb-2">
+            {t('pages.register.title')}
+          </h1>
+          <p className="text-game-secondary">{t('pages.register.subtitle')}</p>
         </div>
 
         <Card variant="elevated">
           <RegisterForm />
 
-          <div className="mt-4 text-center text-sm text-gray-600">
+          <div className="mt-4 text-center text-sm text-game-secondary">
             {t('pages.register.alreadyHaveAccount')}{' '}
-            <Link to="/login" className="text-blue-600 hover:text-blue-700 font-medium">
+            <Link
+              to="/login"
+              className="text-game-accent hover:text-[var(--color-accent-primary-hover)] font-medium"
+            >
               {t('pages.register.signIn')}
             </Link>
           </div>

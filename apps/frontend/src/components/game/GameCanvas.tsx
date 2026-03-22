@@ -1,6 +1,8 @@
 import type { GameState } from '@ft-transcendence/shared-types';
 import { useEffect, useRef, useMemo } from 'react';
 
+import { useTheme } from '../../hooks/useTheme';
+
 interface GameCanvasProps {
   roomId?: string;
   mode?: '1v1' | '1v1v1' | null;
@@ -11,6 +13,7 @@ interface GameCanvasProps {
 
 export function GameCanvas({ mode, gameState, onCellClick }: GameCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const { theme } = useTheme();
 
   // Determine grid size based on game mode or game state
   const gridSize = useMemo(() => {
@@ -67,8 +70,16 @@ export function GameCanvas({ mode, gameState, onCellClick }: GameCanvasProps) {
     // Clear canvas
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
+    // Read theme-aware colors from CSS variables
+    const style = getComputedStyle(document.documentElement);
+    const colorBorder = style.getPropertyValue('--color-border').trim() || '#3a3260';
+    const colorX = style.getPropertyValue('--color-accent-primary').trim() || '#B389F7';
+    const colorO = style.getPropertyValue('--color-accent-secondary').trim() || '#F9ED59';
+    const colorY = style.getPropertyValue('--color-success').trim() || '#86efac';
+    const colorWin = style.getPropertyValue('--color-accent-gold').trim() || '#CAC572';
+
     // Draw Grid
-    ctx.strokeStyle = '#cbd5e1'; // slate-300
+    ctx.strokeStyle = colorBorder;
     ctx.lineCap = 'round';
     ctx.lineWidth = 3;
 
@@ -95,13 +106,12 @@ export function GameCanvas({ mode, gameState, onCellClick }: GameCanvasProps) {
             const centerY = startY + row * cellSize + cellSize / 2;
 
             // Color based on symbol
-            // X: Indigo, O: Rose, Y: Emerald
             if (symbol === 'X') {
-              ctx.fillStyle = '#6366f1';
+              ctx.fillStyle = colorX;
             } else if (symbol === 'O') {
-              ctx.fillStyle = '#f43f5e';
+              ctx.fillStyle = colorO;
             } else if (symbol === 'Y') {
-              ctx.fillStyle = '#10b981';
+              ctx.fillStyle = colorY;
             }
 
             ctx.shadowColor = 'rgba(0, 0, 0, 0.1)';
@@ -114,7 +124,7 @@ export function GameCanvas({ mode, gameState, onCellClick }: GameCanvasProps) {
 
       // Draw winning line if exists
       if (gameState.winningLine && gameState.winningLine.length > 0) {
-        ctx.strokeStyle = '#f59e0b'; // amber-500
+        ctx.strokeStyle = colorWin;
         ctx.lineWidth = 8;
         ctx.lineCap = 'round';
         ctx.beginPath();
@@ -132,13 +142,13 @@ export function GameCanvas({ mode, gameState, onCellClick }: GameCanvasProps) {
         ctx.stroke();
       }
     }
-  }, [gridSize, cellSize, startX, startY, gameState]);
+  }, [gridSize, cellSize, startX, startY, gameState, theme]);
 
   return (
     <canvas
       ref={canvasRef}
       onClick={handleClick}
-      className="max-w-full h-auto bg-white border-2 border-slate-200 rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.04)]"
+      className="max-w-full h-auto bg-game-surface border-2 border-game-border rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.12)]"
     />
   );
 }

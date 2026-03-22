@@ -3,8 +3,18 @@ import type {
   UserProfile,
   CreateGame,
   CreateGameResponse,
+  AvailableRoom,
+  AchievementEntry,
+  FriendsLeaderboardEntry,
   PlayerStats,
   MatchHistoryEntry,
+  AdminOverview,
+  TimeSeriesPoint,
+  ModeSplit,
+  TopPlayer,
+  AdminGameEntry,
+  AdminUserEntry,
+  AdminEditUserBody,
 } from '@ft-transcendence/shared-types';
 import {
   avatarDeleteResponseSchema,
@@ -20,6 +30,9 @@ import {
   publicProfileResponseSchema,
   friendsListResponseSchema,
   createGameResponseSchema,
+  availableRoomsResponseSchema,
+  achievementsResponseSchema,
+  friendsLeaderboardResponseSchema,
   statsResponseSchema,
   matchHistoryResponseSchema,
   // pendingRequestsResponseSchema,
@@ -51,6 +64,8 @@ function mapToUserProfile(response: {
     email: string;
     avatar: string | null;
     avatarUrl: string;
+    role: string;
+    language: string;
   };
 }): UserProfile {
   const profile: UserProfile = {
@@ -61,6 +76,8 @@ function mapToUserProfile(response: {
     email: response.profil.email,
     avatar: response.profil.avatar,
     avatarUrl: response.profil.avatarUrl,
+    role: response.profil.role,
+    language: response.profil.language,
   };
 
   // Runtime validation with Zod
@@ -198,6 +215,8 @@ export const api = {
       email: response.data.email,
       avatar: response.data.avatar,
       avatarUrl: response.data.avatarUrl,
+      role: (data as UserProfile).role,
+      language: response.data.language,
     };
 
     return userProfileSchema.parse(profile);
@@ -463,6 +482,33 @@ export const api = {
   },
 
   /**
+   * Get list of available public game rooms
+   */
+  getPublicRooms: async (): Promise<AvailableRoom[]> => {
+    const response = await fetchValidated(
+      `${API_BASE}/api/game/rooms`,
+      availableRoomsResponseSchema,
+      {
+        method: 'GET',
+        credentials: 'include',
+      }
+    );
+    return response.data.rooms;
+  },
+
+  /**
+   * Get friends leaderboard (current user + accepted friends), sorted by win rate
+   */
+  getFriendsLeaderboard: async (): Promise<FriendsLeaderboardEntry[]> => {
+    const response = await fetchValidated(
+      `${API_BASE}/api/stats/friends`,
+      friendsLeaderboardResponseSchema,
+      { method: 'GET', credentials: 'include' }
+    );
+    return response.data;
+  },
+
+  /**
    * Get current user's statistics
    */
   getMyStats: async (): Promise<PlayerStats> => {
@@ -516,5 +562,161 @@ export const api = {
       }
     );
     return response.data.history;
+  },
+
+  // ── Achievements endpoints ───────────────────────────────────────────────
+
+  /**
+   * Get all achievements for a user (unlocked + locked)
+   */
+  getAchievements: async (userId: number): Promise<AchievementEntry[]> => {
+    const response = await fetchValidated(
+      `${API_BASE}/api/achievements/${userId}`,
+      achievementsResponseSchema,
+      { method: 'GET', credentials: 'include' }
+    );
+    return response.data.achievements;
+  },
+
+  // ── Admin endpoints ──────────────────────────────────────────────────────
+
+  /**
+   * Get global platform overview KPIs (admin only)
+   */
+  getAdminOverview: async (): Promise<AdminOverview> => {
+    const res = await fetch(`${API_BASE}/api/admin/stats/overview`, { credentials: 'include' });
+    if (!res.ok) throw new ApiError('Failed to fetch admin overview', res.status);
+    const json = await res.json();
+    return json.data as AdminOverview;
+  },
+
+  /**
+   * Get daily game creation counts for the last N days (admin only)
+   */
+  getAdminGamesOverTime: async (days = 30): Promise<TimeSeriesPoint[]> => {
+    const res = await fetch(`${API_BASE}/api/admin/stats/games-over-time?days=${days}`, {
+      credentials: 'include',
+    });
+    if (!res.ok) throw new ApiError('Failed to fetch games over time', res.status);
+    const json = await res.json();
+    return json.data as TimeSeriesPoint[];
+  },
+
+  /**
+   * Get daily registration counts for the last N days (admin only)
+   */
+  getAdminRegistrationsOverTime: async (days = 30): Promise<TimeSeriesPoint[]> => {
+    const res = await fetch(`${API_BASE}/api/admin/stats/registrations-over-time?days=${days}`, {
+      credentials: 'include',
+    });
+    if (!res.ok) throw new ApiError('Failed to fetch registrations over time', res.status);
+    const json = await res.json();
+    return json.data as TimeSeriesPoint[];
+  },
+
+  /**
+   * Get game mode distribution (admin only)
+   */
+  getAdminModeDistribution: async (): Promise<ModeSplit[]> => {
+    const res = await fetch(`${API_BASE}/api/admin/stats/mode-distribution`, {
+      credentials: 'include',
+    });
+    if (!res.ok) throw new ApiError('Failed to fetch mode distribution', res.status);
+    const json = await res.json();
+    return json.data as ModeSplit[];
+  },
+
+  /**
+   * Get top players leaderboard (admin only)
+   */
+  getAdminTopPlayers: async (limit = 10): Promise<TopPlayer[]> => {
+    const res = await fetch(`${API_BASE}/api/admin/stats/top-players?limit=${limit}`, {
+      credentials: 'include',
+    });
+    if (!res.ok) throw new ApiError('Failed to fetch top players', res.status);
+    const json = await res.json();
+    return json.data as TopPlayer[];
+  },
+
+  /**
+   * Get paginated list of all games (admin only)
+   */
+  getAdminGames: async (
+    limit = 20,
+    offset = 0
+  ): Promise<{ data: AdminGameEntry[]; total: number }> => {
+    const res = await fetch(`${API_BASE}/api/admin/games?limit=${limit}&offset=${offset}`, {
+      credentials: 'include',
+    });
+    if (!res.ok) throw new ApiError('Failed to fetch admin games', res.status);
+    const json = await res.json();
+    return { data: json.data as AdminGameEntry[], total: json.total as number };
+  },
+
+  /**
+   * Get paginated list of all users (admin only)
+   */
+  getAdminUsers: async (
+    limit = 20,
+    offset = 0
+  ): Promise<{ data: AdminUserEntry[]; total: number }> => {
+    const res = await fetch(`${API_BASE}/api/admin/users?limit=${limit}&offset=${offset}`, {
+      credentials: 'include',
+    });
+    if (!res.ok) throw new ApiError('Failed to fetch admin users', res.status);
+    const json = await res.json();
+    return { data: json.data as AdminUserEntry[], total: json.total as number };
+  },
+
+  /**
+   * Change a user's role (admin only)
+   */
+  setAdminUserRole: async (userId: number, role: 'user' | 'admin'): Promise<void> => {
+    const csrfToken = await getOrFetchCsrfToken();
+    const res = await fetch(`${API_BASE}/api/admin/users/${userId}/role`, {
+      method: 'PUT',
+      credentials: 'include',
+      headers: {
+        'Content-Type': 'application/json',
+        ...(csrfToken && { 'X-CSRF-Token': csrfToken }),
+      },
+      body: JSON.stringify({ role }),
+    });
+    if (!res.ok) throw new ApiError('Failed to update user role', res.status);
+  },
+
+  /**
+   * Edit a user's fields (admin only)
+   */
+  editAdminUser: async (userId: number, body: AdminEditUserBody): Promise<void> => {
+    const csrfToken = await getOrFetchCsrfToken();
+    const res = await fetch(`${API_BASE}/api/admin/users/${userId}`, {
+      method: 'PUT',
+      credentials: 'include',
+      headers: {
+        'Content-Type': 'application/json',
+        ...(csrfToken && { 'X-CSRF-Token': csrfToken }),
+      },
+      body: JSON.stringify(body),
+    });
+    if (!res.ok) {
+      const json = await res.json().catch(() => ({}));
+      throw new ApiError(json.error ?? 'Failed to edit user', res.status);
+    }
+  },
+
+  /**
+   * Delete a user account (admin only)
+   */
+  deleteAdminUser: async (userId: number): Promise<void> => {
+    const csrfToken = await getOrFetchCsrfToken();
+    const res = await fetch(`${API_BASE}/api/admin/users/${userId}`, {
+      method: 'DELETE',
+      credentials: 'include',
+      headers: {
+        ...(csrfToken && { 'X-CSRF-Token': csrfToken }),
+      },
+    });
+    if (!res.ok) throw new ApiError('Failed to delete user', res.status);
   },
 };

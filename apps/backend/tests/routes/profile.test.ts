@@ -241,8 +241,10 @@ describe('Profile Routes', () => {
         lastname: 'Doe',
         username: 'testuser',
         email: 'test@example.com',
+        role: 'user',
         avatar: null,
         avatarUrl: '/avatars/default.webp',
+        language: 'en',
       });
     });
 

@@ -27,10 +27,10 @@ export function Footer({ className = '' }: { className?: string }) {
 
   return (
     <footer
-      className={`bg-gray-50 rounded-lg shadow-sm border border-gray-200 m-4 ${className}`.trim()}
+      className={`bg-game-surface rounded-lg shadow-sm border border-game-border m-4 ${className}`.trim()}
     >
       <div className="w-full mx-auto max-w-screen-xl p-4 md:flex md:items-center md:justify-between">
-        <span className="text-sm text-gray-600 sm:text-center">
+        <span className="text-sm text-game-secondary sm:text-center">
           © {currentYear}{' '}
           <Link to="/" className="hover:underline font-semibold">
             ft_transcendence™
@@ -38,7 +38,7 @@ export function Footer({ className = '' }: { className?: string }) {
           . All Rights Reserved.
         </span>
 
-        <ul className="flex flex-wrap items-center mt-3 text-sm font-medium text-gray-600 sm:mt-0">
+        <ul className="flex flex-wrap items-center mt-3 text-sm font-medium text-game-secondary sm:mt-0">
           {FOOTER_LINKS.map((link, index) => (
             <li key={link.href}>
               {link.external ? (

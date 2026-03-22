@@ -71,13 +71,13 @@ export function LoginForm() {
       />
 
       {apiError && (
-        <div className="p-3 rounded-md bg-red-50 border border-red-200 text-red-800 text-sm">
+        <div className="p-3 rounded-md bg-game-danger/10 border border-game-danger/30 text-game-danger text-sm">
           {apiError}
         </div>
       )}
 
       {successMessage && (
-        <div className="p-3 rounded-md bg-green-50 border border-green-200 text-green-800 text-sm">
+        <div className="p-3 rounded-md bg-game-success/10 border border-game-success/30 text-game-success text-sm">
           {successMessage}
         </div>
       )}

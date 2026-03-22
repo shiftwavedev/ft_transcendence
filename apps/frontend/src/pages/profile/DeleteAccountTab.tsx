@@ -63,22 +63,24 @@ export function DeleteAccountTab() {
 
   return (
     <Card className="w-full">
-      <h2 className="text-xl font-semibold mb-4 text-red-600">
+      <h2 className="text-xl font-semibold mb-4 text-game-danger">
         {t('pages.profil.tabs.deleteAccount')}
       </h2>
       <form onSubmit={handleSubmit} className="flex flex-col space-y-4">
         {message && (
           <div
-            className={`p-3 rounded ${message.isError ? 'bg-red-50 text-red-800 border border-red-200' : 'bg-green-50 text-green-800 border border-green-200'}`}
+            className={`p-3 rounded ${message.isError ? 'bg-game-danger/10 text-game-danger border border-game-danger/30' : 'bg-game-success/10 text-game-success border border-game-success/30'}`}
           >
             {message.text}
           </div>
         )}
-        <div className="mb-4 p-4 bg-red-50 border border-red-200 rounded-lg">
-          <p className="text-red-800 font-semibold mb-2">
+        <div className="mb-4 p-4 bg-game-danger/10 border border-game-danger/30 rounded-lg">
+          <p className="text-game-danger font-semibold mb-2">
             {t('pages.profil.deleteAccount.warning')}
           </p>
-          <p className="text-sm text-red-700">{t('pages.profil.deleteAccount.warningDesc')}</p>
+          <p className="text-sm text-game-danger/80">
+            {t('pages.profil.deleteAccount.warningDesc')}
+          </p>
         </div>
         <Input
           type="password"
