@@ -76,6 +76,7 @@ export function ChangePasswordTab() {
           onChange={(e) => setFormData({ ...formData, oldPassword: e.target.value })}
           fullWidth
           error={fieldErrors.oldPassword}
+          autoComplete="current-password"
         />
         <Input
           type="password"
@@ -84,6 +85,7 @@ export function ChangePasswordTab() {
           onChange={(e) => setFormData({ ...formData, newPassword: e.target.value })}
           fullWidth
           error={fieldErrors.newPassword}
+          autoComplete="new-password"
         />
         <Input
           type="password"
@@ -92,6 +94,7 @@ export function ChangePasswordTab() {
           onChange={(e) => setFormData({ ...formData, newPasswordConfirm: e.target.value })}
           fullWidth
           error={fieldErrors.newPasswordConfirm}
+          autoComplete="new-password"
         />
         <Button
           type="submit"

@@ -105,6 +105,7 @@ export function PersonalInformationTab({ user }: { user: UserProfile }) {
             onChange={(e) => setFormData({ ...formData, firstname: e.target.value })}
             fullWidth
             error={fieldErrors.firstname}
+            autoComplete="given-name"
           />
           <Input
             type="text"
@@ -113,6 +114,7 @@ export function PersonalInformationTab({ user }: { user: UserProfile }) {
             onChange={(e) => setFormData({ ...formData, lastname: e.target.value })}
             fullWidth
             error={fieldErrors.lastname}
+            autoComplete="family-name"
           />
           <Input
             type="text"
@@ -121,6 +123,7 @@ export function PersonalInformationTab({ user }: { user: UserProfile }) {
             onChange={(e) => setFormData({ ...formData, username: e.target.value })}
             fullWidth
             error={fieldErrors.username}
+            autoComplete="username"
           />
           <Input
             type="email"
@@ -129,6 +132,7 @@ export function PersonalInformationTab({ user }: { user: UserProfile }) {
             onChange={(e) => setFormData({ ...formData, email: e.target.value })}
             fullWidth
             error={fieldErrors.email}
+            autoComplete="email"
           />
 
           {/* Language selector */}
