@@ -23,7 +23,7 @@
     "apexcharts": "3.46.0",
     "react": "19.2.3",
     "react-apexcharts": "1.4.1",
-    "react-dom": "19.2.3",
+    "react-dom": "19.2.4",
     "react-router-dom": "7.13.0",
     "zod": "catalog:"
   },
