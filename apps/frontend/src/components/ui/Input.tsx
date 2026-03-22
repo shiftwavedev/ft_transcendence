@@ -29,6 +29,7 @@ export function Input({
   ...props
 }: InputProps) {
   const inputId = id || label?.toLowerCase().replace(/\s+/g, '-');
+  const errorId = `${inputId}-error`;
   const widthClass = fullWidth ? 'w-full' : '';
 
   const inputClasses = `
@@ -48,8 +49,18 @@ export function Input({
           {label}
         </label>
       )}
-      <input id={inputId} className={inputClasses} {...props} />
-      {error && <p className="mt-1 text-sm text-game-danger">{error}</p>}
+      <input
+        id={inputId}
+        className={inputClasses}
+        aria-invalid={!!error}
+        aria-describedby={error ? errorId : undefined}
+        {...props}
+      />
+      {error && (
+        <p id={errorId} className="mt-1 text-sm text-game-danger">
+          {error}
+        </p>
+      )}
     </div>
   );
 }

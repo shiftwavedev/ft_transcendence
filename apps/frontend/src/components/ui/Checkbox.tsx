@@ -20,6 +20,7 @@ interface CheckboxProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'typ
  */
 export function Checkbox({ label, error, className = '', id, ...props }: CheckboxProps) {
   const checkboxId = id || label.toLowerCase().replace(/\s+/g, '-');
+  const errorId = `${checkboxId}-error`;
 
   return (
     <div>
@@ -34,13 +35,19 @@ export function Checkbox({ label, error, className = '', id, ...props }: Checkbo
             ${error ? 'border-game-danger' : ''}
             ${className}
           `.trim()}
+          aria-invalid={!!error}
+          aria-describedby={error ? errorId : undefined}
           {...props}
         />
         <label htmlFor={checkboxId} className="ml-2 text-sm text-game-primary cursor-pointer">
           {label}
         </label>
       </div>
-      {error && <p className="mt-1 text-sm text-game-danger">{error}</p>}
+      {error && (
+        <p id={errorId} className="mt-1 text-sm text-game-danger">
+          {error}
+        </p>
+      )}
     </div>
   );
 }
