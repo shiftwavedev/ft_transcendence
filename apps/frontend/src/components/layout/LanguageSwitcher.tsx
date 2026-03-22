@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 
 import type { Language } from '../../contexts/LanguageContext';
+import { useClickOutside } from '../../hooks/useClickOutside';
 import { useTranslation } from '../../hooks/useTranslation';
 
 interface LanguageOption {
@@ -22,21 +23,7 @@ export function LanguageSwitcher({ className = '' }: { className?: string }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const { language, setLanguage } = useTranslation();
 
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
-        setIsOpen(false);
-      }
-    };
-
-    if (isOpen) {
-      document.addEventListener('mousedown', handleClickOutside);
-    }
-
-    return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
-    };
-  }, [isOpen]);
+  useClickOutside(containerRef, () => setIsOpen(false), isOpen);
 
   const handleLanguageChange = (lang: Language) => {
     setLanguage(lang);
