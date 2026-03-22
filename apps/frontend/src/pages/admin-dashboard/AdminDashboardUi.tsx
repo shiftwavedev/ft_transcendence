@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { Card } from '../../components/ui/Card';
 
 interface KpiCardProps {
-  label: string;
+  label: ReactNode;
   value: number | string;
   sub?: string;
 }
