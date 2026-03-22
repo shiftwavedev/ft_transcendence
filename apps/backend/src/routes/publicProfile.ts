@@ -17,6 +17,7 @@ export async function registerPublicProfileRoutes(fastify: FastifyInstance): Pro
         response: {
           200: publicProfileResponseSchema,
           401: errorResponseSchema,
+          404: errorResponseSchema,
           500: errorResponseSchema,
         },
       },
@@ -38,23 +39,11 @@ export async function registerPublicProfileRoutes(fastify: FastifyInstance): Pro
         });
 
         if (!profil) {
-          return reply.code(500).send({
-            statusCode: 500,
+          return reply.code(404).send({
+            statusCode: 404,
             error: 'User not found',
           });
         }
-
-        console.log(
-          `PROFIL:
-          {
-            firstname: ${profil.firstname},
-            lastname: ${profil.lastname},
-            username: ${profil.username},
-            email: ${profil.email} ?? '',
-            avatar: ${profil.avatar},
-            avatarUrl: getAvatarUrl(profil.avatar),
-          }`
-        );
 
         return reply.send({
           statusCode: 200,
