@@ -197,6 +197,7 @@ export const fr = {
     profil: {
       title: 'Paramètres',
       tabs: {
+        label: 'Onglets des paramètres',
         personalInformation: 'Informations',
         changePassword: 'Mot de passe',
         deleteAccount: 'Supprimer',

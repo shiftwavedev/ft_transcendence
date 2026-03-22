@@ -197,6 +197,7 @@ export const en = {
     profil: {
       title: 'Settings',
       tabs: {
+        label: 'Settings tabs',
         personalInformation: 'Personal Information',
         changePassword: 'Change Password',
         deleteAccount: 'Delete Account',

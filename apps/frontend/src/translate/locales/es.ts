@@ -197,6 +197,7 @@ export const es = {
     profil: {
       title: 'Ajustes',
       tabs: {
+        label: 'Pestañas de configuración',
         personalInformation: 'Información',
         changePassword: 'Contraseña',
         deleteAccount: 'Eliminar',
