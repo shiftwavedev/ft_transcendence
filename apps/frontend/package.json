@@ -18,7 +18,7 @@
     "@fontsource/jetbrains-mono": "5.2.8",
     "@fontsource/orbitron": "5.2.8",
     "@ft-transcendence/shared-types": "workspace:*",
-    "@mui/material": "7.3.7",
+    "@mui/material": "7.3.8",
     "@tanstack/react-query": "catalog:",
     "apexcharts": "3.46.0",
     "react": "19.2.3",
