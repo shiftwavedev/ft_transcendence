@@ -215,36 +215,38 @@ export function GameCanvas({ mode, gameState, onCellClick }: GameCanvasProps) {
             gridTemplateRows: `repeat(${gridSize}, 1fr)`,
           }}
         >
-          {gameState.board.flatMap((row, r) =>
-            row.map((cell, c) => (
-              <button
-                key={`${r}-${c}`}
-                data-cell={`${r}-${c}`}
-                role="gridcell"
-                type="button"
-                tabIndex={focusedCell[0] === r && focusedCell[1] === c ? 0 : -1}
-                onClick={onCellClick && !cell ? () => onCellClick(r, c) : undefined}
-                onFocus={() => setFocusedCell([r, c])}
-                onKeyDown={(e) => handleCellKeyDown(e, r, c)}
-                disabled={!!cell || !onCellClick}
-                aria-rowindex={r + 1}
-                aria-colindex={c + 1}
-                aria-label={
-                  cell
-                    ? (t('pages.game.cellOccupied', {
-                        symbol: cell,
-                        row: String(r + 1),
-                        col: String(c + 1),
-                      }) as string)
-                    : (t('pages.game.emptyCell', {
-                        row: String(r + 1),
-                        col: String(c + 1),
-                      }) as string)
-                }
-                className="bg-transparent focus:outline-none focus-visible:ring-2 focus-visible:ring-game-accent focus-visible:ring-inset disabled:cursor-default"
-              />
-            ))
-          )}
+          {gameState.board.map((row, r) => (
+            <div key={r} role="row" style={{ display: 'contents' }}>
+              {row.map((cell, c) => (
+                <button
+                  key={`${r}-${c}`}
+                  data-cell={`${r}-${c}`}
+                  role="gridcell"
+                  type="button"
+                  tabIndex={focusedCell[0] === r && focusedCell[1] === c ? 0 : -1}
+                  onClick={onCellClick && !cell ? () => onCellClick(r, c) : undefined}
+                  onFocus={() => setFocusedCell([r, c])}
+                  onKeyDown={(e) => handleCellKeyDown(e, r, c)}
+                  disabled={!!cell || !onCellClick}
+                  aria-rowindex={r + 1}
+                  aria-colindex={c + 1}
+                  aria-label={
+                    cell
+                      ? (t('pages.game.cellOccupied', {
+                          symbol: cell,
+                          row: String(r + 1),
+                          col: String(c + 1),
+                        }) as string)
+                      : (t('pages.game.emptyCell', {
+                          row: String(r + 1),
+                          col: String(c + 1),
+                        }) as string)
+                  }
+                  className="bg-transparent focus:outline-none focus-visible:ring-2 focus-visible:ring-game-accent focus-visible:ring-inset disabled:cursor-default"
+                />
+              ))}
+            </div>
+          ))}
         </div>
       )}
     </div>

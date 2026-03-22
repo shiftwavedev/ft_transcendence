@@ -66,9 +66,9 @@ export function GameSelectionModal({ open, userName, onClose }: GameSelectionMod
       aria-describedby="modal-modal-description"
     >
       <Box className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-11/12 max-w-125 bg-game-surface rounded-xl shadow-2xl p-6 border border-game-border outline-none">
-        <h3 className="text-xl font-bold font-display text-game-primary mb-6 text-center">
+        <h2 className="text-xl font-bold font-display text-game-primary mb-6 text-center">
           {t('pages.home.gameSelection.title')}
-        </h3>
+        </h2>
 
         <form
           className="space-y-6"

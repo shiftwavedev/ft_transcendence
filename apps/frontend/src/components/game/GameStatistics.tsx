@@ -49,9 +49,9 @@ export function GameStatistics({ gameState }: GameStatisticsProps) {
   return (
     <div className="w-full xl:w-72 flex flex-col gap-6">
       <div className="bg-game-surface p-6 rounded-xl shadow-sm border border-game-border">
-        <h3 className="text-xl font-bold mb-6 text-game-primary border-b border-game-border pb-4">
+        <h2 className="text-xl font-bold mb-6 text-game-primary border-b border-game-border pb-4">
           {t('pages.game.statistics.title')}
-        </h3>
+        </h2>
 
         <div className="space-y-4">
           <div className="flex justify-between items-center p-3 bg-game-elevated rounded-lg">

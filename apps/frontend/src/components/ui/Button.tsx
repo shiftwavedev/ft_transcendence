@@ -29,7 +29,7 @@ export function Button({
 
   const variantClasses = {
     primary:
-      'bg-game-accent text-game-base hover:bg-[var(--color-accent-primary-hover)] focus:ring-game-accent disabled:hover:bg-game-accent',
+      'bg-game-accent text-game-on-accent hover:bg-[var(--color-accent-primary-hover)] focus:ring-game-accent disabled:hover:bg-game-accent',
     secondary:
       'bg-game-elevated text-game-primary hover:bg-[var(--color-border)] focus:ring-game-accent disabled:hover:bg-game-elevated',
     danger:
