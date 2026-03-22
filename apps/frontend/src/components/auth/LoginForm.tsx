@@ -5,6 +5,7 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth';
 import { useTranslation } from '../../hooks/useTranslation';
 import { DevUserSelector } from '../dev/DevUserSelector';
+import { Alert } from '../ui/Alert';
 import { Button } from '../ui/Button';
 import { Input } from '../ui/Input';
 
@@ -70,17 +71,8 @@ export function LoginForm() {
         disabled={isLoggingIn}
       />
 
-      {apiError && (
-        <div className="p-3 rounded-md bg-game-danger/10 border border-game-danger/30 text-game-danger text-sm">
-          {apiError}
-        </div>
-      )}
-
-      {successMessage && (
-        <div className="p-3 rounded-md bg-game-success/10 border border-game-success/30 text-game-success text-sm">
-          {successMessage}
-        </div>
-      )}
+      {apiError && <Alert variant="error">{apiError}</Alert>}
+      {successMessage && <Alert variant="success">{successMessage}</Alert>}
 
       <Input
         label={t('pages.login.usernameLabel') as string}

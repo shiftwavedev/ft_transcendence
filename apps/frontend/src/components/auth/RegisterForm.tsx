@@ -6,6 +6,7 @@ import type { Language } from '../../contexts/LanguageContext';
 import { useAuth } from '../../hooks/useAuth';
 import { useTranslation } from '../../hooks/useTranslation';
 import { DevUserSelector } from '../dev/DevUserSelector';
+import { Alert } from '../ui/Alert';
 import { Button } from '../ui/Button';
 import { Checkbox } from '../ui/Checkbox';
 import { Input } from '../ui/Input';
@@ -90,17 +91,8 @@ export function RegisterForm() {
         disabled={isRegistering}
       />
 
-      {apiError && (
-        <div className="p-3 rounded-md bg-game-danger/10 border border-game-danger/30 text-game-danger text-sm">
-          {apiError}
-        </div>
-      )}
-
-      {successMessage && (
-        <div className="p-3 rounded-md bg-game-success/10 border border-game-success/30 text-game-success text-sm">
-          {successMessage}
-        </div>
-      )}
+      {apiError && <Alert variant="error">{apiError}</Alert>}
+      {successMessage && <Alert variant="success">{successMessage}</Alert>}
 
       <div className="grid grid-cols-2 gap-4">
         <Input

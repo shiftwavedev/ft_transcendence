@@ -9,6 +9,7 @@ import { useTranslation } from '../../hooks/useTranslation';
 import { api } from '../../lib/api';
 import { ApiError } from '../../lib/apiError';
 import { queryClient } from '../../lib/queryClient';
+import { Alert } from '../ui/Alert';
 import { Button } from '../ui/Button';
 
 interface GameSelectionModalProps {
@@ -163,11 +164,7 @@ export function GameSelectionModal({ open, userName, onClose }: GameSelectionMod
             />
           </div>
 
-          {errorMessage && (
-            <div className="bg-game-danger/10 border border-game-danger/30 rounded-lg p-3">
-              <p className="text-sm text-game-danger">{errorMessage}</p>
-            </div>
-          )}
+          {errorMessage && <Alert>{errorMessage}</Alert>}
 
           <div className="pt-4 flex justify-end">
             <Button
