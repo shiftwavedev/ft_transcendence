@@ -304,7 +304,7 @@ describe('GameRoom', () => {
 
       const gamePlayers = await app.prisma.gamePlayers.findMany({
         where: { gameId: game.id },
-        orderBy: { joinedAtMs: 'asc' },
+        orderBy: { id: 'asc' },
       });
 
       expect(gamePlayers).toHaveLength(2);
