@@ -340,6 +340,8 @@ export const en = {
     connecting: 'Connecting...',
     disconnected: 'Disconnected',
     error: 'Connection error',
+    close: 'Close chat',
+    inputLabel: 'Message',
   },
   common: {
     error: 'Error: {message}',
