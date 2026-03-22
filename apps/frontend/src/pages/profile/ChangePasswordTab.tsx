@@ -6,6 +6,7 @@ import { Alert } from '../../components/ui/Alert';
 import { Button } from '../../components/ui/Button.tsx';
 import { Card } from '../../components/ui/Card.tsx';
 import { Input } from '../../components/ui/Input.tsx';
+import { useFormMessage } from '../../hooks/useFormMessage';
 import { useTranslation } from '../../hooks/useTranslation';
 import { api } from '../../lib/api';
 import { ApiError } from '../../lib/apiError';
@@ -21,39 +22,36 @@ export function ChangePasswordTab() {
     newPassword: '',
     newPasswordConfirm: '',
   });
-  const [message, setMessage] = useState<{ text: string; isError: boolean } | null>(null);
+  const { message, setSuccess, setError, clear } = useFormMessage();
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
 
   const changePasswordMutation = useMutation({
     mutationFn: api.changePassword,
     onSuccess: () => {
       setFormData({ oldPassword: '', newPassword: '', newPasswordConfirm: '' });
-      setMessage({
-        text: t('pages.profil.changePassword.success') as string,
-        isError: false,
-      });
+      setSuccess(t('pages.profil.changePassword.success') as string);
       setFieldErrors({});
     },
     onError: (error: Error) => {
       if (error instanceof ApiError && error.fieldErrors) {
         setFieldErrors(error.fieldErrors);
-        setMessage({ text: 'Please fix the errors below', isError: true });
+        setError('Please fix the errors below');
       } else {
-        setMessage({ text: error.message || 'Failed to change password', isError: true });
+        setError(error.message || 'Failed to change password');
       }
     },
   });
 
   const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    setMessage(null);
+    clear();
     setFieldErrors({});
 
     // Validate with Zod schema (includes password match validation)
     const validation = changePasswordSchema.safeParse(formData);
     if (!validation.success) {
       setFieldErrors(zodErrorsToFieldErrors(validation.error));
-      setMessage({ text: 'Please fix the errors below', isError: true });
+      setError('Please fix the errors below');
       return;
     }
 

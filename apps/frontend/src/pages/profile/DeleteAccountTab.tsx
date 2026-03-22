@@ -2,10 +2,12 @@ import { deleteAccountSchema } from '@ft-transcendence/shared-types';
 import { useMutation } from '@tanstack/react-query';
 import { type FormEvent, useState } from 'react';
 
+import { Alert } from '../../components/ui/Alert';
 import { Button } from '../../components/ui/Button.tsx';
 import { Card } from '../../components/ui/Card.tsx';
 import { Input } from '../../components/ui/Input.tsx';
 import { useAuth } from '../../hooks/useAuth';
+import { useFormMessage } from '../../hooks/useFormMessage';
 import { useTranslation } from '../../hooks/useTranslation';
 import { api } from '../../lib/api';
 import { ApiError } from '../../lib/apiError';
@@ -17,14 +19,14 @@ import { zodErrorsToFieldErrors } from '../../lib/validation';
 export function DeleteAccountTab() {
   const { t } = useTranslation();
   const [password, setPassword] = useState('');
-  const [message, setMessage] = useState<{ text: string; isError: boolean } | null>(null);
+  const { message, setSuccess, setError, clear } = useFormMessage();
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const { logout } = useAuth();
 
   const deleteAccountMutation = useMutation({
     mutationFn: api.deleteAccount,
     onSuccess: () => {
-      setMessage({ text: 'Account deleted successfully. Redirecting...', isError: false });
+      setSuccess('Account deleted successfully. Redirecting...');
       setTimeout(() => {
         logout();
       }, 1500);
@@ -32,23 +34,23 @@ export function DeleteAccountTab() {
     onError: (error: Error) => {
       if (error instanceof ApiError && error.fieldErrors) {
         setFieldErrors(error.fieldErrors);
-        setMessage({ text: 'Please fix the errors below', isError: true });
+        setError('Please fix the errors below');
       } else {
-        setMessage({ text: error.message || 'Failed to delete account', isError: true });
+        setError(error.message || 'Failed to delete account');
       }
     },
   });
 
   const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    setMessage(null);
+    clear();
     setFieldErrors({});
 
     // Validate with Zod schema
     const validation = deleteAccountSchema.safeParse({ password });
     if (!validation.success) {
       setFieldErrors(zodErrorsToFieldErrors(validation.error));
-      setMessage({ text: 'Please fix the errors below', isError: true });
+      setError('Please fix the errors below');
       return;
     }
 
@@ -68,11 +70,9 @@ export function DeleteAccountTab() {
       </h2>
       <form onSubmit={handleSubmit} className="flex flex-col space-y-4">
         {message && (
-          <div
-            className={`p-3 rounded ${message.isError ? 'bg-game-danger/10 text-game-danger border border-game-danger/30' : 'bg-game-success/10 text-game-success border border-game-success/30'}`}
-          >
+          <Alert variant={message.isError ? 'error' : 'success'} className="mb-2">
             {message.text}
-          </div>
+          </Alert>
         )}
         <div className="mb-4 p-4 bg-game-danger/10 border border-game-danger/30 rounded-lg">
           <p className="text-game-danger font-semibold mb-2">

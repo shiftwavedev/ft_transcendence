@@ -8,6 +8,7 @@ import { Button } from '../../components/ui/Button.tsx';
 import { Card } from '../../components/ui/Card.tsx';
 import { Input } from '../../components/ui/Input.tsx';
 import type { Language } from '../../contexts/LanguageContext';
+import { useFormMessage } from '../../hooks/useFormMessage';
 import { useTranslation } from '../../hooks/useTranslation';
 import { api } from '../../lib/api';
 import { ApiError } from '../../lib/apiError';
@@ -32,7 +33,7 @@ export function PersonalInformationTab({ user }: { user: UserProfile }) {
     email: user?.email || '',
     language: (user?.language || 'en') as Language,
   });
-  const [message, setMessage] = useState<{ text: string; isError: boolean } | null>(null);
+  const { message, setSuccess, setError, clear } = useFormMessage();
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
 
   const updateProfileMutation = useMutation({
@@ -46,25 +47,22 @@ export function PersonalInformationTab({ user }: { user: UserProfile }) {
         email: userData.email,
         language: (userData.language || 'en') as Language,
       });
-      setMessage({
-        text: t('pages.profil.personalInformation.success') as string,
-        isError: false,
-      });
+      setSuccess(t('pages.profil.personalInformation.success') as string);
       setFieldErrors({});
     },
     onError: (error: Error) => {
       if (error instanceof ApiError && error.fieldErrors) {
         setFieldErrors(error.fieldErrors);
-        setMessage({ text: 'Please fix the errors below', isError: true });
+        setError('Please fix the errors below');
       } else {
-        setMessage({ text: error.message || 'Failed to update profile', isError: true });
+        setError(error.message || 'Failed to update profile');
       }
     },
   });
 
   const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    setMessage(null);
+    clear();
     setFieldErrors({});
 
     const changes: Partial<typeof formData> = {};
@@ -75,7 +73,7 @@ export function PersonalInformationTab({ user }: { user: UserProfile }) {
     if (formData.language !== (user?.language || 'en')) changes.language = formData.language;
 
     if (Object.keys(changes).length === 0) {
-      setMessage({ text: 'No changes to save', isError: true });
+      setError('No changes to save');
       return;
     }
 
@@ -83,7 +81,7 @@ export function PersonalInformationTab({ user }: { user: UserProfile }) {
     const validation = editProfileSchema.safeParse(changes);
     if (!validation.success) {
       setFieldErrors(zodErrorsToFieldErrors(validation.error));
-      setMessage({ text: 'Please fix the errors below', isError: true });
+      setError('Please fix the errors below');
       return;
     }
 

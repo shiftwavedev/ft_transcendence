@@ -1,8 +1,9 @@
 import { useMutation } from '@tanstack/react-query';
-import { useState } from 'react';
 
+import { Alert } from '../../components/ui/Alert';
 import { Button } from '../../components/ui/Button.tsx';
 import { Card } from '../../components/ui/Card.tsx';
+import { useFormMessage } from '../../hooks/useFormMessage';
 import { useTranslation } from '../../hooks/useTranslation';
 import { api } from '../../lib/api';
 
@@ -11,7 +12,7 @@ import { api } from '../../lib/api';
  */
 export function DataExportTab() {
   const { t } = useTranslation();
-  const [message, setMessage] = useState<{ text: string; isError: boolean } | null>(null);
+  const { message, setSuccess, setError } = useFormMessage();
 
   const exportMutation = useMutation({
     mutationFn: api.exportUserData,
@@ -27,24 +28,19 @@ export function DataExportTab() {
       link.click();
       document.body.removeChild(link);
       URL.revokeObjectURL(url);
-      setMessage({
-        text: t('pages.profil.dataExport.exportSuccess') as string,
-        isError: false,
-      });
+      setSuccess(t('pages.profil.dataExport.exportSuccess') as string);
     },
     onError: (error: Error) => {
-      setMessage({ text: error.message || 'Failed to export data', isError: true });
+      setError(error.message || 'Failed to export data');
     },
   });
 
   return (
     <Card className="w-full">
       {message && (
-        <div
-          className={`mb-4 p-3 rounded ${message.isError ? 'bg-game-danger/10 text-game-danger border border-game-danger/30' : 'bg-game-success/10 text-game-success border border-game-success/30'}`}
-        >
+        <Alert variant={message.isError ? 'error' : 'success'} className="mb-4">
           {message.text}
-        </div>
+        </Alert>
       )}
       <h2 className="text-xl font-semibold mb-2">{t('pages.profil.dataExport.title')}</h2>
       <p className="text-sm text-game-secondary mb-6">{t('pages.profil.dataExport.description')}</p>
