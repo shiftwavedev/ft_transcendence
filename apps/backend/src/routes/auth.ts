@@ -13,7 +13,7 @@ import bcrypt from 'bcrypt';
 import type { FastifyInstance, FastifyReply } from 'fastify';
 import type { ZodTypeProvider } from 'fastify-type-provider-zod';
 
-import { cookieBaseOptions } from '../utils/cookies.js';
+import { clearAuthCookies, cookieBaseOptions } from '../utils/cookies.js';
 import { sha256Hex } from '../utils/crypto.js';
 import { getBcryptSaltRounds } from '../utils/env.js';
 import { getHeaderString } from '../utils/headers.js';
@@ -315,15 +315,7 @@ export async function registerAuthRoutes(fastify: FastifyInstance): Promise<void
         fastify.log.error(error);
       }
 
-      const base = cookieBaseOptions();
-      reply.clearCookie('authToken', { ...base, signed: true });
-      reply.clearCookie('refreshToken', { ...base, signed: false });
-      reply.clearCookie('csrfToken', {
-        path: '/',
-        httpOnly: false,
-        secure: process.env.NODE_ENV === 'production',
-        sameSite: 'lax',
-      });
+      clearAuthCookies(reply);
       return reply.send({ statusCode: 200, message: 'Logged out' });
     }
   );

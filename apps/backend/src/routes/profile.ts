@@ -18,7 +18,7 @@ import bcrypt from 'bcrypt';
 import type { FastifyInstance } from 'fastify';
 import type { ZodTypeProvider } from 'fastify-type-provider-zod';
 
-import { cookieBaseOptions } from '../utils/cookies.js';
+import { clearAuthCookies } from '../utils/cookies.js';
 import { getBcryptSaltRounds } from '../utils/env.js';
 
 import { AVATARS_DIR, getAvatarUrl } from './avatar.js';
@@ -314,15 +314,7 @@ export async function registerProfileRoutes(fastify: FastifyInstance): Promise<v
           where: { id: userId },
         });
 
-        const base = cookieBaseOptions();
-        reply.clearCookie('authToken', { ...base, signed: true });
-        reply.clearCookie('refreshToken', { ...base, signed: false });
-        reply.clearCookie('csrfToken', {
-          path: '/',
-          httpOnly: false,
-          secure: process.env.NODE_ENV === 'production',
-          sameSite: 'lax',
-        });
+        clearAuthCookies(reply);
 
         return reply.send({
           statusCode: 200,
