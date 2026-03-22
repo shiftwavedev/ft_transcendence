@@ -39,9 +39,7 @@ import {
 } from '@ft-transcendence/shared-types';
 
 import { ApiError, fetchValidated } from './apiError';
-// import { settings } from 'node:cluster';
-
-const API_BASE = import.meta.env.VITE_API_BASE || '';
+import { API_BASE } from '../config';
 
 // Re-export ApiError for backward compatibility
 export { ApiError };
