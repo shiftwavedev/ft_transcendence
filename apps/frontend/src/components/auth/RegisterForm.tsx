@@ -6,6 +6,7 @@ import { LANGUAGES } from '../../constants/languages';
 import type { Language } from '../../contexts/LanguageContext';
 import { useAuth } from '../../hooks/useAuth';
 import { useTranslation } from '../../hooks/useTranslation';
+import { zodErrorsToFieldErrors } from '../../lib/validation';
 import { DevUserSelector } from '../dev/DevUserSelector';
 import { Alert } from '../ui/Alert';
 import { Button } from '../ui/Button';
@@ -46,13 +47,7 @@ export function RegisterForm() {
     const result = registerSchema.safeParse(formData);
 
     if (!result.success) {
-      const fieldErrors: Record<string, string> = {};
-      result.error.issues.forEach((issue) => {
-        if (issue.path[0]) {
-          fieldErrors[issue.path[0].toString()] = issue.message;
-        }
-      });
-      setErrors(fieldErrors);
+      setErrors(zodErrorsToFieldErrors(result.error));
       return;
     }
 
