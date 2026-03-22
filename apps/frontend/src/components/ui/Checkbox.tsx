@@ -29,7 +29,7 @@ export function Checkbox({ label, error, className = '', id, ...props }: Checkbo
           type="checkbox"
           id={checkboxId}
           className={`
-            h-4 w-4 mt-0.5 rounded border-game-border accent-[var(--color-accent-primary)]
+            h-4 w-4 mt-0.5 rounded border-game-border accent-(--color-accent-primary)
             focus:ring-2 focus:ring-game-accent focus:ring-offset-0
             disabled:cursor-not-allowed disabled:opacity-50
             ${error ? 'border-game-danger' : ''}
