@@ -190,7 +190,7 @@ export function AvatarUpload({ user }: AvatarUploadProps) {
                 : (t('pages.profil.avatar.remove') as string)}
             </Button>
           )}
-          <p className="text-sm text-gray-500">
+          <p className="text-sm text-game-muted">
             {t('pages.profil.avatar.helpText', {
               size: (AVATAR_MAX_SIZE_BYTES / 1024 / 1024).toString(),
               formats: 'JPEG, PNG, WebP, GIF',

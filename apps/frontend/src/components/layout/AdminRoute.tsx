@@ -12,7 +12,9 @@ export function AdminRoute() {
 
   if (isLoading) {
     return (
-      <div className="flex-1 flex items-center justify-center py-20 text-gray-400">Loading...</div>
+      <div className="flex-1 flex items-center justify-center py-20 text-game-secondary">
+        Loading...
+      </div>
     );
   }
 
