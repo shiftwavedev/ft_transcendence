@@ -16,15 +16,15 @@ import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { useTranslation } from '../hooks/useTranslation';
 import { api } from '../lib/api';
 import { AreaChart, ModePieChart } from './admin-dashboard/AdminDashboardCharts';
-import { GamesTable, TopPlayersTable, UsersTable } from './admin-dashboard/AdminDashboardTables';
+import {
+  GamesTable,
+  TopPlayersTable,
+  UsersTable,
+  type PaginatedResult,
+} from './admin-dashboard/AdminDashboardTables';
 import { KpiCard, Section } from './admin-dashboard/AdminDashboardUi';
 
 const PAGE_SIZE = 20;
-
-type PaginatedResult<T> = {
-  data: T[];
-  total: number;
-};
 
 export function AdminDashboardPage() {
   const { t } = useTranslation();

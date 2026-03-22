@@ -5,7 +5,7 @@ import { Card } from '../../components/ui/Card';
 
 type TranslateFn = (key: string, params?: Record<string, string>) => string | string[];
 
-interface PaginatedResult<T> {
+export interface PaginatedResult<T> {
   data: T[];
   total: number;
 }
