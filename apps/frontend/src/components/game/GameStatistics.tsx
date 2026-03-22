@@ -69,12 +69,12 @@ export function GameStatistics({ gameState }: GameStatisticsProps) {
           </div>
 
           {gameState.status === 'playing' && (
-            <div className="mt-4 p-4 rounded-lg bg-game-accent/10 border border-game-accent/20 animate-fade-in">
-              <p className="text-xs text-game-accent font-semibold uppercase tracking-wider mb-2 flex items-center gap-2">
-                <span className="w-2 h-2 rounded-full bg-game-accent animate-pulse"></span>
+            <div className="mt-4 p-4 rounded-lg bg-game-accent text-game-on-accent rounded-lg animate-fade-in">
+              <p className="text-xs font-semibold uppercase tracking-wider mb-2 flex items-center gap-2">
+                <span className="w-2 h-2 rounded-full bg-game-on-accent animate-pulse"></span>
                 {t('pages.game.statistics.liveAnalysis')}
               </p>
-              <p className="text-sm text-game-primary">
+              <p className="text-sm">
                 {t('pages.game.statistics.matchInProgress')}
                 {movesCount > 5
                   ? ` ${t('pages.game.statistics.tacticsEvolving')}`

@@ -126,7 +126,7 @@ export function UsersTable({
                   <span
                     className={`rounded-full px-2 py-0.5 text-xs font-semibold ${
                       user.role === 'admin'
-                        ? 'bg-game-accent/15 text-game-accent'
+                        ? 'bg-game-accent text-game-on-accent'
                         : 'bg-game-elevated text-game-secondary border border-game-border'
                     }`}
                   >
@@ -304,7 +304,7 @@ function PaginationFooter({ page, total, pageSize, onPageChange }: PaginationFoo
 
 function getStatusBadgeClass(status: string): string {
   if (status === 'finished') return 'bg-game-success/15 text-game-success';
-  if (status === 'playing') return 'bg-game-accent/15 text-game-accent';
+  if (status === 'playing') return 'bg-game-accent text-game-on-accent';
   if (status === 'abandoned') return 'bg-game-danger/15 text-game-danger';
 
   return 'bg-game-elevated text-game-secondary';
