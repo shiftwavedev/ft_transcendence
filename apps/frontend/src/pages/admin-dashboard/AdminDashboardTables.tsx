@@ -22,11 +22,21 @@ export function TopPlayersTable({ players, t }: TopPlayersTableProps) {
         <table className="w-full min-w-130 text-xs sm:text-sm">
           <thead className="bg-game-elevated text-[11px] uppercase text-game-muted sm:text-xs">
             <tr>
-              <th className="px-2 py-2 text-left sm:px-4">#</th>
-              <th className="px-2 py-2 text-left sm:px-4">{t('admin.tables.player')}</th>
-              <th className="px-2 py-2 text-right sm:px-4">{t('admin.tables.played')}</th>
-              <th className="px-2 py-2 text-right sm:px-4">{t('admin.tables.won')}</th>
-              <th className="px-2 py-2 text-right sm:px-4">{t('admin.tables.winRate')}</th>
+              <th scope="col" className="px-2 py-2 text-left sm:px-4">
+                #
+              </th>
+              <th scope="col" className="px-2 py-2 text-left sm:px-4">
+                {t('admin.tables.player')}
+              </th>
+              <th scope="col" className="px-2 py-2 text-right sm:px-4">
+                {t('admin.tables.played')}
+              </th>
+              <th scope="col" className="px-2 py-2 text-right sm:px-4">
+                {t('admin.tables.won')}
+              </th>
+              <th scope="col" className="px-2 py-2 text-right sm:px-4">
+                {t('admin.tables.winRate')}
+              </th>
             </tr>
           </thead>
           <tbody>
@@ -86,12 +96,24 @@ export function UsersTable({
         <table className="w-full min-w-190 text-xs sm:text-sm">
           <thead className="bg-game-elevated text-[11px] uppercase text-game-muted sm:text-xs">
             <tr>
-              <th className="px-2 py-2 text-left sm:px-4">ID</th>
-              <th className="px-2 py-2 text-left sm:px-4">{t('admin.tables.username')}</th>
-              <th className="px-2 py-2 text-left sm:px-4">{t('admin.tables.email')}</th>
-              <th className="px-2 py-2 text-center sm:px-4">{t('admin.tables.role')}</th>
-              <th className="px-2 py-2 text-right sm:px-4">{t('admin.tables.played')}</th>
-              <th className="px-2 py-2 text-center sm:px-4">{t('admin.tables.actions')}</th>
+              <th scope="col" className="px-2 py-2 text-left sm:px-4">
+                ID
+              </th>
+              <th scope="col" className="px-2 py-2 text-left sm:px-4">
+                {t('admin.tables.username')}
+              </th>
+              <th scope="col" className="px-2 py-2 text-left sm:px-4">
+                {t('admin.tables.email')}
+              </th>
+              <th scope="col" className="px-2 py-2 text-center sm:px-4">
+                {t('admin.tables.role')}
+              </th>
+              <th scope="col" className="px-2 py-2 text-right sm:px-4">
+                {t('admin.tables.played')}
+              </th>
+              <th scope="col" className="px-2 py-2 text-center sm:px-4">
+                {t('admin.tables.actions')}
+              </th>
             </tr>
           </thead>
           <tbody>
@@ -178,13 +200,27 @@ export function GamesTable({
         <table className="w-full min-w-230 text-xs sm:text-sm">
           <thead className="bg-game-elevated text-[11px] uppercase text-game-muted sm:text-xs">
             <tr>
-              <th className="px-2 py-2 text-left sm:px-4">ID</th>
-              <th className="px-2 py-2 text-left sm:px-4">{t('admin.tables.room')}</th>
-              <th className="px-2 py-2 text-center sm:px-4">{t('admin.tables.mode')}</th>
-              <th className="px-2 py-2 text-center sm:px-4">{t('admin.tables.status')}</th>
-              <th className="px-2 py-2 text-left sm:px-4">{t('admin.tables.players')}</th>
-              <th className="px-2 py-2 text-left sm:px-4">{t('admin.tables.winner')}</th>
-              <th className="px-2 py-2 text-right sm:px-4">{t('admin.tables.createdAt')}</th>
+              <th scope="col" className="px-2 py-2 text-left sm:px-4">
+                ID
+              </th>
+              <th scope="col" className="px-2 py-2 text-left sm:px-4">
+                {t('admin.tables.room')}
+              </th>
+              <th scope="col" className="px-2 py-2 text-center sm:px-4">
+                {t('admin.tables.mode')}
+              </th>
+              <th scope="col" className="px-2 py-2 text-center sm:px-4">
+                {t('admin.tables.status')}
+              </th>
+              <th scope="col" className="px-2 py-2 text-left sm:px-4">
+                {t('admin.tables.players')}
+              </th>
+              <th scope="col" className="px-2 py-2 text-left sm:px-4">
+                {t('admin.tables.winner')}
+              </th>
+              <th scope="col" className="px-2 py-2 text-right sm:px-4">
+                {t('admin.tables.createdAt')}
+              </th>
             </tr>
           </thead>
           <tbody>

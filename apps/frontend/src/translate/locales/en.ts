@@ -418,6 +418,7 @@ export const en = {
       remove: 'Remove',
       accept: 'Accept',
       reject: 'Reject',
+      viewProfile: "View {username}'s profile",
     },
     status: {
       online: 'Online',

@@ -419,6 +419,7 @@ export const fr = {
       remove: 'Retirer',
       accept: 'Accepter',
       reject: 'Refuser',
+      viewProfile: 'Voir le profil de {username}',
     },
     status: {
       online: 'En ligne',

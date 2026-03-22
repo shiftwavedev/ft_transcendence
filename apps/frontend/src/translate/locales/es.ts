@@ -420,6 +420,7 @@ export const es = {
       remove: 'Eliminar',
       accept: 'Aceptar',
       reject: 'Rechazar',
+      viewProfile: 'Ver el perfil de {username}',
     },
     status: {
       online: 'En línea',
