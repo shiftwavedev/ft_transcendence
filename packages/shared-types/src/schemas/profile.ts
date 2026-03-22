@@ -9,6 +9,7 @@ export const editProfileSchema = z
     lastname: z.string().min(1).max(50).optional(),
     username: z.string().min(3).max(30).optional(),
     email: z.string().email().max(255).optional(),
+    language: z.enum(['en', 'fr', 'es']).optional(),
   })
   .strict();
 

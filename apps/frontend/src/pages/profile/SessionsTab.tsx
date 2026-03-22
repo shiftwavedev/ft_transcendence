@@ -58,27 +58,27 @@ export function SessionsTab() {
     <Card className="w-full">
       {message && (
         <div
-          className={`mb-4 p-3 rounded ${message.isError ? 'bg-red-50 text-red-800 border border-red-200' : 'bg-green-50 text-green-800 border border-green-200'}`}
+          className={`mb-4 p-3 rounded ${message.isError ? 'bg-game-danger/10 text-game-danger border border-game-danger/30' : 'bg-game-success/10 text-game-success border border-game-success/30'}`}
         >
           {message.text}
         </div>
       )}
       <h2 className="text-xl font-semibold mb-4">{t('pages.profil.sessions.title')}</h2>
       {isLoading ? (
-        <div className="text-center text-gray-500">{t('pages.profil.sessions.loading')}</div>
+        <div className="text-center text-game-muted">{t('pages.profil.sessions.loading')}</div>
       ) : sessions.length === 0 ? (
-        <div className="text-center text-gray-500">{t('pages.profil.sessions.noSessions')}</div>
+        <div className="text-center text-game-muted">{t('pages.profil.sessions.noSessions')}</div>
       ) : (
         <div className="space-y-3">
           {sessions.map((session) => (
             <div
               key={session.jti}
-              className={`p-4 border border-gray-200 rounded-lg ${session.isCurrent ? 'bg-blue-50' : 'bg-white'}`}
+              className={`p-4 border border-game-border rounded-lg ${session.isCurrent ? 'bg-game-elevated' : 'bg-game-surface'}`}
             >
               <div className="flex items-center justify-between mb-2">
                 <div className="flex items-center gap-2">
                   {session.isCurrent && (
-                    <span className="inline-block px-2 py-1 text-xs font-semibold rounded bg-blue-100 text-blue-800">
+                    <span className="inline-block px-2 py-1 text-xs font-semibold rounded bg-game-accent/15 text-game-accent">
                       {t('pages.profil.sessions.currentSession')}
                     </span>
                   )}
@@ -89,14 +89,14 @@ export function SessionsTab() {
                   disabled={session.isCurrent || revokeSessionMutation.isPending}
                   className={`rounded px-4 py-2 text-sm font-semibold transition-colors ${
                     session.isCurrent
-                      ? 'bg-gray-400 text-white cursor-not-allowed'
-                      : 'bg-gray-600 hover:bg-gray-700 text-white'
+                      ? 'bg-game-muted text-game-base cursor-not-allowed opacity-50'
+                      : 'bg-game-elevated text-game-primary hover:bg-game-border hover:text-game-primary border border-game-border'
                   }`}
                 >
                   {t('pages.profil.sessions.revokeSession')}
                 </button>
               </div>
-              <div className="text-sm text-gray-600 space-y-1">
+              <div className="text-sm text-game-secondary space-y-1">
                 <div>
                   <strong>{t('pages.profil.sessions.createdAt')}:</strong>{' '}
                   {formatDate(session.createdAtMs)}

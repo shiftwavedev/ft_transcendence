@@ -4,6 +4,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import type { Language } from '../../contexts/LanguageContext';
 import { useAuth } from '../../hooks/useAuth';
 import { useTranslation } from '../../hooks/useTranslation';
+import { useTheme } from '../../hooks/useTheme';
 
 interface NavLink {
   href: string;
@@ -16,7 +17,7 @@ interface MobileMenuProps {
 }
 
 const ITEM_CSS =
-  'block px-4 py-2 text-sm font-medium text-gray-600 hover:text-gray-900 hover:bg-gray-100 transition-colors border-b border-gray-200 last:border-b-0';
+  'block px-4 py-2 text-sm font-medium text-game-secondary hover:text-game-primary hover:bg-game-elevated transition-colors border-b border-game-border last:border-b-0';
 
 const LANGUAGES: { code: Language; label: string }[] = [
   { code: 'en', label: 'EN' },
@@ -32,6 +33,7 @@ export function MobileMenu({ navLinks, className = '' }: MobileMenuProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const { user, isAuthenticated, isLoading, logout, isLoggingOut } = useAuth();
   const { language, setLanguage, t } = useTranslation();
+  const { theme, toggleTheme } = useTheme();
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -65,7 +67,7 @@ export function MobileMenu({ navLinks, className = '' }: MobileMenuProps) {
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className="p-2 rounded-md text-gray-600 hover:text-gray-900 hover:bg-gray-100 transition-colors"
+        className="p-2 rounded-md text-game-secondary hover:text-game-primary hover:bg-game-elevated transition-colors"
         aria-label="Toggle menu"
         aria-expanded={isOpen}
       >
@@ -75,14 +77,14 @@ export function MobileMenu({ navLinks, className = '' }: MobileMenuProps) {
       </button>
 
       {isOpen && (
-        <div className="absolute right-4 top-full mt-2 w-48 bg-gray-50 border border-gray-200 rounded-lg shadow-sm z-50">
+        <div className="absolute right-4 top-full mt-2 w-48 bg-game-surface border border-game-border rounded-lg shadow-lg z-50">
           {navLinks.map((link) => (
             <Link key={link.href} to={link.href} onClick={closeMenu} className={ITEM_CSS}>
               {t(link.translationKey)}
             </Link>
           ))}
 
-          <div className="border-t border-gray-200">
+          <div className="border-t border-game-border">
             {isLoading ? (
               <span className={ITEM_CSS}>{t('pages.home.loading')}</span>
             ) : isAuthenticated && user ? (
@@ -119,17 +121,30 @@ export function MobileMenu({ navLinks, className = '' }: MobileMenuProps) {
             )}
           </div>
 
-          <div className="border-t border-gray-200">
+          <div className="border-t border-game-border">
             {LANGUAGES.map((lang) => (
               <button
                 key={lang.code}
                 type="button"
                 onClick={() => handleLanguageChange(lang.code)}
-                className={`w-full text-left ${ITEM_CSS} ${language === lang.code ? 'bg-blue-50 text-blue-700 font-medium' : ''}`}
+                className={`w-full text-left ${ITEM_CSS} ${language === lang.code ? 'bg-game-elevated text-game-accent font-medium' : ''}`}
               >
                 {lang.label}
               </button>
             ))}
+          </div>
+
+          <div className="border-t border-game-border">
+            <button
+              type="button"
+              onClick={() => {
+                toggleTheme();
+                closeMenu();
+              }}
+              className={`w-full text-left ${ITEM_CSS}`}
+            >
+              {theme === 'dark' ? '☀ Light mode' : '☾ Dark mode'}
+            </button>
           </div>
         </div>
       )}

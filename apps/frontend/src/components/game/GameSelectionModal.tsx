@@ -64,8 +64,8 @@ export function GameSelectionModal({ open, userName, onClose }: GameSelectionMod
       aria-labelledby="modal-modal-title"
       aria-describedby="modal-modal-description"
     >
-      <Box className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-11/12 max-w-[500px] bg-white rounded-xl shadow-2xl p-6 border border-gray-100 outline-none">
-        <h3 className="text-xl font-bold text-gray-900 mb-6 text-center">
+      <Box className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-11/12 max-w-[500px] bg-game-surface rounded-xl shadow-2xl p-6 border border-game-border outline-none">
+        <h3 className="text-xl font-bold font-display text-game-primary mb-6 text-center">
           {t('pages.home.gameSelection.title')}
         </h3>
 
@@ -77,8 +77,8 @@ export function GameSelectionModal({ open, userName, onClose }: GameSelectionMod
             onCreateGame();
           }}
         >
-          <fieldset className="border border-gray-200 rounded-lg p-4">
-            <legend className="text-sm font-semibold text-gray-700 px-2">
+          <fieldset className="border border-game-border rounded-lg p-4">
+            <legend className="text-sm font-semibold text-game-primary px-2">
               {t('pages.home.gameSelection.mode.title')}
             </legend>
             <div className="flex gap-4 mt-2">
@@ -88,10 +88,10 @@ export function GameSelectionModal({ open, userName, onClose }: GameSelectionMod
                   id="1v1"
                   name="Mode"
                   value="1v1"
-                  className="w-4 h-4 text-blue-600 border-gray-300 focus:ring-blue-500"
+                  className="w-4 h-4 accent-[var(--color-accent-primary)] border-game-border focus:ring-game-accent"
                   defaultChecked
                 />
-                <label htmlFor="1v1" className="ml-2 text-sm text-gray-700">
+                <label htmlFor="1v1" className="ml-2 text-sm text-game-primary">
                   {t('pages.home.gameSelection.mode.oneVsOne')}
                 </label>
               </div>
@@ -101,17 +101,17 @@ export function GameSelectionModal({ open, userName, onClose }: GameSelectionMod
                   id="1v1v1"
                   name="Mode"
                   value="1v1v1"
-                  className="w-4 h-4 text-blue-600 border-gray-300 focus:ring-blue-500"
+                  className="w-4 h-4 accent-[var(--color-accent-primary)] border-game-border focus:ring-game-accent"
                 />
-                <label htmlFor="1v1v1" className="ml-2 text-sm text-gray-700">
+                <label htmlFor="1v1v1" className="ml-2 text-sm text-game-primary">
                   {t('pages.home.gameSelection.mode.battleRoyale')}
                 </label>
               </div>
             </div>
           </fieldset>
 
-          <fieldset className="border border-gray-200 rounded-lg p-4">
-            <legend className="text-sm font-semibold text-gray-700 px-2">
+          <fieldset className="border border-game-border rounded-lg p-4">
+            <legend className="text-sm font-semibold text-game-primary px-2">
               {t('pages.home.gameSelection.visibility.title')}
             </legend>
             <div className="flex gap-4 mt-2">
@@ -121,9 +121,9 @@ export function GameSelectionModal({ open, userName, onClose }: GameSelectionMod
                   id="private"
                   name="Visibility"
                   value="private"
-                  className="w-4 h-4 text-blue-600 border-gray-300 focus:ring-blue-500"
+                  className="w-4 h-4 accent-[var(--color-accent-primary)] border-game-border focus:ring-game-accent"
                 />
-                <label htmlFor="private" className="ml-2 text-sm text-gray-700">
+                <label htmlFor="private" className="ml-2 text-sm text-game-primary">
                   {t('pages.home.gameSelection.visibility.private')}
                 </label>
               </div>
@@ -133,18 +133,21 @@ export function GameSelectionModal({ open, userName, onClose }: GameSelectionMod
                   id="public"
                   name="Visibility"
                   value="public"
-                  className="w-4 h-4 text-blue-600 border-gray-300 focus:ring-blue-500"
+                  className="w-4 h-4 accent-[var(--color-accent-primary)] border-game-border focus:ring-game-accent"
                   defaultChecked
                 />
-                <label htmlFor="public" className="ml-2 text-sm text-gray-700">
+                <label htmlFor="public" className="ml-2 text-sm text-game-primary">
                   {t('pages.home.gameSelection.visibility.public')}
                 </label>
               </div>
             </div>
           </fieldset>
 
-          <div className="border border-gray-200 rounded-lg p-4">
-            <label htmlFor="roomName" className="block text-sm font-semibold text-gray-700 mb-2">
+          <div className="border border-game-border rounded-lg p-4">
+            <label
+              htmlFor="roomName"
+              className="block text-sm font-semibold text-game-primary mb-2"
+            >
               {t('pages.home.gameSelection.roomName')}
             </label>
             <input
@@ -154,15 +157,15 @@ export function GameSelectionModal({ open, userName, onClose }: GameSelectionMod
               required
               minLength={1}
               maxLength={50}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full px-3 py-2 border border-game-border bg-game-elevated text-game-primary placeholder:text-game-muted rounded-md focus:outline-none focus:ring-2 focus:ring-game-accent"
               placeholder={userName}
               onChange={() => setErrorMessage(null)}
             />
           </div>
 
           {errorMessage && (
-            <div className="bg-red-50 border border-red-200 rounded-lg p-3">
-              <p className="text-sm text-red-600">{errorMessage}</p>
+            <div className="bg-game-danger/10 border border-game-danger/30 rounded-lg p-3">
+              <p className="text-sm text-game-danger">{errorMessage}</p>
             </div>
           )}
 

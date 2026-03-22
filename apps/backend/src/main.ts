@@ -20,6 +20,7 @@ import {
 
 import { prisma } from './db/prisma.js';
 import { registerStaticPlugin } from './plugins/static.js';
+import { registerAchievementsRoutes } from './routes/achievements.js';
 import { registerAdminRoutes } from './routes/admin.js';
 import { registerAuthRoutes } from './routes/auth.js';
 import { registerAvatarRoutes } from './routes/avatar.js';
@@ -130,6 +131,10 @@ const buildServer = () => {
                 error: 'Session revoked or expired',
               });
             }
+            // Fire-and-forget: update last seen timestamp
+            prisma.users
+              .update({ where: { id: accessPayload.id }, data: { lastSeenAtMs: Date.now() } })
+              .catch(() => {});
             return;
           }
         } catch {
@@ -158,6 +163,10 @@ const buildServer = () => {
           error: 'No active session',
         });
       }
+      // Fire-and-forget: update last seen timestamp
+      prisma.users
+        .update({ where: { id: accessPayload.id }, data: { lastSeenAtMs: Date.now() } })
+        .catch(() => {});
     } catch {
       return reply.code(401).send({
         statusCode: 401,
@@ -311,6 +320,7 @@ const buildServer = () => {
   fastify.register(registerGameRoutes);
   fastify.register(registerStatsRoutes);
   fastify.register(registerAdminRoutes);
+  fastify.register(registerAchievementsRoutes);
 
   if (process.env.NODE_ENV !== 'production') {
     fastify.get('/get-cookies', async (request) => {

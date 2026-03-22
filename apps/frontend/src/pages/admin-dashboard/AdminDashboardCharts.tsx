@@ -3,7 +3,15 @@ import type { ApexOptions } from 'apexcharts';
 import Chart from 'react-apexcharts';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
-const PIE_COLORS = ['#3b82f6', '#6366f1', '#f59e0b', '#10b981'];
+import { useTheme } from '../../hooks/useTheme';
+
+// Palette colors (match CSS variables)
+const ACCENT_VIOLET = '#B389F7';
+const ACCENT_AMBER = '#fbbf24';
+const MUTED_GOLD = '#CAC572';
+const MUTED_WARM = '#a09070';
+
+const PIE_COLORS = [ACCENT_VIOLET, ACCENT_AMBER, MUTED_GOLD, MUTED_WARM];
 
 interface AreaChartProps {
   data: TimeSeriesPoint[];
@@ -11,7 +19,9 @@ interface AreaChartProps {
   seriesName?: string;
 }
 
-export function AreaChart({ data, color = '#3b82f6', seriesName = 'Series' }: AreaChartProps) {
+export function AreaChart({ data, color = ACCENT_VIOLET, seriesName = 'Series' }: AreaChartProps) {
+  const { theme } = useTheme();
+  const isDark = theme === 'dark';
   const containerRef = useRef<HTMLDivElement>(null);
   const [containerWidth, setContainerWidth] = useState(0);
 
@@ -47,6 +57,9 @@ export function AreaChart({ data, color = '#3b82f6', seriesName = 'Series' }: Ar
   const tickCapacity = Math.max(2, Math.floor((viewportWidth - 24) / (isMobile ? 72 : 90)));
   const tickAmount = Math.min(Math.max(categories.length - 1, 1), tickCapacity);
 
+  const axisColor = isDark ? '#fdf6e3' : '#2a1f3d';
+  const gridColor = isDark ? '#2a2445' : '#e8e0f0';
+
   const options = useMemo<ApexOptions>(
     () => ({
       chart: {
@@ -59,17 +72,19 @@ export function AreaChart({ data, color = '#3b82f6', seriesName = 'Series' }: Ar
         redrawOnParentResize: true,
         redrawOnWindowResize: true,
         parentHeightOffset: 0,
+        background: 'transparent',
       },
       tooltip: {
         enabled: true,
         x: { show: true },
+        theme: isDark ? 'dark' : 'light',
       },
       fill: {
         type: 'gradient',
         gradient: {
-          opacityFrom: 0.45,
+          opacityFrom: 0.35,
           opacityTo: 0,
-          shade: 'light',
+          shade: 'dark',
           gradientToColors: [color],
         },
       },
@@ -80,7 +95,7 @@ export function AreaChart({ data, color = '#3b82f6', seriesName = 'Series' }: Ar
       },
       grid: {
         show: true,
-        borderColor: '#e5e7eb',
+        borderColor: gridColor,
         strokeDashArray: 4,
         padding: {
           left: isNarrowMobile ? 0 : 4,
@@ -102,7 +117,7 @@ export function AreaChart({ data, color = '#3b82f6', seriesName = 'Series' }: Ar
           hideOverlappingLabels: true,
           style: {
             fontSize: isNarrowMobile ? '9px' : '10px',
-            colors: '#9ca3af',
+            colors: axisColor,
           },
         },
         axisBorder: { show: false },
@@ -114,14 +129,14 @@ export function AreaChart({ data, color = '#3b82f6', seriesName = 'Series' }: Ar
           show: !isNarrowMobile,
           style: {
             fontSize: '10px',
-            colors: '#9ca3af',
+            colors: axisColor,
           },
         },
         min: 0,
       },
       responsive: [],
     }),
-    [categories, chartHeight, color, isMobile, isNarrowMobile, tickAmount]
+    [axisColor, categories, chartHeight, color, gridColor, isMobile, isNarrowMobile, tickAmount]
   );
 
   const series = useMemo(
@@ -148,6 +163,8 @@ interface ModePieChartProps {
 }
 
 export function ModePieChart({ data }: ModePieChartProps) {
+  const { theme } = useTheme();
+  const isDark = theme === 'dark';
   const series = useMemo(() => data.map((entry) => entry.count), [data]);
   const labels = useMemo(() => data.map((entry) => entry.mode), [data]);
   const total = data.reduce((sum, entry) => sum + entry.count, 0) || 1;
@@ -155,6 +172,8 @@ export function ModePieChart({ data }: ModePieChartProps) {
     () => labels.map((_, index) => PIE_COLORS[index % PIE_COLORS.length]),
     [labels]
   );
+  const strokeColor = isDark ? '#0f0d1a' : '#f5f3ff';
+  const legendColor = isDark ? '#fdf6e3' : '#2a1f3d';
 
   const options = useMemo<ApexOptions>(
     () => ({
@@ -164,11 +183,12 @@ export function ModePieChart({ data }: ModePieChartProps) {
         height: 320,
         fontFamily: 'Inter, sans-serif',
         toolbar: { show: false },
+        background: 'transparent',
       },
       labels,
       colors,
       stroke: {
-        colors: ['#ffffff'],
+        colors: [strokeColor],
         width: 2,
         lineCap: 'butt',
       },
@@ -194,6 +214,7 @@ export function ModePieChart({ data }: ModePieChartProps) {
         position: 'bottom',
         fontFamily: 'Inter, sans-serif',
         fontSize: '12px',
+        labels: { colors: legendColor },
         itemMargin: {
           horizontal: 8,
           vertical: 4,
@@ -223,14 +244,14 @@ export function ModePieChart({ data }: ModePieChartProps) {
         },
       ],
     }),
-    [colors, labels]
+    [colors, isDark, labels, legendColor, strokeColor]
   );
 
   return (
     <div className="w-full min-w-0">
-      <div className="mb-3 flex items-center justify-between border-b border-gray-100 pb-3">
-        <span className="text-sm text-gray-500">Total games by mode</span>
-        <span className="text-sm font-semibold text-gray-900">{total}</span>
+      <div className="mb-3 flex items-center justify-between border-b border-game-border pb-3">
+        <span className="text-sm text-game-secondary">Total games by mode</span>
+        <span className="text-sm font-semibold text-game-primary">{total}</span>
       </div>
       <div className="h-65 w-full sm:h-80">
         <Chart options={options} series={series} type="pie" height="100%" width="100%" />

@@ -1,6 +1,7 @@
 export const fr = {
   nav: {
     home: 'Accueil',
+    game: 'Jouer',
     formulaire: 'Formulaire',
     about: 'À propos',
   },
@@ -10,6 +11,7 @@ export const fr = {
     logout: 'Déconnexion',
     settings: 'Paramètres',
     myProfile: 'Profil',
+    signedInAs: 'Connecté en tant que',
   },
   pages: {
     game: {
@@ -53,6 +55,33 @@ export const fr = {
       subtitle: 'Joue au Tic-Tac-Toe',
       welcomeBack: 'Bienvenue, {username} !',
       readyToPlay: 'Prêt à jouer ?',
+      tagline: 'Joue au Tic-Tac-Toe avec tes amis',
+      features: {
+        multiplayer: { title: 'Multijoueur', desc: '1v1 ou 3 joueurs' },
+        leaderboard: { title: 'Classement', desc: 'Suis tes stats' },
+        liveChat: { title: 'Chat en direct', desc: 'Discute en jouant' },
+      },
+      dashboard: {
+        playNow: 'Jouer',
+        stats: {
+          title: 'Vos statistiques',
+          wins: 'V',
+          losses: 'D',
+          draws: 'N',
+          winRate: '% Victoires',
+          lastMatch: 'Dernier match',
+          vsOpponent: 'vs {opponent}',
+          noMatches: 'Aucun match pour le moment',
+          resultWin: 'Victoire',
+          resultLoss: 'Défaite',
+          resultDraw: 'Nul',
+        },
+        leaderboard: {
+          title: 'Classement des amis',
+          noFriends: 'Ajoutez des amis pour voir le classement',
+          you: 'vous',
+        },
+      },
       startGame: 'Commencer le jeu',
       newPlayer: 'Nouveau joueur ?',
       newPlayerDesc: 'Créez un compte pour commencer à jouer',
@@ -78,6 +107,42 @@ export const fr = {
           roomNameTaken: 'Ce nom de partie est déjà utilisé. Veuillez en choisir un autre.',
           createFailed: 'Échec de la création de la partie. Veuillez réessayer.',
         },
+      },
+    },
+    lobby: {
+      title: 'Salon de jeu',
+      subtitle: 'Créez une partie ou rejoignez un salon public',
+      create: {
+        title: 'Nouvelle partie',
+        mode: {
+          title: 'Mode de jeu',
+          oneVsOne: '1 contre 1',
+          battleRoyale: '1 contre 1 contre 1',
+        },
+        visibility: {
+          title: 'Visibilité',
+          private: 'Privé',
+          public: 'Public',
+        },
+        roomName: 'Nom du salon',
+        submit: 'Créer la partie',
+        creating: 'Création...',
+        errors: {
+          roomNameTaken: 'Ce nom de salon est déjà pris.',
+          createFailed: 'Impossible de créer le salon.',
+        },
+      },
+      rooms: {
+        title: 'Salons publics',
+        refresh: 'Actualiser',
+        join: 'Rejoindre',
+        empty: 'Aucun salon public disponible. Créez-en un !',
+        full: 'Complet',
+        players: '{current}/{max} joueurs',
+        mode1v1: '1 contre 1',
+        mode1v1v1: '1 contre 1 contre 1',
+        statusWaiting: 'En attente',
+        statusPlaying: 'En cours',
       },
     },
     login: {
@@ -113,6 +178,14 @@ export const fr = {
     about: {
       title: 'À propos',
       description: 'Jeu Tic-Tac-Toe créé par des étudiants de 42 !',
+      project: {
+        title: 'ft_transcendence',
+        body: "ft_transcendence est une application web de Tic-Tac-Toe multijoueur en temps réel, développée dans le cadre du tronc commun de l'école 42. L'objectif de ce projet est de concevoir une application web complète intégrant des parties en temps réel, une authentification sécurisée avec gestion des sessions, un système d'amis, un chat en direct, des statistiques de jeu et la prise en charge de plusieurs langues.",
+      },
+      team: {
+        title: "L'équipe",
+        subtitle: 'Ce projet a été réalisé par',
+      },
     },
     notFound: {
       title: 'Page non trouvée',
@@ -268,6 +341,7 @@ export const fr = {
     loading: 'Chargement...',
     saving: 'Enregistrement...',
     changing: 'Modification...',
+    language: 'Langue',
   },
   footer: {
     about: 'À propos',
@@ -299,6 +373,25 @@ export const fr = {
         result: 'Résultat',
       },
     },
+    achievements: {
+      title: 'Succès',
+      unlocked: 'Succès débloqué !',
+      list: {
+        first_win: { name: 'Première Victoire', description: 'Remportez votre première partie.' },
+        ten_games: { name: 'Bien Démarré', description: 'Jouez 10 parties.' },
+        fifty_games: { name: 'Vétéran', description: 'Jouez 50 parties.' },
+        streak_3: { name: 'En Feu', description: 'Atteignez une série de 3 victoires.' },
+        streak_5: { name: 'Inarrêtable', description: 'Atteignez une série de 5 victoires.' },
+        draw_5: { name: 'Maître du Match Nul', description: 'Terminez 5 parties en égalité.' },
+        first_friend: { name: 'Sociable', description: 'Ajoutez votre premier ami.' },
+        popular: { name: 'Populaire', description: 'Ayez 5 amis.' },
+        speed_demon: {
+          name: 'Démon de Vitesse',
+          description: 'Gagnez une partie en moins de 60 secondes.',
+        },
+        three_company: { name: 'À Trois', description: 'Jouez une partie en 1v1v1.' },
+      },
+    },
     emptyStates: {
       noFriends: "Vous n'avez pas encore d'amis",
       noPendingRequests: 'Aucune demande en attente',
@@ -322,6 +415,11 @@ export const fr = {
       remove: 'Retirer',
       accept: 'Accepter',
       reject: 'Refuser',
+    },
+    status: {
+      online: 'En ligne',
+      away: 'Absent',
+      offline: 'Hors ligne',
     },
   },
   admin: {
@@ -366,12 +464,29 @@ export const fr = {
       players: 'Joueurs',
       winner: 'Gagnant',
       createdAt: 'Créée le',
+      view: 'Voir le profil',
+      edit: "Modifier l'utilisateur",
+      delete: "Supprimer l'utilisateur",
       statusValues: {
         waiting: 'En attente',
         playing: 'En cours',
         finished: 'Terminée',
         abandoned: 'Abandonnée',
       },
+    },
+    modals: {
+      editTitle: "Modifier l'utilisateur",
+      deleteTitle: "Supprimer l'utilisateur",
+      deleteConfirm:
+        'Êtes-vous sûr de vouloir supprimer {username} ? Cette action est irréversible.',
+      username: "Nom d'utilisateur",
+      firstname: 'Prénom',
+      lastname: 'Nom',
+      email: 'Email',
+      role: 'Rôle',
+      cancel: 'Annuler',
+      save: 'Enregistrer',
+      delete: 'Supprimer',
     },
   },
 };

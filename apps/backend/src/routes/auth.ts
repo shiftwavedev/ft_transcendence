@@ -375,6 +375,7 @@ export async function registerAuthRoutes(fastify: FastifyInstance): Promise<void
             username: body.username,
             password: hashedPassword,
             email: body.email,
+            language: body.language ?? 'en',
             UserConsents: {
               create: {
                 consentGiven: 1,

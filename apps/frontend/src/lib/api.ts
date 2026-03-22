@@ -3,6 +3,9 @@ import type {
   UserProfile,
   CreateGame,
   CreateGameResponse,
+  AvailableRoom,
+  AchievementEntry,
+  FriendsLeaderboardEntry,
   PlayerStats,
   MatchHistoryEntry,
   AdminOverview,
@@ -11,6 +14,7 @@ import type {
   TopPlayer,
   AdminGameEntry,
   AdminUserEntry,
+  AdminEditUserBody,
 } from '@ft-transcendence/shared-types';
 import {
   avatarDeleteResponseSchema,
@@ -26,6 +30,9 @@ import {
   publicProfileResponseSchema,
   friendsListResponseSchema,
   createGameResponseSchema,
+  availableRoomsResponseSchema,
+  achievementsResponseSchema,
+  friendsLeaderboardResponseSchema,
   statsResponseSchema,
   matchHistoryResponseSchema,
   // pendingRequestsResponseSchema,
@@ -58,6 +65,7 @@ function mapToUserProfile(response: {
     avatar: string | null;
     avatarUrl: string;
     role: string;
+    language: string;
   };
 }): UserProfile {
   const profile: UserProfile = {
@@ -69,6 +77,7 @@ function mapToUserProfile(response: {
     avatar: response.profil.avatar,
     avatarUrl: response.profil.avatarUrl,
     role: response.profil.role,
+    language: response.profil.language,
   };
 
   // Runtime validation with Zod
@@ -207,6 +216,7 @@ export const api = {
       avatar: response.data.avatar,
       avatarUrl: response.data.avatarUrl,
       role: (data as UserProfile).role,
+      language: response.data.language,
     };
 
     return userProfileSchema.parse(profile);
@@ -472,6 +482,33 @@ export const api = {
   },
 
   /**
+   * Get list of available public game rooms
+   */
+  getPublicRooms: async (): Promise<AvailableRoom[]> => {
+    const response = await fetchValidated(
+      `${API_BASE}/api/game/rooms`,
+      availableRoomsResponseSchema,
+      {
+        method: 'GET',
+        credentials: 'include',
+      }
+    );
+    return response.data.rooms;
+  },
+
+  /**
+   * Get friends leaderboard (current user + accepted friends), sorted by win rate
+   */
+  getFriendsLeaderboard: async (): Promise<FriendsLeaderboardEntry[]> => {
+    const response = await fetchValidated(
+      `${API_BASE}/api/stats/friends`,
+      friendsLeaderboardResponseSchema,
+      { method: 'GET', credentials: 'include' }
+    );
+    return response.data;
+  },
+
+  /**
    * Get current user's statistics
    */
   getMyStats: async (): Promise<PlayerStats> => {
@@ -525,6 +562,20 @@ export const api = {
       }
     );
     return response.data.history;
+  },
+
+  // ── Achievements endpoints ───────────────────────────────────────────────
+
+  /**
+   * Get all achievements for a user (unlocked + locked)
+   */
+  getAchievements: async (userId: number): Promise<AchievementEntry[]> => {
+    const response = await fetchValidated(
+      `${API_BASE}/api/achievements/${userId}`,
+      achievementsResponseSchema,
+      { method: 'GET', credentials: 'include' }
+    );
+    return response.data.achievements;
   },
 
   // ── Admin endpoints ──────────────────────────────────────────────────────
@@ -632,5 +683,40 @@ export const api = {
       body: JSON.stringify({ role }),
     });
     if (!res.ok) throw new ApiError('Failed to update user role', res.status);
+  },
+
+  /**
+   * Edit a user's fields (admin only)
+   */
+  editAdminUser: async (userId: number, body: AdminEditUserBody): Promise<void> => {
+    const csrfToken = await getOrFetchCsrfToken();
+    const res = await fetch(`${API_BASE}/api/admin/users/${userId}`, {
+      method: 'PUT',
+      credentials: 'include',
+      headers: {
+        'Content-Type': 'application/json',
+        ...(csrfToken && { 'X-CSRF-Token': csrfToken }),
+      },
+      body: JSON.stringify(body),
+    });
+    if (!res.ok) {
+      const json = await res.json().catch(() => ({}));
+      throw new ApiError(json.error ?? 'Failed to edit user', res.status);
+    }
+  },
+
+  /**
+   * Delete a user account (admin only)
+   */
+  deleteAdminUser: async (userId: number): Promise<void> => {
+    const csrfToken = await getOrFetchCsrfToken();
+    const res = await fetch(`${API_BASE}/api/admin/users/${userId}`, {
+      method: 'DELETE',
+      credentials: 'include',
+      headers: {
+        ...(csrfToken && { 'X-CSRF-Token': csrfToken }),
+      },
+    });
+    if (!res.ok) throw new ApiError('Failed to delete user', res.status);
   },
 };

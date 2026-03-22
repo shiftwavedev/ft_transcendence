@@ -28,19 +28,19 @@ export function Checkbox({ label, error, className = '', id, ...props }: Checkbo
           type="checkbox"
           id={checkboxId}
           className={`
-            h-4 w-4 mt-0.5 rounded border-gray-300 text-blue-600
-            focus:ring-2 focus:ring-blue-500 focus:ring-offset-0
+            h-4 w-4 mt-0.5 rounded border-game-border accent-[var(--color-accent-primary)]
+            focus:ring-2 focus:ring-game-accent focus:ring-offset-0
             disabled:cursor-not-allowed disabled:opacity-50
-            ${error ? 'border-red-500' : ''}
+            ${error ? 'border-game-danger' : ''}
             ${className}
           `.trim()}
           {...props}
         />
-        <label htmlFor={checkboxId} className="ml-2 text-sm text-gray-700 cursor-pointer">
+        <label htmlFor={checkboxId} className="ml-2 text-sm text-game-primary cursor-pointer">
           {label}
         </label>
       </div>
-      {error && <p className="mt-1 text-sm text-red-600">{error}</p>}
+      {error && <p className="mt-1 text-sm text-game-danger">{error}</p>}
     </div>
   );
 }

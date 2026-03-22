@@ -48,14 +48,14 @@ export function LanguageSwitcher({ className = '' }: { className?: string }) {
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className="flex items-center gap-2 px-3 py-2 rounded-md bg-white border border-gray-300 text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors shadow-sm"
+        className="flex items-center gap-2 px-3 py-2 rounded-md bg-game-surface border border-game-border text-sm font-medium text-game-primary hover:bg-game-elevated transition-colors shadow-sm"
       >
         <span>{language.toUpperCase()}</span>
-        <span className="text-gray-500">▼</span>
+        <span className="text-game-muted">▼</span>
       </button>
 
       {isOpen && (
-        <div className="absolute right-0 mt-2 w-48 bg-white border border-gray-200 rounded-md shadow-lg z-50">
+        <div className="absolute right-0 mt-2 w-48 bg-game-surface border border-game-border rounded-md shadow-lg z-50">
           {LANGUAGES.map((lang, index) => (
             <button
               key={lang.code}
@@ -63,12 +63,12 @@ export function LanguageSwitcher({ className = '' }: { className?: string }) {
               onClick={() => handleLanguageChange(lang.code)}
               className={`w-full flex items-center gap-3 px-4 py-2 text-sm text-left transition-colors ${
                 language === lang.code
-                  ? 'bg-blue-50 text-blue-700 font-medium'
-                  : 'text-gray-700 hover:bg-gray-50'
+                  ? 'bg-game-elevated text-game-accent font-medium'
+                  : 'text-game-primary hover:bg-game-elevated'
               } ${index === 0 ? 'rounded-t-md' : ''} ${index === LANGUAGES.length - 1 ? 'rounded-b-md' : ''}`}
             >
               <span>{lang.label}</span>
-              {language === lang.code && <span className="ml-auto text-blue-600">✓</span>}
+              {language === lang.code && <span className="ml-auto text-game-accent">✓</span>}
             </button>
           ))}
         </div>

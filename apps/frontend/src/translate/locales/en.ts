@@ -1,6 +1,7 @@
 export const en = {
   nav: {
     home: 'Home',
+    game: 'Play',
     formulaire: 'Form',
     about: 'About',
   },
@@ -10,6 +11,7 @@ export const en = {
     logout: 'Sign out',
     settings: 'Settings',
     myProfile: 'Profile',
+    signedInAs: 'Signed in as',
   },
   pages: {
     game: {
@@ -53,6 +55,33 @@ export const en = {
       subtitle: 'Play Tic-Tac-Toe',
       welcomeBack: 'Welcome back, {username}!',
       readyToPlay: 'Ready to play?',
+      tagline: 'Play Tic-Tac-Toe with friends',
+      features: {
+        multiplayer: { title: 'Multiplayer', desc: '1v1 or 3-player' },
+        leaderboard: { title: 'Leaderboard', desc: 'Track your stats' },
+        liveChat: { title: 'Live chat', desc: 'Chat while playing' },
+      },
+      dashboard: {
+        playNow: 'Play now',
+        stats: {
+          title: 'Your stats',
+          wins: 'W',
+          losses: 'L',
+          draws: 'D',
+          winRate: 'Win%',
+          lastMatch: 'Last match',
+          vsOpponent: 'vs {opponent}',
+          noMatches: 'No matches yet',
+          resultWin: 'Win',
+          resultLoss: 'Loss',
+          resultDraw: 'Draw',
+        },
+        leaderboard: {
+          title: 'Friends leaderboard',
+          noFriends: 'Add friends to see the leaderboard',
+          you: 'you',
+        },
+      },
       startGame: 'Start game',
       newPlayer: 'New player?',
       newPlayerDesc: 'Create an account to start playing',
@@ -78,6 +107,42 @@ export const en = {
           roomNameTaken: 'This room name is already taken. Please choose another name.',
           createFailed: 'Failed to create game room. Please try again.',
         },
+      },
+    },
+    lobby: {
+      title: 'Game Lobby',
+      subtitle: 'Create a game or join a public room',
+      create: {
+        title: 'New Game',
+        mode: {
+          title: 'Game Mode',
+          oneVsOne: '1 vs 1',
+          battleRoyale: '1 vs 1 vs 1',
+        },
+        visibility: {
+          title: 'Visibility',
+          private: 'Private',
+          public: 'Public',
+        },
+        roomName: 'Room Name',
+        submit: 'Create Game',
+        creating: 'Creating...',
+        errors: {
+          roomNameTaken: 'This room name is already taken.',
+          createFailed: 'Failed to create game room.',
+        },
+      },
+      rooms: {
+        title: 'Public Rooms',
+        refresh: 'Refresh',
+        join: 'Join',
+        empty: 'No public rooms available. Create one!',
+        full: 'Full',
+        players: '{current}/{max} players',
+        mode1v1: '1 vs 1',
+        mode1v1v1: '1 vs 1 vs 1',
+        statusWaiting: 'Waiting',
+        statusPlaying: 'Playing',
       },
     },
     login: {
@@ -113,6 +178,14 @@ export const en = {
     about: {
       title: 'About',
       description: 'Tic-Tac-Toe game made by 42 students!',
+      project: {
+        title: 'ft_transcendence',
+        body: 'ft_transcendence is a real-time multiplayer Tic-Tac-Toe web application developed as part of the 42 school common core curriculum. The objective of this project is to build a fully functional web application featuring real-time gameplay, secure authentication with session management, a friends system, live chat, game statistics, and internationalization support.',
+      },
+      team: {
+        title: 'The Team',
+        subtitle: 'This project was realized by',
+      },
     },
     notFound: {
       title: 'Page Not Found',
@@ -269,6 +342,7 @@ export const en = {
     loading: 'Loading...',
     saving: 'Saving...',
     changing: 'Changing...',
+    language: 'Language',
     //    deleting: 'Deleting...', // duplicate
   },
   footer: {
@@ -301,6 +375,22 @@ export const en = {
         result: 'Result',
       },
     },
+    achievements: {
+      title: 'Achievements',
+      unlocked: 'Achievement Unlocked!',
+      list: {
+        first_win: { name: 'First Win', description: 'Win your first game.' },
+        ten_games: { name: 'Getting Started', description: 'Play 10 games.' },
+        fifty_games: { name: 'Veteran', description: 'Play 50 games.' },
+        streak_3: { name: 'On Fire', description: 'Reach a win streak of 3.' },
+        streak_5: { name: 'Unstoppable', description: 'Reach a win streak of 5.' },
+        draw_5: { name: 'Draw Master', description: 'Finish 5 games in a draw.' },
+        first_friend: { name: 'Friendly', description: 'Add your first friend.' },
+        popular: { name: 'Popular', description: 'Have 5 friends.' },
+        speed_demon: { name: 'Speed Demon', description: 'Win a game in under 60 seconds.' },
+        three_company: { name: "Three's Company", description: 'Play a 1v1v1 game.' },
+      },
+    },
     emptyStates: {
       noFriends: "You don't have any friends yet",
       noPendingRequests: 'No pending requests',
@@ -324,6 +414,11 @@ export const en = {
       remove: 'Remove',
       accept: 'Accept',
       reject: 'Reject',
+    },
+    status: {
+      online: 'Online',
+      away: 'Away',
+      offline: 'Offline',
     },
   },
   admin: {
@@ -368,12 +463,28 @@ export const en = {
       players: 'Players',
       winner: 'Winner',
       createdAt: 'Created',
+      view: 'View profile',
+      edit: 'Edit user',
+      delete: 'Delete user',
       statusValues: {
         waiting: 'Waiting',
         playing: 'Playing',
         finished: 'Finished',
         abandoned: 'Abandoned',
       },
+    },
+    modals: {
+      editTitle: 'Edit User',
+      deleteTitle: 'Delete User',
+      deleteConfirm: 'Are you sure you want to delete {username}? This action cannot be undone.',
+      username: 'Username',
+      firstname: 'First name',
+      lastname: 'Last name',
+      email: 'Email',
+      role: 'Role',
+      cancel: 'Cancel',
+      save: 'Save',
+      delete: 'Delete',
     },
   },
 };

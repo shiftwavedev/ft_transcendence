@@ -19,12 +19,15 @@ export function GameStatistics({ gameState }: GameStatisticsProps) {
 
     const startTime = gameState.createdAt || Date.now();
 
-    // Initial update
+    // Set elapsed once immediately
     setElapsed(Date.now() - startTime);
 
+    // Freeze timer when game is finished
+    if (gameState.status === 'finished') {
+      return;
+    }
+
     const interval = setInterval(() => {
-      // If game is finished, we could stop updating, but for now let's keep it live or freeze it?
-      // Let's keep it simpler: always show time since start if active or finished
       setElapsed(Date.now() - startTime);
     }, 1000);
 
@@ -45,33 +48,33 @@ export function GameStatistics({ gameState }: GameStatisticsProps) {
 
   return (
     <div className="w-full xl:w-72 flex flex-col gap-6">
-      <div className="bg-white p-6 rounded-xl shadow-sm border border-slate-100">
-        <h3 className="text-xl font-bold mb-6 text-slate-800 border-b border-slate-100 pb-4">
+      <div className="bg-game-surface p-6 rounded-xl shadow-sm border border-game-border">
+        <h3 className="text-xl font-bold mb-6 text-game-primary border-b border-game-border pb-4">
           {t('pages.game.statistics.title')}
         </h3>
 
         <div className="space-y-4">
-          <div className="flex justify-between items-center p-3 bg-slate-50 rounded-lg">
-            <span className="text-slate-500 font-medium">
+          <div className="flex justify-between items-center p-3 bg-game-elevated rounded-lg">
+            <span className="text-game-secondary font-medium">
               {t('pages.game.statistics.movesPlayed')}
             </span>
-            <span className="text-slate-800 font-bold">{movesCount}</span>
+            <span className="text-game-primary font-bold font-mono">{movesCount}</span>
           </div>
 
-          <div className="flex justify-between items-center p-3 bg-slate-50 rounded-lg">
-            <span className="text-slate-500 font-medium">
+          <div className="flex justify-between items-center p-3 bg-game-elevated rounded-lg">
+            <span className="text-game-secondary font-medium">
               {t('pages.game.statistics.timeElapsed')}
             </span>
-            <span className="text-slate-800 font-bold font-mono">{formatTime(elapsed)}</span>
+            <span className="text-game-primary font-bold font-mono">{formatTime(elapsed)}</span>
           </div>
 
           {gameState.status === 'playing' && (
-            <div className="mt-4 p-4 rounded-lg bg-indigo-50 border border-indigo-100 animate-fade-in">
-              <p className="text-xs text-indigo-600 font-semibold uppercase tracking-wider mb-2 flex items-center gap-2">
-                <span className="w-2 h-2 rounded-full bg-indigo-500 animate-pulse"></span>
+            <div className="mt-4 p-4 rounded-lg bg-game-accent/10 border border-game-accent/20 animate-fade-in">
+              <p className="text-xs text-game-accent font-semibold uppercase tracking-wider mb-2 flex items-center gap-2">
+                <span className="w-2 h-2 rounded-full bg-game-accent animate-pulse"></span>
                 {t('pages.game.statistics.liveAnalysis')}
               </p>
-              <p className="text-sm text-indigo-800">
+              <p className="text-sm text-game-primary">
                 {t('pages.game.statistics.matchInProgress')}
                 {movesCount > 5
                   ? ` ${t('pages.game.statistics.tacticsEvolving')}`
@@ -81,11 +84,11 @@ export function GameStatistics({ gameState }: GameStatisticsProps) {
           )}
 
           {gameState.status === 'finished' && (
-            <div className="mt-4 p-4 rounded-lg bg-emerald-50 border border-emerald-100">
-              <p className="text-xs text-emerald-600 font-semibold uppercase tracking-wider mb-2">
+            <div className="mt-4 p-4 rounded-lg bg-game-success/10 border border-game-success/20">
+              <p className="text-xs text-game-success font-semibold uppercase tracking-wider mb-2">
                 {t('pages.game.statistics.matchComplete')}
               </p>
-              <p className="text-sm text-emerald-800">
+              <p className="text-sm text-game-primary">
                 {t('pages.game.statistics.finalDuration', { time: formatTime(elapsed) })}
               </p>
             </div>

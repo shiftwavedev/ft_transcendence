@@ -5,9 +5,12 @@ import { userProfileSchema } from '../types/index.js';
 /**
  * Friend item schema (extends userProfileSchema with optional fields)
  */
-const friendItemSchema = userProfileSchema.extend({
+export const friendItemSchema = userProfileSchema.extend({
   createdAtMs: z.number().optional(),
+  lastSeenAtMs: z.number().nullable().optional(),
 });
+
+export type FriendItem = z.infer<typeof friendItemSchema>;
 
 /**
  * Friends list response schema

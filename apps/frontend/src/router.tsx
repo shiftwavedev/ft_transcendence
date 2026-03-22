@@ -3,6 +3,7 @@ import { createBrowserRouter, RouterProvider } from 'react-router-dom';
 import { AdminRoute, ProtectedRoute, RootLayout } from './components/layout';
 import { AboutPage } from './pages/AboutPage';
 import { AdminDashboardPage } from './pages/AdminDashboardPage';
+import { GameLobbyPage } from './pages/GameLobbyPage';
 import { GamePage } from './pages/GamePage';
 import { HomePage } from './pages/HomePage.tsx';
 import { LoginPage } from './pages/LoginPage';
@@ -33,8 +34,18 @@ export const router = createBrowserRouter([
         element: <RegisterPage />,
       },
       {
-        path: 'game/:roomId',
-        element: <GamePage />,
+        path: 'game',
+        element: <ProtectedRoute />,
+        children: [
+          {
+            index: true,
+            element: <GameLobbyPage />,
+          },
+          {
+            path: ':roomId',
+            element: <GamePage />,
+          },
+        ],
       },
       {
         path: 'about',

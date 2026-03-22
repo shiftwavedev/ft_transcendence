@@ -15,6 +15,8 @@ model Users {
   email                String            @unique(map: "sqlite_autoindex_Users_2")
   avatar               String?           // Filename like "123.webp", null = use default
   role                 String            @default("user") // 'user' | 'admin'
+  language             String            @default("en")  // 'en' | 'fr' | 'es'
+  lastSeenAtMs         Int?              // Last authenticated request timestamp (ms)
   RefreshSessions      RefreshSessions[]
   UserConsents         UserConsents[]
   FriendshipsRequested Friendships[]     @relation("Requester")
@@ -24,6 +26,7 @@ model Users {
   GamePlayers          GamePlayers[]
   GameMoves            GameMoves[]
   PlayerStats          PlayerStats?
+  UserAchievements     UserAchievements[]
 }
 
 model RefreshSessions {
@@ -143,6 +146,19 @@ model GameMoves {
 
   @@unique([gameId, moveNumber])
   @@index([gameId])
+}
+
+// UserAchievements table: tracks unlocked achievements per user
+model UserAchievements {
+  id             Int    @id @default(autoincrement())
+  userId         Int
+  achievementKey String
+  unlockedAtMs   Int
+
+  user Users @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([userId, achievementKey])
+  @@index([userId])
 }
 
 // PlayerStats table: tracks player statistics

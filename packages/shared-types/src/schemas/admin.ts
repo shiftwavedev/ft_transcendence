@@ -87,3 +87,36 @@ export const adminUserEntrySchema = z.object({
 });
 
 export type AdminUserEntry = z.infer<typeof adminUserEntrySchema>;
+
+/**
+ * Body for editing a user (admin)
+ */
+export const adminEditUserBodySchema = z.object({
+  username: z.string().min(3).max(20).optional(),
+  email: z.string().email().optional(),
+  firstname: z.string().min(1).max(50).optional(),
+  lastname: z.string().min(1).max(50).optional(),
+  role: z.enum(['user', 'admin']).optional(),
+});
+
+export type AdminEditUserBody = z.infer<typeof adminEditUserBodySchema>;
+
+/**
+ * Response for admin edit/delete user
+ */
+export const adminEditUserResponseSchema = z.object({
+  statusCode: z.literal(200),
+  data: z.object({
+    id: z.number(),
+    username: z.string(),
+    email: z.string(),
+    firstname: z.string(),
+    lastname: z.string(),
+    role: z.string(),
+  }),
+});
+
+export const adminDeleteUserResponseSchema = z.object({
+  statusCode: z.literal(200),
+  message: z.string(),
+});
