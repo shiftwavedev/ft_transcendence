@@ -109,9 +109,6 @@ export function useChat(options: UseChatOptions = {}): UseChatReturn {
 
   // Send message
   const sendMessage = useCallback((content: string) => {
-    console.log('🚀 Sending message:', content); // ← AÑADIR
-    console.log('🔌 Socket state:', socketRef.current?.readyState); // ← AÑADIR
-
     if (socketRef.current?.readyState === WebSocket.OPEN) {
       socketRef.current.send(
         JSON.stringify({
@@ -119,8 +116,6 @@ export function useChat(options: UseChatOptions = {}): UseChatReturn {
           content,
         })
       );
-    } else {
-      console.log('❌ Socket not open, state:', socketRef.current?.readyState); // ← AÑADIR
     }
   }, []);
 
