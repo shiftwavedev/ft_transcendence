@@ -5,10 +5,10 @@ const PASSWORD_REGEX = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&]).+$/;
 // Edit profile schema (all optional)
 export const editProfileSchema = z
   .object({
-    firstname: z.string().min(1).max(50).optional(),
-    lastname: z.string().min(1).max(50).optional(),
-    username: z.string().min(3).max(30).optional(),
-    email: z.string().email().max(255).optional(),
+    firstname: z.string().trim().min(1).max(50).optional(),
+    lastname: z.string().trim().min(1).max(50).optional(),
+    username: z.string().trim().min(3).max(30).optional(),
+    email: z.string().trim().email().max(255).optional(),
     language: z.enum(['en', 'fr', 'es']).optional(),
   })
   .strict();
