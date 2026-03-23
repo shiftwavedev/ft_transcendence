@@ -1,4 +1,4 @@
-import { createContext, useState, useMemo, useCallback, type ReactNode } from 'react';
+import { createContext, useState, useMemo, useCallback, useEffect, type ReactNode } from 'react';
 
 import { en, es, fr } from '../translate/locales';
 
@@ -72,6 +72,11 @@ interface LanguageProviderProps {
  */
 export function LanguageProvider({ children }: LanguageProviderProps) {
   const [language, setLanguageState] = useState<Language>(getInitialLanguage);
+
+  // Keep <html lang="…"> in sync with the active language
+  useEffect(() => {
+    document.documentElement.lang = language;
+  }, [language]);
 
   const setLanguage = useCallback((lang: Language) => {
     if (isValidLanguage(lang)) {

@@ -9,6 +9,7 @@ import { useTranslation } from '../../hooks/useTranslation';
 import { api } from '../../lib/api';
 import { ApiError } from '../../lib/apiError';
 import { queryClient } from '../../lib/queryClient';
+import { Alert } from '../ui/Alert';
 import { Button } from '../ui/Button';
 
 interface GameSelectionModalProps {
@@ -64,10 +65,10 @@ export function GameSelectionModal({ open, userName, onClose }: GameSelectionMod
       aria-labelledby="modal-modal-title"
       aria-describedby="modal-modal-description"
     >
-      <Box className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-11/12 max-w-[500px] bg-game-surface rounded-xl shadow-2xl p-6 border border-game-border outline-none">
-        <h3 className="text-xl font-bold font-display text-game-primary mb-6 text-center">
+      <Box className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-11/12 max-w-125 bg-game-surface rounded-xl shadow-2xl p-6 border border-game-border outline-none">
+        <h2 className="text-xl font-bold font-display text-game-primary mb-6 text-center">
           {t('pages.home.gameSelection.title')}
-        </h3>
+        </h2>
 
         <form
           className="space-y-6"
@@ -88,7 +89,7 @@ export function GameSelectionModal({ open, userName, onClose }: GameSelectionMod
                   id="1v1"
                   name="Mode"
                   value="1v1"
-                  className="w-4 h-4 accent-[var(--color-accent-primary)] border-game-border focus:ring-game-accent"
+                  className="w-4 h-4 accent-(--color-accent-primary) border-game-border focus:ring-game-accent"
                   defaultChecked
                 />
                 <label htmlFor="1v1" className="ml-2 text-sm text-game-primary">
@@ -101,7 +102,7 @@ export function GameSelectionModal({ open, userName, onClose }: GameSelectionMod
                   id="1v1v1"
                   name="Mode"
                   value="1v1v1"
-                  className="w-4 h-4 accent-[var(--color-accent-primary)] border-game-border focus:ring-game-accent"
+                  className="w-4 h-4 accent-(--color-accent-primary) border-game-border focus:ring-game-accent"
                 />
                 <label htmlFor="1v1v1" className="ml-2 text-sm text-game-primary">
                   {t('pages.home.gameSelection.mode.battleRoyale')}
@@ -121,7 +122,7 @@ export function GameSelectionModal({ open, userName, onClose }: GameSelectionMod
                   id="private"
                   name="Visibility"
                   value="private"
-                  className="w-4 h-4 accent-[var(--color-accent-primary)] border-game-border focus:ring-game-accent"
+                  className="w-4 h-4 accent-(--color-accent-primary) border-game-border focus:ring-game-accent"
                 />
                 <label htmlFor="private" className="ml-2 text-sm text-game-primary">
                   {t('pages.home.gameSelection.visibility.private')}
@@ -133,7 +134,7 @@ export function GameSelectionModal({ open, userName, onClose }: GameSelectionMod
                   id="public"
                   name="Visibility"
                   value="public"
-                  className="w-4 h-4 accent-[var(--color-accent-primary)] border-game-border focus:ring-game-accent"
+                  className="w-4 h-4 accent-(--color-accent-primary) border-game-border focus:ring-game-accent"
                   defaultChecked
                 />
                 <label htmlFor="public" className="ml-2 text-sm text-game-primary">
@@ -163,11 +164,7 @@ export function GameSelectionModal({ open, userName, onClose }: GameSelectionMod
             />
           </div>
 
-          {errorMessage && (
-            <div className="bg-game-danger/10 border border-game-danger/30 rounded-lg p-3">
-              <p className="text-sm text-game-danger">{errorMessage}</p>
-            </div>
-          )}
+          {errorMessage && <Alert>{errorMessage}</Alert>}
 
           <div className="pt-4 flex justify-end">
             <Button

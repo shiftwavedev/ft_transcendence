@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 
 import { useAuth } from '../../hooks/useAuth';
 import { useChat } from '../../hooks/useChat';
+import { useEscapeKey } from '../../hooks/useEscapeKey';
 import { useTranslation } from '../../hooks/useTranslation';
 
 const ChatIcon = () => (
@@ -49,6 +50,9 @@ export function ChatWidget() {
     return () => window.removeEventListener('toggle-chat', handler);
   }, []);
 
+  // Close on Escape key
+  useEscapeKey(() => setIsOpen(false), isOpen);
+
   // Don't render if not authenticated
   if (!isAuthenticated) {
     return null;
@@ -85,6 +89,7 @@ export function ChatWidget() {
         </div>
         <button
           onClick={() => setIsOpen(false)}
+          aria-label={t('chat.close') as string}
           className="text-game-muted hover:text-game-primary text-xl leading-none transition-colors"
         >
           ×
@@ -92,7 +97,12 @@ export function ChatWidget() {
       </div>
 
       {/* Messages */}
-      <div className="flex-1 overflow-y-auto p-3 space-y-3">
+      <div
+        aria-live="polite"
+        aria-relevant="additions"
+        aria-label={t('chat.title') as string}
+        className="flex-1 overflow-y-auto p-3 space-y-3"
+      >
         {messages.length === 0 ? (
           <p className="text-game-muted text-center text-sm">{t('chat.noMessages')}</p>
         ) : (
@@ -131,6 +141,7 @@ export function ChatWidget() {
             value={inputValue}
             onChange={(e) => setInputValue(e.target.value)}
             placeholder={t('chat.placeholder') as string}
+            aria-label={t('chat.inputLabel') as string}
             maxLength={500}
             className="flex-1 px-3 py-2 border border-game-border bg-game-elevated text-game-primary placeholder:text-game-muted rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-game-accent"
             disabled={status !== 'connected'}

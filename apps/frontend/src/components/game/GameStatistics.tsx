@@ -49,9 +49,9 @@ export function GameStatistics({ gameState }: GameStatisticsProps) {
   return (
     <div className="w-full xl:w-72 flex flex-col gap-6">
       <div className="bg-game-surface p-6 rounded-xl shadow-sm border border-game-border">
-        <h3 className="text-xl font-bold mb-6 text-game-primary border-b border-game-border pb-4">
+        <h2 className="text-xl font-bold mb-6 text-game-primary border-b border-game-border pb-4">
           {t('pages.game.statistics.title')}
-        </h3>
+        </h2>
 
         <div className="space-y-4">
           <div className="flex justify-between items-center p-3 bg-game-elevated rounded-lg">
@@ -69,12 +69,12 @@ export function GameStatistics({ gameState }: GameStatisticsProps) {
           </div>
 
           {gameState.status === 'playing' && (
-            <div className="mt-4 p-4 rounded-lg bg-game-accent/10 border border-game-accent/20 animate-fade-in">
-              <p className="text-xs text-game-accent font-semibold uppercase tracking-wider mb-2 flex items-center gap-2">
-                <span className="w-2 h-2 rounded-full bg-game-accent animate-pulse"></span>
+            <div className="mt-4 p-4 rounded-lg bg-game-accent text-game-on-accent rounded-lg animate-fade-in">
+              <p className="text-xs font-semibold uppercase tracking-wider mb-2 flex items-center gap-2">
+                <span className="w-2 h-2 rounded-full bg-game-on-accent animate-pulse"></span>
                 {t('pages.game.statistics.liveAnalysis')}
               </p>
-              <p className="text-sm text-game-primary">
+              <p className="text-sm">
                 {t('pages.game.statistics.matchInProgress')}
                 {movesCount > 5
                   ? ` ${t('pages.game.statistics.tacticsEvolving')}`

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 
 import { useAuth } from '../hooks/useAuth';
+import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { useTranslation } from '../hooks/useTranslation';
 
 import {
@@ -19,6 +20,7 @@ import {
 export function SettingsPage() {
   const { user } = useAuth();
   const { t } = useTranslation();
+  useDocumentTitle(t('pages.profil.title') as string);
   const [activeTab, setActiveTab] = useState<TabId>('personal-information');
 
   return (

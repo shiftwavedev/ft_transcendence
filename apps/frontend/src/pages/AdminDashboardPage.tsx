@@ -12,6 +12,7 @@ import { useState } from 'react';
 
 import { Card } from '../components/ui/Card';
 import { useAuth } from '../hooks/useAuth';
+import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { useTranslation } from '../hooks/useTranslation';
 import { api } from '../lib/api';
 import { AreaChart, ModePieChart } from './admin-dashboard/AdminDashboardCharts';
@@ -27,6 +28,7 @@ type PaginatedResult<T> = {
 
 export function AdminDashboardPage() {
   const { t } = useTranslation();
+  useDocumentTitle(t('admin.dashboard.title') as string);
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const [gamesPage, setGamesPage] = useState(0);

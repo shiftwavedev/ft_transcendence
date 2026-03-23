@@ -3,6 +3,7 @@ import { useMutation } from '@tanstack/react-query';
 import { type FormEvent, useState } from 'react';
 
 import { AvatarUpload } from '../../components/profile/AvatarUpload';
+import { Alert } from '../../components/ui/Alert';
 import { Button } from '../../components/ui/Button.tsx';
 import { Card } from '../../components/ui/Card.tsx';
 import { Input } from '../../components/ui/Input.tsx';
@@ -96,13 +97,7 @@ export function PersonalInformationTab({ user }: { user: UserProfile }) {
       <Card className="w-full">
         <h2 className="text-xl font-semibold mb-4">{t('pages.profil.tabs.personalInformation')}</h2>
         <form onSubmit={handleSubmit} className="flex flex-col space-y-4">
-          {message && (
-            <div
-              className={`p-3 rounded ${message.isError ? 'bg-game-danger/10 text-game-danger border border-game-danger/30' : 'bg-game-success/10 text-game-success border border-game-success/30'}`}
-            >
-              {message.text}
-            </div>
-          )}
+          {message && <Alert variant={message.isError ? 'error' : 'success'}>{message.text}</Alert>}
           <Input
             type="text"
             label={t('pages.profil.personalInformation.firstnameLabel') as string}
@@ -110,6 +105,7 @@ export function PersonalInformationTab({ user }: { user: UserProfile }) {
             onChange={(e) => setFormData({ ...formData, firstname: e.target.value })}
             fullWidth
             error={fieldErrors.firstname}
+            autoComplete="given-name"
           />
           <Input
             type="text"
@@ -118,6 +114,7 @@ export function PersonalInformationTab({ user }: { user: UserProfile }) {
             onChange={(e) => setFormData({ ...formData, lastname: e.target.value })}
             fullWidth
             error={fieldErrors.lastname}
+            autoComplete="family-name"
           />
           <Input
             type="text"
@@ -126,6 +123,7 @@ export function PersonalInformationTab({ user }: { user: UserProfile }) {
             onChange={(e) => setFormData({ ...formData, username: e.target.value })}
             fullWidth
             error={fieldErrors.username}
+            autoComplete="username"
           />
           <Input
             type="email"
@@ -134,6 +132,7 @@ export function PersonalInformationTab({ user }: { user: UserProfile }) {
             onChange={(e) => setFormData({ ...formData, email: e.target.value })}
             fullWidth
             error={fieldErrors.email}
+            autoComplete="email"
           />
 
           {/* Language selector */}

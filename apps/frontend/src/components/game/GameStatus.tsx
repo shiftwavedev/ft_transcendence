@@ -36,7 +36,7 @@ export function GameStatus({ status, gameState, gameMode, error }: GameStatusPro
             </div>
           )}
           {gameState && gameState.status === 'playing' && (
-            <span className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-game-accent/15 text-game-accent border border-game-accent/30 font-semibold shadow-sm text-sm max-w-full text-center">
+            <span className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-game-accent text-game-on-accent font-semibold shadow-sm text-sm max-w-full text-center">
               {t('pages.game.status.turn', {
                 username: gameState.players[gameState.currentPlayer]?.username,
               })}

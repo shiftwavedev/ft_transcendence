@@ -1,7 +1,8 @@
 import type { GameState } from '@ft-transcendence/shared-types';
-import { useEffect, useRef, useMemo } from 'react';
+import { useEffect, useRef, useMemo, useState, useCallback } from 'react';
 
 import { useTheme } from '../../hooks/useTheme';
+import { useTranslation } from '../../hooks/useTranslation';
 
 interface GameCanvasProps {
   roomId?: string;
@@ -13,7 +14,48 @@ interface GameCanvasProps {
 
 export function GameCanvas({ mode, gameState, onCellClick }: GameCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const gridRef = useRef<HTMLDivElement>(null);
   const { theme } = useTheme();
+  const { t } = useTranslation();
+
+  // Roving tabindex: track which cell owns tabIndex={0}
+  const [focusedCell, setFocusedCell] = useState<[number, number]>([0, 0]);
+
+  const handleCellKeyDown = useCallback(
+    (e: React.KeyboardEvent, r: number, c: number) => {
+      const size = gameState?.board.length ?? 3;
+      let nextR = r;
+      let nextC = c;
+
+      switch (e.key) {
+        case 'ArrowRight':
+          nextC = Math.min(c + 1, size - 1);
+          break;
+        case 'ArrowLeft':
+          nextC = Math.max(c - 1, 0);
+          break;
+        case 'ArrowDown':
+          nextR = Math.min(r + 1, size - 1);
+          break;
+        case 'ArrowUp':
+          nextR = Math.max(r - 1, 0);
+          break;
+        case 'Home':
+          nextC = 0;
+          break;
+        case 'End':
+          nextC = size - 1;
+          break;
+        default:
+          return;
+      }
+
+      e.preventDefault();
+      setFocusedCell([nextR, nextC]);
+      gridRef.current?.querySelector<HTMLButtonElement>(`[data-cell="${nextR}-${nextC}"]`)?.focus();
+    },
+    [gameState]
+  );
 
   // Determine grid size based on game mode or game state
   const gridSize = useMemo(() => {
@@ -144,11 +186,69 @@ export function GameCanvas({ mode, gameState, onCellClick }: GameCanvasProps) {
     }
   }, [gridSize, cellSize, startX, startY, gameState, theme]);
 
+  // Percentages used to align the overlay grid with the canvas board area
+  const overlayOffset = (startX / canvasSize) * 100;
+  const overlaySize = (totalSize / canvasSize) * 100;
+
   return (
-    <canvas
-      ref={canvasRef}
-      onClick={handleClick}
-      className="max-w-full h-auto bg-game-surface border-2 border-game-border rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.12)]"
-    />
+    <div className="relative">
+      <canvas
+        ref={canvasRef}
+        onClick={handleClick}
+        aria-hidden="true"
+        className="max-w-full h-auto bg-game-surface border-2 border-game-border rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.12)]"
+      />
+      {/* Transparent interactive overlay — APG Grid pattern (roving tabindex + arrow keys) */}
+      {gameState?.board && (
+        <div
+          ref={gridRef}
+          role="grid"
+          aria-label={t('pages.game.boardLabel') as string}
+          className="absolute"
+          style={{
+            left: `${overlayOffset}%`,
+            top: `${overlayOffset}%`,
+            width: `${overlaySize}%`,
+            height: `${overlaySize}%`,
+            display: 'grid',
+            gridTemplateColumns: `repeat(${gridSize}, 1fr)`,
+            gridTemplateRows: `repeat(${gridSize}, 1fr)`,
+          }}
+        >
+          {gameState.board.map((row, r) => (
+            <div key={r} role="row" style={{ display: 'contents' }}>
+              {row.map((cell, c) => (
+                <button
+                  key={`${r}-${c}`}
+                  data-cell={`${r}-${c}`}
+                  role="gridcell"
+                  type="button"
+                  tabIndex={focusedCell[0] === r && focusedCell[1] === c ? 0 : -1}
+                  onClick={onCellClick && !cell ? () => onCellClick(r, c) : undefined}
+                  onFocus={() => setFocusedCell([r, c])}
+                  onKeyDown={(e) => handleCellKeyDown(e, r, c)}
+                  disabled={!!cell || !onCellClick}
+                  aria-rowindex={r + 1}
+                  aria-colindex={c + 1}
+                  aria-label={
+                    cell
+                      ? (t('pages.game.cellOccupied', {
+                          symbol: cell,
+                          row: String(r + 1),
+                          col: String(c + 1),
+                        }) as string)
+                      : (t('pages.game.emptyCell', {
+                          row: String(r + 1),
+                          col: String(c + 1),
+                        }) as string)
+                  }
+                  className="bg-transparent focus:outline-none focus-visible:ring-2 focus-visible:ring-game-accent focus-visible:ring-inset disabled:cursor-default"
+                />
+              ))}
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
   );
 }

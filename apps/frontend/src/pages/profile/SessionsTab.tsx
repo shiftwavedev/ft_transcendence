@@ -78,7 +78,7 @@ export function SessionsTab() {
               <div className="flex items-center justify-between mb-2">
                 <div className="flex items-center gap-2">
                   {session.isCurrent && (
-                    <span className="inline-block px-2 py-1 text-xs font-semibold rounded bg-game-accent/15 text-game-accent">
+                    <span className="inline-block px-2 py-1 text-xs font-semibold rounded bg-game-accent text-game-on-accent">
                       {t('pages.profil.sessions.currentSession')}
                     </span>
                   )}

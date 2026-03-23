@@ -4,6 +4,7 @@ export const en = {
     game: 'Play',
     formulaire: 'Form',
     about: 'About',
+    mainNav: 'Main navigation',
   },
   connection: {
     register: 'Sign up',
@@ -16,6 +17,7 @@ export const en = {
   pages: {
     game: {
       title: 'ft_transcendence',
+      pageTitle: 'Game',
       welcome: 'Welcome',
       loading: 'Loading...',
       subtitle: 'Play Tic-Tac-Toe',
@@ -47,9 +49,13 @@ export const en = {
         matchComplete: 'Match Complete',
         finalDuration: 'Final Duration: {time}',
       },
+      boardLabel: 'Game board',
+      emptyCell: 'Row {row}, column {col}, empty',
+      cellOccupied: 'Row {row}, column {col}, {symbol}',
     },
     home: {
       title: 'ft_transcendence',
+      pageTitle: 'Home',
       welcome: 'Welcome',
       loading: 'Loading...',
       subtitle: 'Play Tic-Tac-Toe',
@@ -194,6 +200,7 @@ export const en = {
     profil: {
       title: 'Settings',
       tabs: {
+        label: 'Settings tabs',
         personalInformation: 'Personal Information',
         changePassword: 'Change Password',
         deleteAccount: 'Delete Account',
@@ -336,6 +343,8 @@ export const en = {
     connecting: 'Connecting...',
     disconnected: 'Disconnected',
     error: 'Connection error',
+    close: 'Close chat',
+    inputLabel: 'Message',
   },
   common: {
     error: 'Error: {message}',
@@ -414,12 +423,16 @@ export const en = {
       remove: 'Remove',
       accept: 'Accept',
       reject: 'Reject',
+      viewProfile: "View {username}'s profile",
     },
     status: {
       online: 'Online',
       away: 'Away',
       offline: 'Offline',
     },
+  },
+  a11y: {
+    skipToMain: 'Skip to main content',
   },
   admin: {
     navLink: 'Admin',

@@ -4,6 +4,7 @@ export const fr = {
     game: 'Jouer',
     formulaire: 'Formulaire',
     about: 'À propos',
+    mainNav: 'Navigation principale',
   },
   connection: {
     register: 'Inscription',
@@ -16,6 +17,7 @@ export const fr = {
   pages: {
     game: {
       title: 'ft_transcendence',
+      pageTitle: 'Jeu',
       welcome: 'Bienvenue',
       loading: 'Chargement...',
       subtitle: 'Joue au Morpion',
@@ -47,9 +49,13 @@ export const fr = {
         matchComplete: 'Match terminé',
         finalDuration: 'Durée finale : {time}',
       },
+      boardLabel: 'Plateau de jeu',
+      emptyCell: 'Ligne {row}, colonne {col}, vide',
+      cellOccupied: 'Ligne {row}, colonne {col}, {symbol}',
     },
     home: {
       title: 'ft_transcendence',
+      pageTitle: 'Accueil',
       welcome: 'Bienvenue',
       loading: 'Chargement...',
       subtitle: 'Joue au Tic-Tac-Toe',
@@ -194,6 +200,7 @@ export const fr = {
     profil: {
       title: 'Paramètres',
       tabs: {
+        label: 'Onglets des paramètres',
         personalInformation: 'Informations',
         changePassword: 'Mot de passe',
         deleteAccount: 'Supprimer',
@@ -335,6 +342,8 @@ export const fr = {
     connecting: 'Connexion...',
     disconnected: 'Déconnecté',
     error: 'Erreur de connexion',
+    close: 'Fermer le chat',
+    inputLabel: 'Message',
   },
   common: {
     error: 'Erreur : {message}',
@@ -415,12 +424,16 @@ export const fr = {
       remove: 'Retirer',
       accept: 'Accepter',
       reject: 'Refuser',
+      viewProfile: 'Voir le profil de {username}',
     },
     status: {
       online: 'En ligne',
       away: 'Absent',
       offline: 'Hors ligne',
     },
+  },
+  a11y: {
+    skipToMain: 'Aller au contenu principal',
   },
   admin: {
     navLink: 'Admin',

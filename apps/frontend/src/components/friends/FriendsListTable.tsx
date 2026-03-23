@@ -69,11 +69,11 @@ export function FriendsListTable({ friends, mode, readonly = false }: FriendsLis
       <table className="w-full text-left border-collapse">
         <thead>
           <tr className="border-b border-game-border">
-            <th className="py-3 px-4 font-semibold text-game-secondary">
+            <th scope="col" className="py-3 px-4 font-semibold text-game-secondary">
               {t('friendsList.table.userColumn')}
             </th>
             {!readonly && (
-              <th className="py-3 px-4 font-semibold text-game-secondary text-right">
+              <th scope="col" className="py-3 px-4 font-semibold text-game-secondary text-right">
                 {t('friendsList.table.actionsColumn')}
               </th>
             )}
@@ -88,6 +88,9 @@ export function FriendsListTable({ friends, mode, readonly = false }: FriendsLis
                   <button
                     type="button"
                     onClick={() => navigate(`/users/${friend.username}`)}
+                    aria-label={String(
+                      t('friendsList.actions.viewProfile', { username: friend.username })
+                    )}
                     className="flex items-center gap-3 cursor-pointer group text-left"
                   >
                     {/* Avatar with online dot */}
@@ -98,8 +101,9 @@ export function FriendsListTable({ friends, mode, readonly = false }: FriendsLis
                         className="w-10 h-10 rounded-full object-cover border border-game-border group-hover:border-game-accent transition-colors"
                       />
                       <span
+                        role="img"
+                        aria-label={String(t(`friendsList.status.${presence}`))}
                         className={`absolute bottom-0 right-0 w-3 h-3 rounded-full border-2 border-game-surface ${presenceDot[presence]}`}
-                        title={String(t(`friendsList.status.${presence}`))}
                       />
                     </div>
                     <div>

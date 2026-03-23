@@ -1,11 +1,16 @@
 import { Link } from 'react-router-dom';
 
 import { Button } from '../components/ui/Button';
+import { useDocumentTitle } from '../hooks/useDocumentTitle';
+import { useTranslation } from '../hooks/useTranslation';
 
 /**
  * 404 Not Found page
  */
 export function NotFoundPage() {
+  const { t } = useTranslation();
+  useDocumentTitle(t('pages.notFound.title') as string);
+
   return (
     <div className="flex-1 flex items-center justify-center px-4">
       <div className="text-center">

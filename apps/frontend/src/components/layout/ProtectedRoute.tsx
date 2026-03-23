@@ -10,8 +10,8 @@ export function ProtectedRoute() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="text-gray-600">Loading...</div>
+      <div className="min-h-screen bg-game-base flex items-center justify-center">
+        <div className="text-game-secondary">Loading...</div>
       </div>
     );
   }

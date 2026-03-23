@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 
 import { LoginForm } from '../components/auth/LoginForm';
 import { Card } from '../components/ui/Card';
+import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { useTranslation } from '../hooks/useTranslation';
 
 /**
@@ -9,6 +10,7 @@ import { useTranslation } from '../hooks/useTranslation';
  */
 export function LoginPage() {
   const { t } = useTranslation();
+  useDocumentTitle(t('pages.login.title') as string);
 
   return (
     <div className="flex-1 flex items-center justify-center px-4">
@@ -27,7 +29,7 @@ export function LoginPage() {
             {t('pages.login.noAccount')}{' '}
             <Link
               to="/register"
-              className="text-game-accent hover:text-[var(--color-accent-primary-hover)] font-medium"
+              className="text-game-accent hover:text-(--color-accent-primary-hover) font-medium"
             >
               {t('pages.login.createOne')}
             </Link>

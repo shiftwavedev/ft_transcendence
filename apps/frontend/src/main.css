@@ -24,7 +24,7 @@
   /* Text */
   --color-text-primary: #fdf6e3;
   --color-text-secondary: #d4c9a8;
-  --color-text-muted: #a09070;
+  --color-text-muted: #bfaf98;
 
   /* Accents */
   --color-accent-primary: #fbbf24;
@@ -38,6 +38,9 @@
   --color-danger-hover: #fca5a5;
   --color-success: #86efac;
   --color-warning: #fde047;
+
+  /* On accent — always dark text on amber background */
+  --color-on-accent: #1c1917;
 
   /* Misc */
   --color-overlay: rgba(28, 25, 23, 0.85);
@@ -64,14 +67,17 @@
   /* Text */
   --color-text-primary: #1c1917;
   --color-text-secondary: #57534e;
-  --color-text-muted: #a8a29e;
+  --color-text-muted: #6b6560;
 
   /* Accents */
-  --color-accent-primary: #d97706;
-  --color-accent-primary-hover: #b45309;
+  --color-accent-primary: #b45309;
+  --color-accent-primary-hover: #92400e;
   --color-accent-secondary: #ea580c;
   --color-accent-secondary-hover: #c2410c;
   --color-accent-gold: #92400e;
+
+  /* On accent — light text on dark amber (#b45309) in light mode: 4.8:1 */
+  --color-on-accent: #fdfaf5;
 
   /* Semantic */
   --color-danger: #dc2626;
@@ -105,6 +111,7 @@
   --color-game-accent: var(--color-accent-primary);
   --color-game-cta: var(--color-accent-secondary);
   --color-game-gold: var(--color-accent-gold);
+  --color-game-on-accent: var(--color-on-accent);
 
   /* Semantic */
   --color-game-danger: var(--color-danger);

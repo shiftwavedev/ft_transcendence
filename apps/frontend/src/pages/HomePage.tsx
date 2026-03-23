@@ -10,6 +10,7 @@ import { Button } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
 import { TttLogo } from '../components/ui/TttLogo';
 import { useAuth } from '../hooks/useAuth';
+import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { useTranslation } from '../hooks/useTranslation';
 import { api } from '../lib/api';
 
@@ -370,5 +371,7 @@ function AuthenticatedView() {
  */
 export function HomePage() {
   const { isAuthenticated } = useAuth();
+  const { t } = useTranslation();
+  useDocumentTitle(t('pages.home.pageTitle') as string);
   return isAuthenticated ? <AuthenticatedView /> : <UnauthenticatedView />;
 }

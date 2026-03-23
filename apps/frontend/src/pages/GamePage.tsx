@@ -7,6 +7,7 @@ import { GameStatistics } from '../components/game/GameStatistics';
 import { GameStatus } from '../components/game/GameStatus';
 import { Card } from '../components/ui/Card';
 import { useAuth } from '../hooks/useAuth';
+import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { useGameRoom } from '../hooks/useGameRoom';
 import { useTranslation } from '../hooks/useTranslation';
 
@@ -16,6 +17,7 @@ import { useTranslation } from '../hooks/useTranslation';
 export function GamePage() {
   const { user } = useAuth();
   const { t } = useTranslation();
+  useDocumentTitle(t('pages.game.pageTitle') as string);
   const { roomId } = useParams<{ roomId: string }>();
 
   // Get game mode and room name from sessionStorage (set by GameSelectionModal)

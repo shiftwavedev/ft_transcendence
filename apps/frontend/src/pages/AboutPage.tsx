@@ -1,4 +1,5 @@
 import { Card } from '../components/ui/Card';
+import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { useTranslation } from '../hooks/useTranslation';
 
 const CONTRIBUTORS = [
@@ -18,6 +19,7 @@ function getInitials(login: string) {
  */
 export function AboutPage() {
   const { t } = useTranslation();
+  useDocumentTitle(t('pages.about.title') as string);
 
   return (
     <div className="flex-1 bg-game-base">
@@ -32,7 +34,7 @@ export function AboutPage() {
         {/* Project description */}
         <Card variant="bordered" className="p-6">
           <div className="flex items-center gap-3 mb-4">
-            <span className="text-xs font-semibold uppercase tracking-wider text-game-accent font-mono border border-game-accent/30 bg-game-accent/10 rounded px-2 py-0.5">
+            <span className="text-xs font-semibold uppercase tracking-wider text-game-on-accent font-mono bg-game-accent rounded px-2 py-0.5">
               42 School
             </span>
             <h2 className="text-xl font-bold font-display text-game-primary">
@@ -58,7 +60,7 @@ export function AboutPage() {
                 rel="noopener noreferrer"
                 className="flex items-center gap-2.5 px-3 py-2 rounded-lg border border-game-border bg-game-elevated hover:border-game-accent/50 hover:bg-game-accent/5 transition-colors group"
               >
-                <span className="w-7 h-7 rounded-full bg-game-accent/20 text-game-accent text-xs font-bold font-mono flex items-center justify-center shrink-0 group-hover:bg-game-accent/30 transition-colors">
+                <span className="w-7 h-7 rounded-full bg-game-accent text-game-on-accent text-xs font-bold font-mono flex items-center justify-center shrink-0 transition-colors">
                   {getInitials(c.login)}
                 </span>
                 <span className="text-sm font-medium text-game-primary font-mono">{c.login}</span>
