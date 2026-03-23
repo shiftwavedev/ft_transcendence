@@ -2,15 +2,15 @@ import type {
   AdminEditUserBody,
   AdminGameEntry,
   AdminOverview,
-  AdminUserEntry,
   ModeSplit,
   TimeSeriesPoint,
   TopPlayer,
 } from '@ft-transcendence/shared-types';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 
 import { Card } from '../components/ui/Card';
+import { useAdminUsers } from '../hooks/useAdminUsers';
 import { useAuth } from '../hooks/useAuth';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { useTranslation } from '../hooks/useTranslation';
@@ -34,15 +34,23 @@ export function AdminDashboardPage() {
   const { t } = useTranslation();
   useDocumentTitle(t('admin.dashboard.title'));
   const { user } = useAuth();
-  const queryClient = useQueryClient();
   const [gamesPage, setGamesPage] = useState(0);
   const [usersPage, setUsersPage] = useState(0);
 
-  // Modal state
-  const [editTarget, setEditTarget] = useState<AdminUserEntry | null>(null);
-  const [deleteTarget, setDeleteTarget] = useState<AdminUserEntry | null>(null);
-  const [editForm, setEditForm] = useState<AdminEditUserBody>({});
-  const [editError, setEditError] = useState<string | null>(null);
+  const {
+    usersResult,
+    editTarget,
+    setEditTarget,
+    deleteTarget,
+    setDeleteTarget,
+    editForm,
+    setEditForm,
+    editError,
+    editMutation,
+    deleteMutation,
+    handleOpenEdit,
+    handleSubmitEdit,
+  } = useAdminUsers(usersPage, PAGE_SIZE);
 
   const { data: overview } = useQuery<AdminOverview>({
     queryKey: ['adminOverview'],
@@ -70,35 +78,9 @@ export function AdminDashboardPage() {
     queryFn: () => api.getAdminTopPlayers(TOP_PLAYERS_LIMIT),
   });
 
-  const { data: usersResult } = useQuery<PaginatedResult<AdminUserEntry>>({
-    queryKey: ['adminUsers', usersPage],
-    queryFn: () => api.getAdminUsers(PAGE_SIZE, usersPage * PAGE_SIZE),
-  });
-
   const { data: gamesResult } = useQuery<PaginatedResult<AdminGameEntry>>({
     queryKey: ['adminGames', gamesPage],
     queryFn: () => api.getAdminGames(PAGE_SIZE, gamesPage * PAGE_SIZE),
-  });
-
-  const editMutation = useMutation({
-    mutationFn: ({ userId, body }: { userId: number; body: AdminEditUserBody }) =>
-      api.editAdminUser(userId, body),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['adminUsers'] });
-      setEditTarget(null);
-      setEditError(null);
-    },
-    onError: (err: Error) => {
-      setEditError(err.message);
-    },
-  });
-
-  const deleteMutation = useMutation({
-    mutationFn: (userId: number) => api.deleteAdminUser(userId),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['adminUsers'] });
-      setDeleteTarget(null);
-    },
   });
 
   const getGameStatusLabel = (status: string): string => {
@@ -107,23 +89,6 @@ export function AdminDashboardPage() {
     if (status === 'abandoned') return t('admin.tables.statusValues.abandoned');
     if (status === 'waiting') return t('admin.tables.statusValues.waiting');
     return status;
-  };
-
-  const handleOpenEdit = (target: AdminUserEntry) => {
-    setEditTarget(target);
-    setEditError(null);
-    setEditForm({
-      username: target.username,
-      email: target.email,
-      firstname: target.firstname,
-      lastname: target.lastname,
-      role: target.role as 'user' | 'admin',
-    });
-  };
-
-  const handleSubmitEdit = () => {
-    if (!editTarget) return;
-    editMutation.mutate({ userId: editTarget.id, body: editForm });
   };
 
   return (
