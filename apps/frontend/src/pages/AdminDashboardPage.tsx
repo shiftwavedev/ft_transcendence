@@ -101,6 +101,7 @@ export function AdminDashboardPage() {
         </h1>
       </div>
 
+      {/* KPI Overview */}
       {overview && (
         <Section title={t('admin.dashboard.overview')}>
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
@@ -122,6 +123,7 @@ export function AdminDashboardPage() {
         </Section>
       )}
 
+      {/* Charts */}
       <div className="grid gap-6 md:grid-cols-2">
         {gamesOverTime && (
           <Section title={t('admin.charts.gamesPerDay')}>
@@ -139,6 +141,7 @@ export function AdminDashboardPage() {
         )}
       </div>
 
+      {/* Mode Distribution & Top Players */}
       <div className="grid gap-6 md:grid-cols-2">
         {modeData && modeData.length > 0 && (
           <Section title={t('admin.charts.modeDistribution')}>
@@ -154,6 +157,7 @@ export function AdminDashboardPage() {
         )}
       </div>
 
+      {/* Users Table */}
       {usersResult && (
         <Section title={t('admin.tables.users')}>
           <UsersTable
@@ -168,6 +172,7 @@ export function AdminDashboardPage() {
         </Section>
       )}
 
+      {/* Games Table */}
       {gamesResult && (
         <Section title={t('admin.tables.games')}>
           <GamesTable

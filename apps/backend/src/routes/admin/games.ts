@@ -3,10 +3,6 @@ import type { FastifyInstance } from 'fastify';
 import { DEFAULT_PAGINATION_LIMIT } from '../../constants/admin.js';
 
 export async function registerAdminGamesRoutes(fastify: FastifyInstance): Promise<void> {
-  // ─────────────────────────────────────────────────────────────────────────
-  // GET /api/admin/games?limit=20&offset=0
-  // Paginated list of all games with details
-  // ─────────────────────────────────────────────────────────────────────────
   fastify.get<{ Querystring: { limit?: string; offset?: string } }>(
     '/api/admin/games',
     { onRequest: [fastify.authenticateAdmin] },

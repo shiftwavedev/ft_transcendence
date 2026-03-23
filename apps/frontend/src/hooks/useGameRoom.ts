@@ -108,6 +108,7 @@ export function useGameRoom(options: UseGameRoomOptions): UseGameRoomReturn {
 
       // Only auto-reconnect if it was not a normal closure (code 1000) or auth error (code 1008)
       if (event.code !== 1000 && event.code !== 1008) {
+        // Exponential backoff capped at WS_RECONNECT_MAX_MS
         const delay = Math.min(
           WS_RECONNECT_BASE_MS * Math.pow(2, reconnectAttemptsRef.current),
           WS_RECONNECT_MAX_MS

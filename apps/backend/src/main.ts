@@ -54,7 +54,6 @@ const buildServer = () => {
     logger: true,
   }).withTypeProvider<ZodTypeProvider>();
 
-  // Set Zod as the validator and serializer
   fastify.setValidatorCompiler(validatorCompiler);
   fastify.setSerializerCompiler(serializerCompiler);
 
@@ -69,7 +68,6 @@ const buildServer = () => {
 
   fastify.log.info({ corsOrigins }, 'CORS configured with origins');
 
-  // Security headers via Helmet
   fastify.register(helmet, {
     contentSecurityPolicy: {
       directives: {
@@ -89,6 +87,12 @@ const buildServer = () => {
     timeWindow: '1 minute',
   });
 
+  /**
+   * Verifies the access token then checks session validity via one of two paths:
+   * 1. If a refresh token cookie is present, validates it against the DB (detects revocation).
+   * 2. Otherwise, falls back to checking whether the user has any non-expired session.
+   * Updates lastSeenAtMs fire-and-forget in both cases.
+   */
   fastify.decorate('authenticate', async (request: FastifyRequest, reply: FastifyReply) => {
     try {
       const payload = await request.jwtVerify();
@@ -148,7 +152,7 @@ const buildServer = () => {
         }
       }
 
-      // Fallback!!: check if user has at least one active session
+      // Fallback: check if user has at least one active session
       const now = Date.now();
       const activeSession = await prisma.refreshSessions.findFirst({
         where: {
@@ -181,10 +185,8 @@ const buildServer = () => {
     }
   });
 
-  // Register Prisma Client as a Fastify decorator
   fastify.decorate('prisma', prisma);
 
-  // Admin-only authenticate decorator
   fastify.decorate('authenticateAdmin', async (request: FastifyRequest, reply: FastifyReply) => {
     await fastify.authenticate(request, reply);
     if (reply.sent) return;
@@ -275,7 +277,7 @@ const buildServer = () => {
     },
   });
 
-  // Register WebSocket support  ← NEW
+  // Register WebSocket support
   fastify.register(websockets); // ← NEW
 
   // Static files for avatars

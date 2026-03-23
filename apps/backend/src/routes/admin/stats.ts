@@ -9,10 +9,6 @@ import {
 import { getAvatarUrl } from '../avatar.js';
 
 export async function registerAdminStatsRoutes(fastify: FastifyInstance): Promise<void> {
-  // ─────────────────────────────────────────────────────────────────────────
-  // GET /api/admin/stats/overview
-  // Global KPIs: total users, games, active sessions, messages
-  // ─────────────────────────────────────────────────────────────────────────
   fastify.get(
     '/api/admin/stats/overview',
     { onRequest: [fastify.authenticateAdmin] },
@@ -43,10 +39,6 @@ export async function registerAdminStatsRoutes(fastify: FastifyInstance): Promis
     }
   );
 
-  // ─────────────────────────────────────────────────────────────────────────
-  // GET /api/admin/stats/games-over-time?days=30
-  // Daily game creation count for the last N days
-  // ─────────────────────────────────────────────────────────────────────────
   fastify.get<{ Querystring: { days?: string } }>(
     '/api/admin/stats/games-over-time',
     { onRequest: [fastify.authenticateAdmin] },
@@ -72,10 +64,6 @@ export async function registerAdminStatsRoutes(fastify: FastifyInstance): Promis
     }
   );
 
-  // ─────────────────────────────────────────────────────────────────────────
-  // GET /api/admin/stats/registrations-over-time?days=30
-  // Daily user registration count for the last N days
-  // ─────────────────────────────────────────────────────────────────────────
   fastify.get<{ Querystring: { days?: string } }>(
     '/api/admin/stats/registrations-over-time',
     { onRequest: [fastify.authenticateAdmin] },
@@ -102,10 +90,6 @@ export async function registerAdminStatsRoutes(fastify: FastifyInstance): Promis
     }
   );
 
-  // ─────────────────────────────────────────────────────────────────────────
-  // GET /api/admin/stats/mode-distribution
-  // Breakdown of games by mode ('1v1', '1v1v1')
-  // ─────────────────────────────────────────────────────────────────────────
   fastify.get(
     '/api/admin/stats/mode-distribution',
     { onRequest: [fastify.authenticateAdmin] },
@@ -120,10 +104,6 @@ export async function registerAdminStatsRoutes(fastify: FastifyInstance): Promis
     }
   );
 
-  // ─────────────────────────────────────────────────────────────────────────
-  // GET /api/admin/stats/top-players?limit=10
-  // Leaderboard: top players by win rate (min 1 game played)
-  // ─────────────────────────────────────────────────────────────────────────
   fastify.get<{ Querystring: { limit?: string } }>(
     '/api/admin/stats/top-players',
     { onRequest: [fastify.authenticateAdmin] },
@@ -156,11 +136,11 @@ export async function registerAdminStatsRoutes(fastify: FastifyInstance): Promis
   );
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Helper: build a date → count map for the last N days from an array of ms timestamps
-// @param timestamps - Array of Unix ms timestamps to bucket
-// @param days       - Number of days to look back (window size)
-// ─────────────────────────────────────────────────────────────────────────────
+/**
+ * Builds a date → count map for the last N days from an array of ms timestamps.
+ * @param timestamps - Unix ms timestamps to bucket by calendar day
+ * @param days       - Window size (number of days to look back)
+ */
 function buildLastNDaysCounts(
   timestamps: number[],
   days: number

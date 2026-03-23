@@ -23,6 +23,10 @@ interface FriendshipRecord {
   addressee: FriendEntry;
 }
 
+/**
+ * Returns the friend's profile from the viewpoint of `viewpointUserId`.
+ * A friendship record is bidirectional; the "friend" is whichever side is NOT the caller.
+ */
 function mapFriendship(friendship: FriendshipRecord, viewpointUserId: number): FriendEntry {
   return friendship.requesterId === viewpointUserId ? friendship.addressee : friendship.requester;
 }

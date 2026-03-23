@@ -62,7 +62,6 @@ export function GameScoreboard({ gameState }: GameScoreboardProps) {
         {gameState.status === 'finished' && (
           <div className="mt-6 p-4 bg-game-success/15 text-game-success rounded-xl text-center border border-game-success/30 shadow-inner animate-pulse">
             <p className="font-black text-lg">{t('pages.game.status.matchFinished')}</p>
-            {/* The individual winner message can be handled here or in overlay, but keeping score context here is fine */}
           </div>
         )}
       </div>

@@ -21,7 +21,6 @@ export function GameCanvas({ mode, gameState, onCellClick }: GameCanvasProps) {
   const { theme } = useTheme();
   const { t } = useTranslation();
 
-  // Roving tabindex: track which cell owns tabIndex={0}
   const [focusedCell, setFocusedCell] = useState<[number, number]>([0, 0]);
 
   const handleCellKeyDown = useCallback(
@@ -60,7 +59,6 @@ export function GameCanvas({ mode, gameState, onCellClick }: GameCanvasProps) {
     [gameState]
   );
 
-  // Determine grid size based on game mode or game state
   const gridSize = useMemo(() => {
     if (gameState) {
       return gameState.board.length;
@@ -109,10 +107,8 @@ export function GameCanvas({ mode, gameState, onCellClick }: GameCanvasProps) {
     canvas.width = CANVAS_SIZE;
     canvas.height = CANVAS_SIZE;
 
-    // Clear canvas
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-    // Read theme-aware colors from CSS variables
     const style = getComputedStyle(document.documentElement);
     const colorBorder = style.getPropertyValue('--color-border').trim();
     const colorX = style.getPropertyValue('--color-accent-primary').trim();
@@ -120,7 +116,6 @@ export function GameCanvas({ mode, gameState, onCellClick }: GameCanvasProps) {
     const colorY = style.getPropertyValue('--color-success').trim();
     const colorWin = style.getPropertyValue('--color-accent-gold').trim();
 
-    // Draw Grid
     ctx.strokeStyle = colorBorder;
     ctx.lineCap = 'round';
     ctx.lineWidth = GRID_LINE_WIDTH;
@@ -133,7 +128,6 @@ export function GameCanvas({ mode, gameState, onCellClick }: GameCanvasProps) {
       }
     }
 
-    // Draw game state (symbols)
     if (gameState?.board) {
       const fontSize = Math.floor(cellSize * SYMBOL_SIZE_RATIO);
       ctx.font = `bold ${fontSize}px Arial`;
@@ -147,7 +141,6 @@ export function GameCanvas({ mode, gameState, onCellClick }: GameCanvasProps) {
             const centerX = startX + col * cellSize + cellSize / 2;
             const centerY = startY + row * cellSize + cellSize / 2;
 
-            // Color based on symbol
             if (symbol === 'X') {
               ctx.fillStyle = colorX;
             } else if (symbol === 'O') {
@@ -164,7 +157,6 @@ export function GameCanvas({ mode, gameState, onCellClick }: GameCanvasProps) {
         }
       }
 
-      // Draw winning line if exists
       if (gameState.winningLine && gameState.winningLine.length > 0) {
         ctx.strokeStyle = colorWin;
         ctx.lineWidth = 8;

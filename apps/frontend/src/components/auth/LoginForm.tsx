@@ -66,9 +66,11 @@ export function LoginForm() {
         disabled={isLoggingIn}
       />
 
+      {/* Messages */}
       {apiError && <Alert variant="error">{apiError}</Alert>}
       {successMessage && <Alert variant="success">{successMessage}</Alert>}
 
+      {/* Input Fields */}
       <Input
         label={t('pages.login.usernameLabel')}
         type="text"
@@ -91,6 +93,7 @@ export function LoginForm() {
         autoComplete="current-password"
       />
 
+      {/* Submit */}
       <Button type="submit" variant="primary" fullWidth disabled={isLoggingIn}>
         {isLoggingIn ? t('pages.login.submitting') : t('pages.login.submit')}
       </Button>

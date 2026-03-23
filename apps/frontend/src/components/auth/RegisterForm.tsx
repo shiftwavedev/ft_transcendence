@@ -66,6 +66,7 @@ export function RegisterForm() {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
+      {/* Dev User Selector */}
       {import.meta.env.DEV && (
         <DevUserSelector
           onSelectUser={(user) =>
@@ -83,9 +84,11 @@ export function RegisterForm() {
         />
       )}
 
+      {/* Messages */}
       {apiError && <Alert variant="error">{apiError}</Alert>}
       {successMessage && <Alert variant="success">{successMessage}</Alert>}
 
+      {/* Name Fields */}
       <div className="grid grid-cols-2 gap-4">
         <Input
           label={t('pages.register.firstnameLabel')}
@@ -110,6 +113,7 @@ export function RegisterForm() {
         />
       </div>
 
+      {/* Account Fields */}
       <Input
         label={t('pages.register.usernameLabel')}
         type="text"
@@ -166,6 +170,7 @@ export function RegisterForm() {
         </div>
       </div>
 
+      {/* Consent */}
       <Checkbox
         label={t('pages.register.consentLabel')}
         checked={formData.consentPrivacyPolicy}
@@ -174,6 +179,7 @@ export function RegisterForm() {
         disabled={isRegistering}
       />
 
+      {/* Submit */}
       <Button type="submit" variant="primary" fullWidth disabled={isRegistering}>
         {isRegistering ? t('pages.register.submitting') : t('pages.register.submit')}
       </Button>

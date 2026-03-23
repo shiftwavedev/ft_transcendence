@@ -82,8 +82,10 @@ export function PersonalInformationTab({ user }: { user: UserProfile }) {
 
   return (
     <div className="flex flex-col gap-6">
+      {/* Avatar */}
       <AvatarUpload user={user} />
 
+      {/* Profile Form */}
       <Card className="w-full">
         <h2 className="text-xl font-semibold mb-4">{t('pages.profil.tabs.personalInformation')}</h2>
         <form onSubmit={handleSubmit} className="flex flex-col space-y-4">
@@ -148,6 +150,7 @@ export function PersonalInformationTab({ user }: { user: UserProfile }) {
             </div>
           </div>
 
+          {/* Submit */}
           <Button
             type="submit"
             variant="primary"

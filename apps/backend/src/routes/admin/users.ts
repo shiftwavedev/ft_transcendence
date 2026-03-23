@@ -7,10 +7,6 @@ import { parsePositiveInt } from '../../utils/params.js';
 import { getAvatarUrl } from '../avatar.js';
 
 export async function registerAdminUsersRoutes(fastify: FastifyInstance): Promise<void> {
-  // ─────────────────────────────────────────────────────────────────────────
-  // GET /api/admin/users?limit=20&offset=0
-  // Paginated list of all users with role and stats
-  // ─────────────────────────────────────────────────────────────────────────
   fastify.get<{ Querystring: { limit?: string; offset?: string } }>(
     '/api/admin/users',
     { onRequest: [fastify.authenticateAdmin] },
@@ -56,11 +52,6 @@ export async function registerAdminUsersRoutes(fastify: FastifyInstance): Promis
     }
   );
 
-  // ─────────────────────────────────────────────────────────────────────────
-  // PUT /api/admin/users/:userId/role
-  // Promote or demote a user role
-  // Body: { role: 'user' | 'admin' }
-  // ─────────────────────────────────────────────────────────────────────────
   fastify.put<{ Params: { userId: string }; Body: { role: string } }>(
     '/api/admin/users/:userId/role',
     { onRequest: [fastify.authenticateAdmin] },
@@ -90,10 +81,6 @@ export async function registerAdminUsersRoutes(fastify: FastifyInstance): Promis
     }
   );
 
-  // ─────────────────────────────────────────────────────────────────────────
-  // PUT /api/admin/users/:userId
-  // Edit user fields: username, email, firstname, lastname, role
-  // ─────────────────────────────────────────────────────────────────────────
   fastify.put<{
     Params: { userId: string };
     Body: {
@@ -165,10 +152,6 @@ export async function registerAdminUsersRoutes(fastify: FastifyInstance): Promis
     }
   );
 
-  // ─────────────────────────────────────────────────────────────────────────
-  // DELETE /api/admin/users/:userId
-  // Delete a user account (cannot delete yourself)
-  // ─────────────────────────────────────────────────────────────────────────
   fastify.delete<{ Params: { userId: string } }>(
     '/api/admin/users/:userId',
     { onRequest: [fastify.authenticateAdmin] },
