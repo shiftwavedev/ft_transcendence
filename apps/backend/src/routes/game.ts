@@ -176,7 +176,7 @@ export async function registerGameRoutes(fastify: FastifyInstance): Promise<void
       },
     },
     async (_, reply) => {
-      const rooms = gameManager.getAvailableRooms();
+      const rooms = gameManager.getAvailableRooms().filter((r) => r.visibility === 'public');
 
       return reply.send({
         statusCode: 200,
