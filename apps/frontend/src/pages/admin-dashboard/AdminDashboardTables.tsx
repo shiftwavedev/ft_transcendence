@@ -1,9 +1,8 @@
 import type { AdminGameEntry, AdminUserEntry, TopPlayer } from '@ft-transcendence/shared-types';
 import { useNavigate } from 'react-router-dom';
 
+import { useTranslation } from '../../hooks/useTranslation';
 import { Card } from '../../components/ui/Card';
-
-type TranslateFn = (key: string, params?: Record<string, string>) => string | string[];
 
 export interface PaginatedResult<T> {
   data: T[];
@@ -12,10 +11,10 @@ export interface PaginatedResult<T> {
 
 interface TopPlayersTableProps {
   players: TopPlayer[];
-  t: TranslateFn;
 }
 
-export function TopPlayersTable({ players, t }: TopPlayersTableProps) {
+export function TopPlayersTable({ players }: TopPlayersTableProps) {
+  const { t } = useTranslation();
   return (
     <Card variant="bordered" className="overflow-hidden p-0">
       <div className="overflow-x-auto">
@@ -75,7 +74,6 @@ interface UsersTableProps {
   onEdit: (user: AdminUserEntry) => void;
   onDelete: (user: AdminUserEntry) => void;
   onUsersPageChange: (nextPage: number) => void;
-  t: TranslateFn;
 }
 
 export function UsersTable({
@@ -86,9 +84,9 @@ export function UsersTable({
   onEdit,
   onDelete,
   onUsersPageChange,
-  t,
 }: UsersTableProps) {
   const navigate = useNavigate();
+  const { t } = useTranslation();
 
   return (
     <Card variant="bordered" className="overflow-hidden p-0">
@@ -183,7 +181,6 @@ interface GamesTableProps {
   pageSize: number;
   getGameStatusLabel: (status: string) => string;
   onGamesPageChange: (nextPage: number) => void;
-  t: TranslateFn;
 }
 
 export function GamesTable({
@@ -192,8 +189,8 @@ export function GamesTable({
   pageSize,
   getGameStatusLabel,
   onGamesPageChange,
-  t,
 }: GamesTableProps) {
+  const { t } = useTranslation();
   return (
     <Card variant="bordered" className="overflow-hidden p-0">
       <div className="overflow-x-auto">

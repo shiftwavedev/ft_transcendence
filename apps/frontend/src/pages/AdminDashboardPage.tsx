@@ -178,7 +178,7 @@ export function AdminDashboardPage() {
         )}
         {topPlayers && topPlayers.length > 0 && (
           <Section title={t('admin.tables.topPlayers')}>
-            <TopPlayersTable players={topPlayers} t={t} />
+            <TopPlayersTable players={topPlayers} />
           </Section>
         )}
       </div>
@@ -193,7 +193,6 @@ export function AdminDashboardPage() {
             onEdit={handleOpenEdit}
             onDelete={setDeleteTarget}
             onUsersPageChange={setUsersPage}
-            t={t}
           />
         </Section>
       )}
@@ -206,7 +205,6 @@ export function AdminDashboardPage() {
             pageSize={PAGE_SIZE}
             getGameStatusLabel={getGameStatusLabel}
             onGamesPageChange={setGamesPage}
-            t={t}
           />
         </Section>
       )}

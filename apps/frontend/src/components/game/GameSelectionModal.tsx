@@ -26,9 +26,9 @@ export function GameSelectionModal({ open, userName, onClose }: GameSelectionMod
     mutationFn: api.createGame,
     onSuccess: (data: CreateGameResponse['data']) => {
       setErrorMessage(null);
-      sessionStorage.setItem('gameMode', data.mode);
-      sessionStorage.setItem('roomName', data.roomName);
-      navigate(`/game/${data.roomId}`);
+      navigate(`/game/${data.roomId}`, {
+        state: { gameMode: data.mode, roomName: data.roomName },
+      });
     },
     onError: (error) => {
       if (error instanceof ApiError && error.status === 409) {

@@ -1,4 +1,4 @@
-import { useParams } from 'react-router-dom';
+import { useLocation, useParams } from 'react-router-dom';
 
 import { GameCanvas } from '../components/game/GameCanvas';
 import { GameOverlay } from '../components/game/GameOverlay';
@@ -19,10 +19,9 @@ export function GamePage() {
   const { t } = useTranslation();
   useDocumentTitle(t('pages.game.pageTitle'));
   const { roomId } = useParams<{ roomId: string }>();
-
-  // Get game mode and room name from sessionStorage (set by GameSelectionModal)
-  const gameMode = sessionStorage.getItem('gameMode') as '1v1' | '1v1v1' | null;
-  const roomName = sessionStorage.getItem('roomName');
+  const { state } = useLocation();
+  const gameMode = (state as { gameMode?: '1v1' | '1v1v1' } | null)?.gameMode ?? null;
+  const roomName = (state as { roomName?: string } | null)?.roomName ?? null;
 
   // Connect to game room via WebSocket
   const { gameState, sendMove, status, error } = useGameRoom({

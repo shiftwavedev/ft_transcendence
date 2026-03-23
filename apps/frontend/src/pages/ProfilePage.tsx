@@ -39,7 +39,7 @@ export function ProfilePage() {
   // 2. Fetch My Friends (to check if profile user is my friend)
   const { data: myFriendsData } = useQuery({
     queryKey: ['friends'],
-    queryFn: api.getAll,
+    queryFn: api.getMyFriends,
     enabled: !!currentUser,
   });
 
@@ -113,7 +113,7 @@ export function ProfilePage() {
   });
 
   const removeFriendMutation = useMutation({
-    mutationFn: api.remove,
+    mutationFn: api.removeFriend,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['friends'] });
       queryClient.invalidateQueries({ queryKey: ['pendingFriends'] });

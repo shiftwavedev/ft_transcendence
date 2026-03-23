@@ -26,9 +26,9 @@ function CreateGamePanel() {
     mutationFn: api.createGame,
     onSuccess: (data: CreateGameResponse['data']) => {
       setError(null);
-      sessionStorage.setItem('gameMode', data.mode);
-      sessionStorage.setItem('roomName', data.roomName);
-      navigate(`/game/${data.roomId}`);
+      navigate(`/game/${data.roomId}`, {
+        state: { gameMode: data.mode, roomName: data.roomName },
+      });
     },
     onError: (err) => {
       if (err instanceof ApiError && err.status === 409) {
@@ -158,9 +158,9 @@ function RoomRow({ room }: { room: AvailableRoom }) {
   const isFull = room.players >= room.maxPlayers;
 
   const handleJoin = () => {
-    sessionStorage.setItem('gameMode', room.mode);
-    sessionStorage.setItem('roomName', room.roomName);
-    navigate(`/game/${room.roomId}`);
+    navigate(`/game/${room.roomId}`, {
+      state: { gameMode: room.mode, roomName: room.roomName },
+    });
   };
 
   return (

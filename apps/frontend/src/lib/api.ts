@@ -365,7 +365,7 @@ export const api = {
   /**
    * Get all friends
    */
-  getAll: async () => {
+  getMyFriends: async () => {
     const response = await fetchValidated(`${API_BASE}/api/friends`, friendsListResponseSchema, {
       method: 'GET',
       credentials: 'include',
@@ -418,7 +418,7 @@ export const api = {
     });
   },
 
-  remove: async (userId: number) => {
+  removeFriend: async (userId: number) => {
     const csrfToken = await getOrFetchCsrfToken();
     await fetchValidated(`${API_BASE}/api/friends/${userId}`, successResponseSchema, {
       method: 'DELETE',

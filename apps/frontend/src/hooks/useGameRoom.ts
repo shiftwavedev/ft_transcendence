@@ -63,10 +63,6 @@ export function useGameRoom(options: UseGameRoomOptions): UseGameRoomReturn {
           case 'room_joined':
             setGameState(data.payload.state);
             setPlayerIndex(data.payload.playerIndex);
-            // Store room name in sessionStorage so it can be displayed in the UI
-            if (data.payload.roomName) {
-              sessionStorage.setItem('roomName', data.payload.roomName);
-            }
             break;
 
           case 'player_joined':
