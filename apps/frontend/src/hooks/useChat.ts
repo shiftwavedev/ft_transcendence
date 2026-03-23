@@ -1,6 +1,8 @@
 import type { ChatMessage } from '@ft-transcendence/shared-types';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
+import { WS_RECONNECT_BASE_MS, WS_RECONNECT_MAX_MS } from '../constants/websocket';
+
 type ConnectionStatus = 'connecting' | 'connected' | 'disconnected' | 'error';
 
 interface UseChatReturn {
@@ -93,7 +95,10 @@ export function useChat(options: UseChatOptions = {}): UseChatReturn {
       setStatus('disconnected');
       socketRef.current = null;
 
-      const delay = Math.min(1000 * Math.pow(2, reconnectAttemptsRef.current), 30000);
+      const delay = Math.min(
+        WS_RECONNECT_BASE_MS * Math.pow(2, reconnectAttemptsRef.current),
+        WS_RECONNECT_MAX_MS
+      );
       reconnectAttemptsRef.current += 1;
       reconnectTimeoutRef.current = setTimeout(() => {
         connect();

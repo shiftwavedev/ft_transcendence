@@ -25,6 +25,10 @@ import {
 import { KpiCard, Section } from './admin-dashboard/AdminDashboardUi';
 
 const PAGE_SIZE = 20;
+const ADMIN_REFETCH_INTERVAL_MS = 30_000;
+const TOP_PLAYERS_LIMIT = 10;
+const CHART_COLOR_ACCENT = '#B389F7';
+const CHART_COLOR_WARNING = '#fbbf24';
 
 export function AdminDashboardPage() {
   const { t } = useTranslation();
@@ -43,7 +47,7 @@ export function AdminDashboardPage() {
   const { data: overview } = useQuery<AdminOverview>({
     queryKey: ['adminOverview'],
     queryFn: api.getAdminOverview,
-    refetchInterval: 30_000,
+    refetchInterval: ADMIN_REFETCH_INTERVAL_MS,
   });
 
   const { data: gamesOverTime } = useQuery<TimeSeriesPoint[]>({
@@ -63,7 +67,7 @@ export function AdminDashboardPage() {
 
   const { data: topPlayers } = useQuery<TopPlayer[]>({
     queryKey: ['adminTopPlayers'],
-    queryFn: () => api.getAdminTopPlayers(10),
+    queryFn: () => api.getAdminTopPlayers(TOP_PLAYERS_LIMIT),
   });
 
   const { data: usersResult } = useQuery<PaginatedResult<AdminUserEntry>>({
@@ -155,14 +159,18 @@ export function AdminDashboardPage() {
         {gamesOverTime && (
           <Section title={t('admin.charts.gamesPerDay')}>
             <Card variant="bordered" className="p-3 sm:p-6">
-              <AreaChart data={gamesOverTime} color="#B389F7" seriesName="Games" />
+              <AreaChart data={gamesOverTime} color={CHART_COLOR_ACCENT} seriesName="Games" />
             </Card>
           </Section>
         )}
         {regsOverTime && (
           <Section title={t('admin.charts.registrationsPerDay')}>
             <Card variant="bordered" className="p-3 sm:p-6">
-              <AreaChart data={regsOverTime} color="#fbbf24" seriesName="Registrations" />
+              <AreaChart
+                data={regsOverTime}
+                color={CHART_COLOR_WARNING}
+                seriesName="Registrations"
+              />
             </Card>
           </Section>
         )}

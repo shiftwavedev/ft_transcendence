@@ -10,6 +10,11 @@ interface GameCanvasProps {
   onCellClick?: (row: number, col: number) => void;
 }
 
+const CANVAS_SIZE = 800;
+const CANVAS_PADDING = 40; // 20px each side
+const SYMBOL_SIZE_RATIO = 0.4; // font size relative to cell
+const GRID_LINE_WIDTH = 3;
+
 export function GameCanvas({ mode, gameState, onCellClick }: GameCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const gridRef = useRef<HTMLDivElement>(null);
@@ -63,14 +68,11 @@ export function GameCanvas({ mode, gameState, onCellClick }: GameCanvasProps) {
     return mode === '1v1v1' ? 4 : 3;
   }, [mode, gameState]);
 
-  // Calculate cell size to maximize board usage within the 800x800 canvas
-  const padding = 40; // Total padding (20px each side)
-  const canvasSize = 800;
-  const cellSize = (canvasSize - padding) / gridSize;
+  const cellSize = (CANVAS_SIZE - CANVAS_PADDING) / gridSize;
 
   const totalSize = cellSize * gridSize;
-  const startX = (canvasSize - totalSize) / 2;
-  const startY = (canvasSize - totalSize) / 2;
+  const startX = (CANVAS_SIZE - totalSize) / 2;
+  const startY = (CANVAS_SIZE - totalSize) / 2;
 
   const handleClick = (e: React.MouseEvent<HTMLCanvasElement>) => {
     const canvas = canvasRef.current;
@@ -104,8 +106,8 @@ export function GameCanvas({ mode, gameState, onCellClick }: GameCanvasProps) {
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    canvas.width = 800;
-    canvas.height = 800;
+    canvas.width = CANVAS_SIZE;
+    canvas.height = CANVAS_SIZE;
 
     // Clear canvas
     ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -121,7 +123,7 @@ export function GameCanvas({ mode, gameState, onCellClick }: GameCanvasProps) {
     // Draw Grid
     ctx.strokeStyle = colorBorder;
     ctx.lineCap = 'round';
-    ctx.lineWidth = 3;
+    ctx.lineWidth = GRID_LINE_WIDTH;
 
     for (let row = 0; row < gridSize; row++) {
       for (let col = 0; col < gridSize; col++) {
@@ -133,7 +135,7 @@ export function GameCanvas({ mode, gameState, onCellClick }: GameCanvasProps) {
 
     // Draw game state (symbols)
     if (gameState?.board) {
-      const fontSize = Math.floor(cellSize * 0.4);
+      const fontSize = Math.floor(cellSize * SYMBOL_SIZE_RATIO);
       ctx.font = `bold ${fontSize}px Arial`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
@@ -185,8 +187,8 @@ export function GameCanvas({ mode, gameState, onCellClick }: GameCanvasProps) {
   }, [gridSize, cellSize, startX, startY, gameState, theme]);
 
   // Percentages used to align the overlay grid with the canvas board area
-  const overlayOffset = (startX / canvasSize) * 100;
-  const overlaySize = (totalSize / canvasSize) * 100;
+  const overlayOffset = (startX / CANVAS_SIZE) * 100;
+  const overlaySize = (totalSize / CANVAS_SIZE) * 100;
 
   return (
     <div className="relative">

@@ -1,6 +1,8 @@
 import type { GameState } from '@ft-transcendence/shared-types';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
+import { WS_RECONNECT_BASE_MS, WS_RECONNECT_MAX_MS } from '../constants/websocket';
+
 type ConnectionStatus = 'connecting' | 'connected' | 'disconnected' | 'error';
 
 interface UseGameRoomReturn {
@@ -106,7 +108,10 @@ export function useGameRoom(options: UseGameRoomOptions): UseGameRoomReturn {
 
       // Only auto-reconnect if it was not a normal closure (code 1000) or auth error (code 1008)
       if (event.code !== 1000 && event.code !== 1008) {
-        const delay = Math.min(1000 * Math.pow(2, reconnectAttemptsRef.current), 30000);
+        const delay = Math.min(
+          WS_RECONNECT_BASE_MS * Math.pow(2, reconnectAttemptsRef.current),
+          WS_RECONNECT_MAX_MS
+        );
         reconnectAttemptsRef.current += 1;
         reconnectTimeoutRef.current = setTimeout(() => {
           connect();
