@@ -58,7 +58,8 @@ function getNestedValue(
 interface LanguageContextValue {
   language: Language;
   setLanguage: (lang: Language) => void;
-  t: (key: string, params?: Record<string, string>) => string | string[];
+  t: (key: string, params?: Record<string, string>) => string;
+  tArray: (key: string) => string[];
 }
 
 export const LanguageContext = createContext<LanguageContextValue | null>(null);
@@ -86,7 +87,7 @@ export function LanguageProvider({ children }: LanguageProviderProps) {
   }, []);
 
   const t = useCallback(
-    (key: string, params?: Record<string, string>): string | string[] => {
+    (key: string, params?: Record<string, string>): string => {
       const keyPath = key.split('.');
 
       let translation = getNestedValue(translations[language] as Record<string, unknown>, keyPath);
@@ -100,9 +101,9 @@ export function LanguageProvider({ children }: LanguageProviderProps) {
         return key;
       }
 
-      // If it's an array, return it directly
       if (Array.isArray(translation)) {
-        return translation;
+        console.warn(`Translation key "${key}" is an array — use tArray() instead`);
+        return key;
       }
 
       if (params) {
@@ -116,9 +117,33 @@ export function LanguageProvider({ children }: LanguageProviderProps) {
     [language]
   );
 
+  const tArray = useCallback(
+    (key: string): string[] => {
+      const keyPath = key.split('.');
+
+      let translation = getNestedValue(translations[language] as Record<string, unknown>, keyPath);
+
+      if (translation === null && language !== 'fr') {
+        translation = getNestedValue(translations.fr as Record<string, unknown>, keyPath);
+      }
+
+      if (translation === null) {
+        console.warn(`Translation key not found: "${key}"`);
+        return [];
+      }
+
+      if (Array.isArray(translation)) {
+        return translation;
+      }
+
+      return [translation];
+    },
+    [language]
+  );
+
   const value: LanguageContextValue = useMemo(
-    () => ({ language, setLanguage, t }),
-    [language, setLanguage, t]
+    () => ({ language, setLanguage, t, tArray }),
+    [language, setLanguage, t, tArray]
   );
 
   return <LanguageContext.Provider value={value}>{children}</LanguageContext.Provider>;

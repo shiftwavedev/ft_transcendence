@@ -39,7 +39,7 @@ export function PersonalInformationTab({ user }: { user: UserProfile }) {
         email: userData.email,
         language: (userData.language || 'en') as Language,
       });
-      setSuccess(t('pages.profil.personalInformation.success') as string);
+      setSuccess(t('pages.profil.personalInformation.success'));
       setFieldErrors({});
     },
     onError: (error: Error) => {
@@ -90,7 +90,7 @@ export function PersonalInformationTab({ user }: { user: UserProfile }) {
           {message && <Alert variant={message.isError ? 'error' : 'success'}>{message.text}</Alert>}
           <Input
             type="text"
-            label={t('pages.profil.personalInformation.firstnameLabel') as string}
+            label={t('pages.profil.personalInformation.firstnameLabel')}
             value={formData.firstname}
             onChange={(e) => setFormData({ ...formData, firstname: e.target.value })}
             fullWidth
@@ -99,7 +99,7 @@ export function PersonalInformationTab({ user }: { user: UserProfile }) {
           />
           <Input
             type="text"
-            label={t('pages.profil.personalInformation.lastnameLabel') as string}
+            label={t('pages.profil.personalInformation.lastnameLabel')}
             value={formData.lastname}
             onChange={(e) => setFormData({ ...formData, lastname: e.target.value })}
             fullWidth
@@ -108,7 +108,7 @@ export function PersonalInformationTab({ user }: { user: UserProfile }) {
           />
           <Input
             type="text"
-            label={t('pages.profil.personalInformation.usernameLabel') as string}
+            label={t('pages.profil.personalInformation.usernameLabel')}
             value={formData.username}
             onChange={(e) => setFormData({ ...formData, username: e.target.value })}
             fullWidth
@@ -117,7 +117,7 @@ export function PersonalInformationTab({ user }: { user: UserProfile }) {
           />
           <Input
             type="email"
-            label={t('pages.profil.personalInformation.emailLabel') as string}
+            label={t('pages.profil.personalInformation.emailLabel')}
             value={formData.email}
             onChange={(e) => setFormData({ ...formData, email: e.target.value })}
             fullWidth
@@ -127,9 +127,7 @@ export function PersonalInformationTab({ user }: { user: UserProfile }) {
 
           {/* Language selector */}
           <div>
-            <p className="text-sm font-medium text-game-primary mb-2">
-              {t('common.language') as string}
-            </p>
+            <p className="text-sm font-medium text-game-primary mb-2">{t('common.language')}</p>
             <div className="flex gap-2">
               {LANGUAGES.map((lang) => (
                 <button
@@ -157,8 +155,8 @@ export function PersonalInformationTab({ user }: { user: UserProfile }) {
             disabled={updateProfileMutation.isPending}
           >
             {updateProfileMutation.isPending
-              ? (t('common.loading') as string)
-              : (t('pages.profil.personalInformation.submit') as string)}
+              ? t('common.loading')
+              : t('pages.profil.personalInformation.submit')}
           </Button>
         </form>
       </Card>

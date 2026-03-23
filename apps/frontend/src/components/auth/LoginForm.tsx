@@ -45,7 +45,7 @@ export function LoginForm() {
 
     try {
       await login(result.data);
-      setSuccessMessage(t('pages.login.success', { username: result.data.username }) as string);
+      setSuccessMessage(t('pages.login.success', { username: result.data.username }));
       setTimeout(() => {
         navigate('/profile');
       }, 1000);
@@ -70,7 +70,7 @@ export function LoginForm() {
       {successMessage && <Alert variant="success">{successMessage}</Alert>}
 
       <Input
-        label={t('pages.login.usernameLabel') as string}
+        label={t('pages.login.usernameLabel')}
         type="text"
         value={formData.username}
         onChange={(e) => setFormData({ ...formData, username: e.target.value })}
@@ -81,7 +81,7 @@ export function LoginForm() {
       />
 
       <Input
-        label={t('pages.login.passwordLabel') as string}
+        label={t('pages.login.passwordLabel')}
         type="password"
         value={formData.password}
         onChange={(e) => setFormData({ ...formData, password: e.target.value })}
@@ -92,9 +92,7 @@ export function LoginForm() {
       />
 
       <Button type="submit" variant="primary" fullWidth disabled={isLoggingIn}>
-        {isLoggingIn
-          ? (t('pages.login.submitting') as string)
-          : (t('pages.login.submit') as string)}
+        {isLoggingIn ? t('pages.login.submitting') : t('pages.login.submit')}
       </Button>
     </form>
   );

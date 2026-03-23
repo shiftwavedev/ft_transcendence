@@ -46,7 +46,7 @@ export default defineConfig({
   build: {
     outDir: 'dist',
     emptyOutDir: true,
-    sourcemap: true, // Pour le debugging en production
+    sourcemap: false,
     rollupOptions: {
       output: {
         manualChunks: {

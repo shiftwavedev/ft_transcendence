@@ -28,7 +28,7 @@ const PAGE_SIZE = 20;
 
 export function AdminDashboardPage() {
   const { t } = useTranslation();
-  useDocumentTitle(t('admin.dashboard.title') as string);
+  useDocumentTitle(t('admin.dashboard.title'));
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const [gamesPage, setGamesPage] = useState(0);
@@ -98,10 +98,10 @@ export function AdminDashboardPage() {
   });
 
   const getGameStatusLabel = (status: string): string => {
-    if (status === 'finished') return t('admin.tables.statusValues.finished') as string;
-    if (status === 'playing') return t('admin.tables.statusValues.playing') as string;
-    if (status === 'abandoned') return t('admin.tables.statusValues.abandoned') as string;
-    if (status === 'waiting') return t('admin.tables.statusValues.waiting') as string;
+    if (status === 'finished') return t('admin.tables.statusValues.finished');
+    if (status === 'playing') return t('admin.tables.statusValues.playing');
+    if (status === 'abandoned') return t('admin.tables.statusValues.abandoned');
+    if (status === 'waiting') return t('admin.tables.statusValues.waiting');
     return status;
   };
 

@@ -86,8 +86,8 @@ export function decryptMessage(content: string): string {
   if (content.includes(':') && content.split(':').length === 3) {
     try {
       return decrypt(content);
-    } catch (err) {
-      console.error('[crypto] decryptMessage() failed to decrypt:', err);
+    } catch {
+      // Content was not encrypted or has an invalid format — return as-is
     }
   }
   return content;

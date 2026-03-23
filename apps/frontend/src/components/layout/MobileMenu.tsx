@@ -163,7 +163,7 @@ export function MobileMenu({ navLinks, className = '' }: MobileMenuProps) {
               }}
               className={`w-full text-left ${ITEM_CSS}`}
             >
-              {theme === 'dark' ? '☀ Light mode' : '☾ Dark mode'}
+              {theme === 'dark' ? t('common.theme.light') : t('common.theme.dark')}
             </button>
           </div>
         </div>

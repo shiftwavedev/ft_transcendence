@@ -95,10 +95,10 @@ export function useGameRoom(options: UseGameRoomOptions): UseGameRoomReturn {
             break;
 
           default:
-            console.warn('Unknown message type:', data.type);
+            break;
         }
-      } catch (err) {
-        console.error('Failed to parse WebSocket message:', err);
+      } catch {
+        // Ignore malformed messages
       }
     };
 
@@ -114,8 +114,7 @@ export function useGameRoom(options: UseGameRoomOptions): UseGameRoomReturn {
       }
     };
 
-    socket.onerror = (err) => {
-      console.error('❌ WebSocket error:', err);
+    socket.onerror = () => {
       setStatus('error');
       setError('Connection error');
     };
@@ -139,8 +138,6 @@ export function useGameRoom(options: UseGameRoomOptions): UseGameRoomReturn {
             payload: { row, col },
           })
         );
-      } else {
-        console.warn('Cannot send move: socket not open');
       }
     },
     [gameState]

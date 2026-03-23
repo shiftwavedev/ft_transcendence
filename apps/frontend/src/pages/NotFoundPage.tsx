@@ -9,7 +9,7 @@ import { useTranslation } from '../hooks/useTranslation';
  */
 export function NotFoundPage() {
   const { t } = useTranslation();
-  useDocumentTitle(t('pages.notFound.title') as string);
+  useDocumentTitle(t('pages.notFound.title'));
 
   return (
     <div className="flex-1 flex items-center justify-center px-4">

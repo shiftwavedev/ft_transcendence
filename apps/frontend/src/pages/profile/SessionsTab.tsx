@@ -27,7 +27,7 @@ export function SessionsTab() {
     mutationFn: api.revokeSession,
     onSuccess: () => {
       refetch();
-      setSuccess(t('pages.profil.sessions.revokedSuccess') as string);
+      setSuccess(t('pages.profil.sessions.revokedSuccess'));
     },
     onError: (error: Error) => {
       setError(error.message || 'Failed to revoke session');
@@ -38,7 +38,7 @@ export function SessionsTab() {
     mutationFn: api.revokeOtherSessions,
     onSuccess: () => {
       refetch();
-      setSuccess('All other sessions revoked successfully');
+      setSuccess(t('pages.profil.sessions.revokedAllSuccess'));
     },
     onError: (error: Error) => {
       setError(error.message || 'Failed to revoke sessions');
@@ -121,8 +121,8 @@ export function SessionsTab() {
             disabled={revokeAllOthersMutation.isPending}
           >
             {revokeAllOthersMutation.isPending
-              ? (t('common.loading') as string)
-              : (t('pages.profil.sessions.revokeAllOthers') as string)}
+              ? t('common.loading')
+              : t('pages.profil.sessions.revokeAllOthers')}
           </Button>
         </div>
       )}

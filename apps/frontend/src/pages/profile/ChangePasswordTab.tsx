@@ -29,7 +29,7 @@ export function ChangePasswordTab() {
     mutationFn: api.changePassword,
     onSuccess: () => {
       setFormData({ oldPassword: '', newPassword: '', newPasswordConfirm: '' });
-      setSuccess(t('pages.profil.changePassword.success') as string);
+      setSuccess(t('pages.profil.changePassword.success'));
       setFieldErrors({});
     },
     onError: (error: Error) => {
@@ -69,7 +69,7 @@ export function ChangePasswordTab() {
         {message && <Alert variant={message.isError ? 'error' : 'success'}>{message.text}</Alert>}
         <Input
           type="password"
-          label={t('pages.profil.changePassword.oldPasswordLabel') as string}
+          label={t('pages.profil.changePassword.oldPasswordLabel')}
           value={formData.oldPassword}
           onChange={(e) => setFormData({ ...formData, oldPassword: e.target.value })}
           fullWidth
@@ -78,7 +78,7 @@ export function ChangePasswordTab() {
         />
         <Input
           type="password"
-          label={t('pages.profil.changePassword.newPasswordLabel') as string}
+          label={t('pages.profil.changePassword.newPasswordLabel')}
           value={formData.newPassword}
           onChange={(e) => setFormData({ ...formData, newPassword: e.target.value })}
           fullWidth
@@ -87,7 +87,7 @@ export function ChangePasswordTab() {
         />
         <Input
           type="password"
-          label={t('pages.profil.changePassword.newPasswordConfirmLabel') as string}
+          label={t('pages.profil.changePassword.newPasswordConfirmLabel')}
           value={formData.newPasswordConfirm}
           onChange={(e) => setFormData({ ...formData, newPasswordConfirm: e.target.value })}
           fullWidth
@@ -101,8 +101,8 @@ export function ChangePasswordTab() {
           disabled={changePasswordMutation.isPending}
         >
           {changePasswordMutation.isPending
-            ? (t('common.changing') as string)
-            : (t('pages.profil.changePassword.submit') as string)}
+            ? t('common.changing')
+            : t('pages.profil.changePassword.submit')}
         </Button>
       </form>
     </Card>

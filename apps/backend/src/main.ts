@@ -134,7 +134,7 @@ const buildServer = () => {
             // Fire-and-forget: update last seen timestamp
             prisma.users
               .update({ where: { id: accessPayload.id }, data: { lastSeenAtMs: Date.now() } })
-              .catch(() => {});
+              .catch((err) => fastify.log.warn(err, 'Failed to update lastSeenAtMs'));
             return;
           }
         } catch {
@@ -347,7 +347,7 @@ const start = async () => {
 
   try {
     await server.listen({ port, host });
-    console.log(`Backend running on http://${host}:${port}`);
+    server.log.info(`Backend running on http://${host}:${port}`);
   } catch (err) {
     server.log.error(err);
     process.exit(1);

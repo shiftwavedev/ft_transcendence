@@ -110,7 +110,7 @@ export async function registerChatRoutes(fastify: FastifyInstance): Promise<void
    */
   fastify.get('/ws/chat', { websocket: true }, async (socket: WebSocket, request) => {
     // Authenticate user from cookies
-    let user: JwtPayload | null = null;
+    let user: JwtPayload;
 
     try {
       const authToken = request.cookies.authToken;
@@ -143,20 +143,23 @@ export async function registerChatRoutes(fastify: FastifyInstance): Promise<void
       return;
     }
 
+    // Extract user info before registering handlers to avoid non-null assertions
+    const { id: userId, username } = user;
+
     // Register client
     connectedClients.set(socket, {
       socket,
-      userId: user.id,
-      username: user.username,
+      userId,
+      username,
     });
 
-    fastify.log.info({ userId: user.id, username: user.username }, 'User connected to chat');
+    fastify.log.info({ userId, username }, 'User connected to chat');
 
     // Notify others that user joined
     broadcast(
       {
         type: 'user_joined',
-        payload: { username: user.username },
+        payload: { username },
       },
       socket
     );
@@ -180,7 +183,7 @@ export async function registerChatRoutes(fastify: FastifyInstance): Promise<void
         // Save message to database and get user avatar in a single query
         const savedMessage = await fastify.prisma.messages.create({
           data: {
-            senderId: user!.id,
+            senderId: userId,
             content: encryptedContent,
             createdAtMs: now,
           },
@@ -196,8 +199,8 @@ export async function registerChatRoutes(fastify: FastifyInstance): Promise<void
         // Create message object
         const message: ChatMessage = {
           id: savedMessage.id,
-          senderId: user!.id,
-          senderUsername: user!.username,
+          senderId: userId,
+          senderUsername: username,
           senderAvatarUrl: getAvatarUrl(savedMessage.sender.avatar),
           content,
           createdAt: now,

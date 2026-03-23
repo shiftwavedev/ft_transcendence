@@ -10,7 +10,7 @@ import { useTranslation } from '../hooks/useTranslation';
  */
 export function RegisterPage() {
   const { t } = useTranslation();
-  useDocumentTitle(t('pages.register.title') as string);
+  useDocumentTitle(t('pages.register.title'));
 
   return (
     <div className="flex-1 flex items-center justify-center px-4 py-8">

@@ -246,6 +246,7 @@ export const es = {
         passwordLabel: 'Confirma con tu contraseña',
         submit: 'Eliminar mi cuenta',
         deleting: 'Eliminando...',
+        deleteSuccess: 'Cuenta eliminada correctamente. Redirigiendo...',
         error: 'Error: {message}',
         confirmDialog:
           '⚠️ ADVERTENCIA: ¡Esta acción no se puede deshacer!\n\nTodos sus datos serán eliminados permanentemente.\n\n¿Está absolutamente seguro de que desea eliminar su cuenta?',
@@ -259,6 +260,7 @@ export const es = {
         loading: 'Cargando sesiones...',
         error: 'Error: {message}',
         revokedSuccess: 'Sesión revocada exitosamente',
+        revokedAllSuccess: 'Todas las demás sesiones han sido revocadas',
         createdAt: 'Creada el',
         expiresAt: 'Expira el',
         userAgent: 'Dispositivo',
@@ -352,6 +354,10 @@ export const es = {
     saving: 'Guardando...',
     changing: 'Cambiando...',
     language: 'Idioma',
+    theme: {
+      light: '☀ Modo claro',
+      dark: '☾ Modo oscuro',
+    },
   },
   footer: {
     about: 'Acerca de',

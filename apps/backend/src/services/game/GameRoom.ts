@@ -444,8 +444,8 @@ export class GameRoom {
           );
           player.socket.close(WS_CLOSE_CODE.GOING_AWAY, 'Server shutdown');
         }
-      } catch (error) {
-        console.error('Error closing WebSocket connection:', error);
+      } catch {
+        // Ignore errors during shutdown cleanup
       }
     }
   }

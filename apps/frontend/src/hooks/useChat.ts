@@ -37,8 +37,8 @@ export function useChat(options: UseChatOptions = {}): UseChatReturn {
         const data = await response.json();
         setMessages(data.data.messages);
       }
-    } catch (err) {
-      console.error('Failed to load chat history:', err);
+    } catch {
+      // History load failure is non-fatal; chat still connects
     }
   }, [isAuthenticated]);
 
@@ -75,19 +75,15 @@ export function useChat(options: UseChatOptions = {}): UseChatReturn {
             });
             break;
           case 'user_joined':
-            // Optional: show notification
-            console.log(`${data.payload.username} joined the chat`);
             break;
           case 'user_left':
-            // Optional: show notification
-            console.log(`${data.payload.username} left the chat`);
             break;
           case 'error':
             setError(data.payload);
             break;
         }
-      } catch (err) {
-        console.error('Failed to parse WebSocket message:', err);
+      } catch {
+        // Ignore malformed messages
       }
     };
 

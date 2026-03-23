@@ -246,6 +246,7 @@ export const fr = {
         passwordLabel: 'Confirmez avec votre mot de passe',
         submit: 'Supprimer mon compte',
         deleting: 'Suppression...',
+        deleteSuccess: 'Compte supprimé avec succès. Redirection...',
         error: 'Erreur : {message}',
         confirmDialog:
           '⚠️ ATTENTION : Cette action est irréversible !\n\nToutes vos données seront définitivement supprimées.\n\nÊtes-vous absolument sûr de vouloir supprimer votre compte ?',
@@ -259,6 +260,7 @@ export const fr = {
         loading: 'Chargement des sessions...',
         error: 'Erreur : {message}',
         revokedSuccess: 'Session révoquée avec succès',
+        revokedAllSuccess: 'Toutes les autres sessions ont été révoquées',
         createdAt: 'Créée le',
         expiresAt: 'Expire le',
         userAgent: 'Appareil',
@@ -351,6 +353,10 @@ export const fr = {
     saving: 'Enregistrement...',
     changing: 'Modification...',
     language: 'Langue',
+    theme: {
+      light: '☀ Mode clair',
+      dark: '☾ Mode sombre',
+    },
   },
   footer: {
     about: 'À propos',

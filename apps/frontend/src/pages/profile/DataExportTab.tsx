@@ -20,7 +20,7 @@ export function DataExportTab() {
     onSuccess: (data) => {
       const dateStr = new Date().toISOString().split('T')[0];
       downloadJsonFile(data, `gdpr-export-${dateStr}.json`);
-      setSuccess(t('pages.profil.dataExport.exportSuccess') as string);
+      setSuccess(t('pages.profil.dataExport.exportSuccess'));
     },
     onError: (error: Error) => {
       setError(error.message || 'Failed to export data');
@@ -44,8 +44,8 @@ export function DataExportTab() {
         disabled={exportMutation.isPending}
       >
         {exportMutation.isPending
-          ? (t('pages.profil.dataExport.exporting') as string)
-          : (t('pages.profil.dataExport.exportButton') as string)}
+          ? t('pages.profil.dataExport.exporting')
+          : t('pages.profil.dataExport.exportButton')}
       </Button>
     </Card>
   );

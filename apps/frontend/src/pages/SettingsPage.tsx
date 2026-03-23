@@ -20,7 +20,7 @@ import {
 export function SettingsPage() {
   const { user } = useAuth();
   const { t } = useTranslation();
-  useDocumentTitle(t('pages.profil.title') as string);
+  useDocumentTitle(t('pages.profil.title'));
   const [activeTab, setActiveTab] = useState<TabId>('personal-information');
 
   return (

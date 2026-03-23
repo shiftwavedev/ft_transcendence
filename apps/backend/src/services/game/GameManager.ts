@@ -224,8 +224,8 @@ export class GameManager {
               where: { roomId: roomId },
               data: { status: 'abandoned' },
             });
-          } catch (error) {
-            console.error('Failed to mark game as abandoned:', error);
+          } catch {
+            // Non-critical: room cleanup continues even if DB update fails
           }
         }
         this.rooms.delete(roomId);
@@ -301,8 +301,8 @@ export class GameManager {
             status: 'abandoned',
           },
         });
-      } catch (error) {
-        console.error('Failed to mark games as abandoned during shutdown:', error);
+      } catch {
+        // Non-critical: shutdown continues even if DB update fails
       }
     }
 

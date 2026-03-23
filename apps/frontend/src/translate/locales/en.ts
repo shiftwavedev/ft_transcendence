@@ -246,6 +246,7 @@ export const en = {
         passwordLabel: 'Confirm with your password',
         submit: 'Delete my account',
         deleting: 'Deleting...',
+        deleteSuccess: 'Account deleted successfully. Redirecting...',
         error: 'Error: {message}',
         confirmDialog:
           '⚠️ WARNING: This action cannot be undone!\n\nAll your data will be permanently deleted.\n\nAre you absolutely sure you want to delete your account?',
@@ -259,6 +260,7 @@ export const en = {
         loading: 'Loading sessions...',
         error: 'Error: {message}',
         revokedSuccess: 'Session revoked successfully',
+        revokedAllSuccess: 'All other sessions revoked successfully',
         createdAt: 'Created on',
         expiresAt: 'Expires on',
         userAgent: 'Device',
@@ -352,7 +354,10 @@ export const en = {
     saving: 'Saving...',
     changing: 'Changing...',
     language: 'Language',
-    //    deleting: 'Deleting...', // duplicate
+    theme: {
+      light: '☀ Light mode',
+      dark: '☾ Dark mode',
+    },
   },
   footer: {
     about: 'About',

@@ -53,7 +53,7 @@ export function RegisterForm() {
 
     try {
       await register(result.data);
-      setSuccessMessage(t('pages.register.success', { username: result.data.username }) as string);
+      setSuccessMessage(t('pages.register.success', { username: result.data.username }));
       setTimeout(() => {
         navigate('/profile');
       }, 1500);
@@ -86,7 +86,7 @@ export function RegisterForm() {
 
       <div className="grid grid-cols-2 gap-4">
         <Input
-          label={t('pages.register.firstnameLabel') as string}
+          label={t('pages.register.firstnameLabel')}
           type="text"
           value={formData.firstname}
           onChange={(e) => setFormData({ ...formData, firstname: e.target.value })}
@@ -97,7 +97,7 @@ export function RegisterForm() {
         />
 
         <Input
-          label={t('pages.register.lastnameLabel') as string}
+          label={t('pages.register.lastnameLabel')}
           type="text"
           value={formData.lastname}
           onChange={(e) => setFormData({ ...formData, lastname: e.target.value })}
@@ -109,7 +109,7 @@ export function RegisterForm() {
       </div>
 
       <Input
-        label={t('pages.register.usernameLabel') as string}
+        label={t('pages.register.usernameLabel')}
         type="text"
         value={formData.username}
         onChange={(e) => setFormData({ ...formData, username: e.target.value })}
@@ -120,7 +120,7 @@ export function RegisterForm() {
       />
 
       <Input
-        label={t('pages.register.emailLabel') as string}
+        label={t('pages.register.emailLabel')}
         type="email"
         value={formData.email}
         onChange={(e) => setFormData({ ...formData, email: e.target.value })}
@@ -143,9 +143,7 @@ export function RegisterForm() {
 
       {/* Language selector */}
       <div>
-        <p className="text-sm font-medium text-game-primary mb-2">
-          {t('common.language') as string}
-        </p>
+        <p className="text-sm font-medium text-game-primary mb-2">{t('common.language')}</p>
         <div className="flex gap-2">
           {LANGUAGES.map((lang) => (
             <button
@@ -167,7 +165,7 @@ export function RegisterForm() {
       </div>
 
       <Checkbox
-        label={t('pages.register.consentLabel') as string}
+        label={t('pages.register.consentLabel')}
         checked={formData.consentPrivacyPolicy}
         onChange={(e) => setFormData({ ...formData, consentPrivacyPolicy: e.target.checked })}
         error={errors.consentPrivacyPolicy}
@@ -175,9 +173,7 @@ export function RegisterForm() {
       />
 
       <Button type="submit" variant="primary" fullWidth disabled={isRegistering}>
-        {isRegistering
-          ? (t('pages.register.submitting') as string)
-          : (t('pages.register.submit') as string)}
+        {isRegistering ? t('pages.register.submitting') : t('pages.register.submit')}
       </Button>
     </form>
   );

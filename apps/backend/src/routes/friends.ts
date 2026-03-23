@@ -137,7 +137,10 @@ export async function registerFriendsRoutes(fastify: FastifyInstance): Promise<v
     },
     async (request, reply) => {
       const currentUserId = getUserId(request);
-      const friendId = parseInt(request.params.userId);
+      const friendId = parseInt(request.params.userId, 10);
+      if (isNaN(friendId)) {
+        return reply.code(400).send({ statusCode: 400, error: 'Invalid user ID' });
+      }
 
       await fastify.prisma.friendships.deleteMany({
         where: {

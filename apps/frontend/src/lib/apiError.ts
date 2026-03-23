@@ -74,7 +74,6 @@ export async function fetchValidated<T>(
   // Validate response against schema
   const parseResult = responseSchema.safeParse(data);
   if (!parseResult.success) {
-    console.error('Invalid response schema:', parseResult.error);
     throw new Error(`Invalid response schema: ${parseResult.error.message}`);
   }
 
