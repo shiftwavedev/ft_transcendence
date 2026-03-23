@@ -8,6 +8,25 @@ import { z } from 'zod';
 import { checkAndUnlock } from '../services/achievements.js';
 import { getAvatarUrl } from './avatar.js';
 
+interface FriendEntry {
+  id: number;
+  username: string;
+  firstname: string | null;
+  lastname: string | null;
+  avatar: string | null;
+  lastSeenAtMs: number | null;
+}
+
+interface FriendshipRecord {
+  requesterId: number;
+  requester: FriendEntry;
+  addressee: FriendEntry;
+}
+
+function mapFriendship(friendship: FriendshipRecord, viewpointUserId: number): FriendEntry {
+  return friendship.requesterId === viewpointUserId ? friendship.addressee : friendship.requester;
+}
+
 const successResponseSchema = z.object({
   statusCode: z.number(),
   message: z.string(),
@@ -194,19 +213,7 @@ export async function registerFriendsRoutes(fastify: FastifyInstance): Promise<v
         },
       });
 
-      const friends = friendships.map((friendship) => {
-        // Determine which user is the friend (not the current user)
-        const friend =
-          friendship.requesterId === currentUserId ? friendship.addressee : friendship.requester;
-        return {
-          id: friend.id,
-          username: friend.username,
-          firstname: friend.firstname,
-          lastname: friend.lastname,
-          avatar: friend.avatar,
-          lastSeenAtMs: friend.lastSeenAtMs,
-        };
-      });
+      const friends = friendships.map((friendship) => mapFriendship(friendship, currentUserId));
 
       return reply.send({
         statusCode: 200,
@@ -273,19 +280,7 @@ export async function registerFriendsRoutes(fastify: FastifyInstance): Promise<v
         },
       });
 
-      const friends = friendships.map((friendship) => {
-        // Determine which user is the friend (not the target user)
-        const friend =
-          friendship.requesterId === targetUserId ? friendship.addressee : friendship.requester;
-        return {
-          id: friend.id,
-          username: friend.username,
-          firstname: friend.firstname,
-          lastname: friend.lastname,
-          avatar: friend.avatar,
-          lastSeenAtMs: friend.lastSeenAtMs,
-        };
-      });
+      const friends = friendships.map((friendship) => mapFriendship(friendship, targetUserId));
 
       return reply.send({
         statusCode: 200,

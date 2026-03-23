@@ -14,7 +14,7 @@ import {
 } from 'fastify-type-provider-zod';
 
 import { registerStaticPlugin } from '../src/plugins/static.js';
-import { registerAdminRoutes } from '../src/routes/admin.js';
+import { registerAdminRoutes } from '../src/routes/admin/index.js';
 import { registerAuthRoutes } from '../src/routes/auth.js';
 import { registerAvatarRoutes } from '../src/routes/avatar.js';
 import { registerChatRoutes } from '../src/routes/chat.js';
