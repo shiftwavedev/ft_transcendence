@@ -27,8 +27,6 @@ import { KpiCard, Section } from './admin-dashboard/AdminDashboardUi';
 const PAGE_SIZE = 20;
 const ADMIN_REFETCH_INTERVAL_MS = 30_000;
 const TOP_PLAYERS_LIMIT = 10;
-const CHART_COLOR_ACCENT = '#B389F7';
-const CHART_COLOR_WARNING = '#fbbf24';
 
 export function AdminDashboardPage() {
   const { t } = useTranslation();
@@ -51,6 +49,10 @@ export function AdminDashboardPage() {
     handleOpenEdit,
     handleSubmitEdit,
   } = useAdminUsers(usersPage, PAGE_SIZE);
+
+  const cssVars = getComputedStyle(document.documentElement);
+  const chartColorAccent = cssVars.getPropertyValue('--color-chart-violet').trim();
+  const chartColorWarn = cssVars.getPropertyValue('--color-chart-amber').trim();
 
   const { data: overview } = useQuery<AdminOverview>({
     queryKey: ['adminOverview'],
@@ -124,18 +126,14 @@ export function AdminDashboardPage() {
         {gamesOverTime && (
           <Section title={t('admin.charts.gamesPerDay')}>
             <Card variant="bordered" className="p-3 sm:p-6">
-              <AreaChart data={gamesOverTime} color={CHART_COLOR_ACCENT} seriesName="Games" />
+              <AreaChart data={gamesOverTime} color={chartColorAccent} seriesName="Games" />
             </Card>
           </Section>
         )}
         {regsOverTime && (
           <Section title={t('admin.charts.registrationsPerDay')}>
             <Card variant="bordered" className="p-3 sm:p-6">
-              <AreaChart
-                data={regsOverTime}
-                color={CHART_COLOR_WARNING}
-                seriesName="Registrations"
-              />
+              <AreaChart data={regsOverTime} color={chartColorWarn} seriesName="Registrations" />
             </Card>
           </Section>
         )}

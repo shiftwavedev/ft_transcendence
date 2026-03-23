@@ -44,6 +44,17 @@
 
   /* Misc */
   --color-overlay: rgba(28, 25, 23, 0.85);
+  --color-shadow: rgba(0, 0, 0, 0.12);
+
+  /* Charts (theme-invariant palette) */
+  --color-chart-violet: #b389f7;
+  --color-chart-amber: #fbbf24;
+  --color-chart-muted-gold: #cac572;
+  --color-chart-muted-warm: #a09070;
+
+  /* Charts (theme-dependent) */
+  --color-chart-grid: #2a2445;
+  --color-chart-stroke: #0f0d1a;
 
   /* Typography */
   --font-display: 'Orbitron', system-ui, sans-serif;
@@ -87,6 +98,10 @@
 
   /* Misc */
   --color-overlay: rgba(26, 17, 51, 0.6);
+
+  /* Charts (theme-dependent) */
+  --color-chart-grid: #e8e0f0;
+  --color-chart-stroke: #f5f3ff;
 }
 
 /* ─────────────────────────────────────────

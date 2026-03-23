@@ -5,21 +5,13 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { useTheme } from '../../hooks/useTheme';
 
-// Palette colors (match CSS variables)
-const ACCENT_VIOLET = '#B389F7';
-const ACCENT_AMBER = '#fbbf24';
-const MUTED_GOLD = '#CAC572';
-const MUTED_WARM = '#a09070';
-
-const PIE_COLORS = [ACCENT_VIOLET, ACCENT_AMBER, MUTED_GOLD, MUTED_WARM];
-
 interface AreaChartProps {
   data: TimeSeriesPoint[];
   color?: string;
   seriesName?: string;
 }
 
-export function AreaChart({ data, color = ACCENT_VIOLET, seriesName = 'Series' }: AreaChartProps) {
+export function AreaChart({ data, color, seriesName = 'Series' }: AreaChartProps) {
   const { theme } = useTheme();
   const isDark = theme === 'dark';
   const containerRef = useRef<HTMLDivElement>(null);
@@ -57,8 +49,10 @@ export function AreaChart({ data, color = ACCENT_VIOLET, seriesName = 'Series' }
   const tickCapacity = Math.max(2, Math.floor((viewportWidth - 24) / (isMobile ? 72 : 90)));
   const tickAmount = Math.min(Math.max(categories.length - 1, 1), tickCapacity);
 
-  const axisColor = isDark ? '#fdf6e3' : '#2a1f3d';
-  const gridColor = isDark ? '#2a2445' : '#e8e0f0';
+  const cssVars = getComputedStyle(document.documentElement);
+  const axisColor = cssVars.getPropertyValue('--color-text-primary').trim();
+  const gridColor = cssVars.getPropertyValue('--color-chart-grid').trim();
+  const resolvedColor = color ?? cssVars.getPropertyValue('--color-chart-violet').trim();
 
   const options = useMemo<ApexOptions>(
     () => ({
@@ -85,7 +79,7 @@ export function AreaChart({ data, color = ACCENT_VIOLET, seriesName = 'Series' }
           opacityFrom: 0.35,
           opacityTo: 0,
           shade: 'dark',
-          gradientToColors: [color],
+          gradientToColors: [resolvedColor],
         },
       },
       dataLabels: { enabled: false },
@@ -104,7 +98,7 @@ export function AreaChart({ data, color = ACCENT_VIOLET, seriesName = 'Series' }
           bottom: 0,
         },
       },
-      colors: [color],
+      colors: [resolvedColor],
       markers: {
         size: 0,
         hover: { sizeOffset: 4 },
@@ -136,7 +130,16 @@ export function AreaChart({ data, color = ACCENT_VIOLET, seriesName = 'Series' }
       },
       responsive: [],
     }),
-    [axisColor, categories, chartHeight, color, gridColor, isMobile, isNarrowMobile, tickAmount]
+    [
+      axisColor,
+      categories,
+      chartHeight,
+      resolvedColor,
+      gridColor,
+      isMobile,
+      isNarrowMobile,
+      tickAmount,
+    ]
   );
 
   const series = useMemo(
@@ -164,16 +167,26 @@ interface ModePieChartProps {
 
 export function ModePieChart({ data }: ModePieChartProps) {
   const { theme } = useTheme();
-  const isDark = theme === 'dark';
   const series = useMemo(() => data.map((entry) => entry.count), [data]);
   const labels = useMemo(() => data.map((entry) => entry.mode), [data]);
   const total = data.reduce((sum, entry) => sum + entry.count, 0) || 1;
+  const { pieColors, strokeColor, legendColor } = useMemo(() => {
+    const s = getComputedStyle(document.documentElement);
+    return {
+      pieColors: [
+        '--color-chart-violet',
+        '--color-chart-amber',
+        '--color-chart-muted-gold',
+        '--color-chart-muted-warm',
+      ].map((v) => s.getPropertyValue(v).trim()),
+      strokeColor: s.getPropertyValue('--color-chart-stroke').trim(),
+      legendColor: s.getPropertyValue('--color-text-primary').trim(),
+    };
+  }, [theme]);
   const colors = useMemo(
-    () => labels.map((_, index) => PIE_COLORS[index % PIE_COLORS.length]),
-    [labels]
+    () => labels.map((_, index) => pieColors[index % pieColors.length]),
+    [labels, pieColors]
   );
-  const strokeColor = isDark ? '#0f0d1a' : '#f5f3ff';
-  const legendColor = isDark ? '#fdf6e3' : '#2a1f3d';
 
   const options = useMemo<ApexOptions>(
     () => ({
@@ -244,7 +257,7 @@ export function ModePieChart({ data }: ModePieChartProps) {
         },
       ],
     }),
-    [colors, isDark, labels, legendColor, strokeColor]
+    [colors, labels, legendColor, strokeColor]
   );
 
   return (

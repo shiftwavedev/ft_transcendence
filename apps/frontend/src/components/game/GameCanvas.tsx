@@ -114,11 +114,11 @@ export function GameCanvas({ mode, gameState, onCellClick }: GameCanvasProps) {
 
     // Read theme-aware colors from CSS variables
     const style = getComputedStyle(document.documentElement);
-    const colorBorder = style.getPropertyValue('--color-border').trim() || '#3a3260';
-    const colorX = style.getPropertyValue('--color-accent-primary').trim() || '#B389F7';
-    const colorO = style.getPropertyValue('--color-accent-secondary').trim() || '#F9ED59';
-    const colorY = style.getPropertyValue('--color-success').trim() || '#86efac';
-    const colorWin = style.getPropertyValue('--color-accent-gold').trim() || '#CAC572';
+    const colorBorder = style.getPropertyValue('--color-border').trim();
+    const colorX = style.getPropertyValue('--color-accent-primary').trim();
+    const colorO = style.getPropertyValue('--color-accent-secondary').trim();
+    const colorY = style.getPropertyValue('--color-success').trim();
+    const colorWin = style.getPropertyValue('--color-accent-gold').trim();
 
     // Draw Grid
     ctx.strokeStyle = colorBorder;
@@ -156,7 +156,7 @@ export function GameCanvas({ mode, gameState, onCellClick }: GameCanvasProps) {
               ctx.fillStyle = colorY;
             }
 
-            ctx.shadowColor = 'rgba(0, 0, 0, 0.1)';
+            ctx.shadowColor = style.getPropertyValue('--color-shadow').trim();
             ctx.shadowBlur = 4;
             ctx.fillText(symbol, centerX, centerY);
             ctx.shadowColor = 'transparent';
@@ -196,7 +196,7 @@ export function GameCanvas({ mode, gameState, onCellClick }: GameCanvasProps) {
         ref={canvasRef}
         onClick={handleClick}
         aria-hidden="true"
-        className="max-w-full h-auto bg-game-surface border-2 border-game-border rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.12)]"
+        className="max-w-full h-auto bg-game-surface border-2 border-game-border rounded-2xl shadow-[0_8px_30px_var(--color-shadow)]"
       />
       {/* Transparent interactive overlay — APG Grid pattern (roving tabindex + arrow keys) */}
       {gameState?.board && (
