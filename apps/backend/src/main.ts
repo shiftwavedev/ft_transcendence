@@ -18,6 +18,12 @@ import {
   type ZodTypeProvider,
 } from 'fastify-type-provider-zod';
 
+import {
+  CLEANUP_INTERVAL_MS,
+  EXPIRED_SESSION_RETENTION_MS,
+  LOGIN_ATTEMPT_RETENTION_MS,
+  MULTIPART_MAX_FILE_SIZE_BYTES,
+} from './constants/server.js';
 import { prisma } from './db/prisma.js';
 import { registerStaticPlugin } from './plugins/static.js';
 import { registerAchievementsRoutes } from './routes/achievements.js';
@@ -211,7 +217,7 @@ const buildServer = () => {
   // Session cleanup: remove expired sessions older than 7 days past expiry
   fastify.ready().then(() => {
     const cleanupExpiredSessions = async () => {
-      const cutoff = Date.now() - 7 * 24 * 60 * 60 * 1000;
+      const cutoff = Date.now() - EXPIRED_SESSION_RETENTION_MS;
       const result = await prisma.refreshSessions.deleteMany({
         where: {
           expiresAtMs: {
@@ -224,7 +230,7 @@ const buildServer = () => {
       }
 
       // Also cleanup old login attempts (older than 30 days)
-      const loginCutoff = Date.now() - 30 * 24 * 60 * 60 * 1000;
+      const loginCutoff = Date.now() - LOGIN_ATTEMPT_RETENTION_MS;
       await prisma.loginAttempts.deleteMany({
         where: {
           attemptedAtMs: {
@@ -240,14 +246,11 @@ const buildServer = () => {
     });
 
     // Schedule cleanup every 24 hours
-    setInterval(
-      () => {
-        cleanupExpiredSessions().catch((err) => {
-          fastify.log.error(err, 'Failed to cleanup expired sessions');
-        });
-      },
-      24 * 60 * 60 * 1000
-    );
+    setInterval(() => {
+      cleanupExpiredSessions().catch((err) => {
+        fastify.log.error(err, 'Failed to cleanup expired sessions');
+      });
+    }, CLEANUP_INTERVAL_MS);
   });
 
   fastify.register(fCookie, {
@@ -267,7 +270,7 @@ const buildServer = () => {
   // Register multipart for file uploads (avatars)
   fastify.register(multipart, {
     limits: {
-      fileSize: 2 * 1024 * 1024, // 2MB max
+      fileSize: MULTIPART_MAX_FILE_SIZE_BYTES,
       files: 1, // Only 1 file at a time
     },
   });

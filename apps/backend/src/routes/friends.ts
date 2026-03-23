@@ -1,6 +1,7 @@
 import type { FastifyInstance } from 'fastify';
 
 import { getUserId } from '../utils/auth.js';
+import { parsePositiveInt } from '../utils/params.js';
 import type { ZodTypeProvider } from 'fastify-type-provider-zod';
 import { z } from 'zod';
 
@@ -137,8 +138,8 @@ export async function registerFriendsRoutes(fastify: FastifyInstance): Promise<v
     },
     async (request, reply) => {
       const currentUserId = getUserId(request);
-      const friendId = parseInt(request.params.userId, 10);
-      if (isNaN(friendId)) {
+      const friendId = parsePositiveInt(request.params.userId);
+      if (friendId === null) {
         return reply.code(400).send({ statusCode: 400, error: 'Invalid user ID' });
       }
 
@@ -228,9 +229,12 @@ export async function registerFriendsRoutes(fastify: FastifyInstance): Promise<v
       onRequest: [fastify.authenticate],
     },
     async (request, reply) => {
-      const targetUserId = parseInt(request.params.userId);
+      const targetUserId = parsePositiveInt(request.params.userId);
+      if (targetUserId === null) {
+        return reply.code(400).send({ statusCode: 400, error: 'Invalid user ID' });
+      }
 
-      // Vérifier si l'utilisateur existe
+      // Check if target user exists
       const targetUser = await fastify.prisma.users.findUnique({
         where: { id: targetUserId },
         select: { id: true },

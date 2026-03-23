@@ -13,6 +13,7 @@ import bcrypt from 'bcrypt';
 import type { FastifyInstance, FastifyReply } from 'fastify';
 import type { ZodTypeProvider } from 'fastify-type-provider-zod';
 
+import { MAX_LOGIN_ATTEMPTS, LOCKOUT_WINDOW_MS } from '../constants/auth.js';
 import { clearAuthCookies, cookieBaseOptions } from '../utils/cookies.js';
 import { sha256Hex } from '../utils/crypto.js';
 import { getBcryptSaltRounds } from '../utils/env.js';
@@ -76,10 +77,6 @@ async function establishSession(
 }
 
 export async function registerAuthRoutes(fastify: FastifyInstance): Promise<void> {
-  // Account lockout configuration
-  const MAX_LOGIN_ATTEMPTS = 5;
-  const LOCKOUT_WINDOW_MS = 15 * 60 * 1000; // 15 minutes
-
   fastify.withTypeProvider<ZodTypeProvider>().post(
     '/api/login',
     {
@@ -208,7 +205,7 @@ export async function registerAuthRoutes(fastify: FastifyInstance): Promise<void
           return reply.code(401).send({ statusCode: 401, error: 'Unauthorized' });
         }
 
-        const tokenHash = sha256Hex(rt);
+        const tokenHash = sha256Hex(refreshToken);
         const session = await fastify.prisma.refreshSessions.findUnique({
           where: { tokenHash },
           select: {

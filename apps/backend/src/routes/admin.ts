@@ -1,6 +1,14 @@
 import type { JwtPayload } from '@ft-transcendence/shared-types';
 import type { FastifyInstance } from 'fastify';
 
+import {
+  DEFAULT_PAGINATION_LIMIT,
+  DEFAULT_STATS_DAYS,
+  MAX_STATS_LOOKBACK_DAYS,
+  TOP_PLAYERS_LIMIT,
+} from '../constants/admin.js';
+import { parsePositiveInt } from '../utils/params.js';
+
 import { getAvatarUrl } from './avatar.js';
 
 /**
@@ -54,7 +62,10 @@ export async function registerAdminRoutes(fastify: FastifyInstance): Promise<voi
     '/api/admin/stats/games-over-time',
     { onRequest: [fastify.authenticateAdmin] },
     async (request, reply) => {
-      const days = Math.min(parseInt(request.query.days ?? '30', 10) || 30, 90);
+      const days = Math.min(
+        parseInt(request.query.days ?? String(DEFAULT_STATS_DAYS), 10) || DEFAULT_STATS_DAYS,
+        MAX_STATS_LOOKBACK_DAYS
+      );
       const fromMs = Date.now() - days * 24 * 60 * 60 * 1000;
 
       const games = await fastify.prisma.games.findMany({
@@ -82,7 +93,10 @@ export async function registerAdminRoutes(fastify: FastifyInstance): Promise<voi
     async (request, reply) => {
       // We derive registration date from the earliest RefreshSession per user
       // as Users table has no createdAtMs. We use UserConsents.consentDate as proxy.
-      const days = Math.min(parseInt(request.query.days ?? '30', 10) || 30, 90);
+      const days = Math.min(
+        parseInt(request.query.days ?? String(DEFAULT_STATS_DAYS), 10) || DEFAULT_STATS_DAYS,
+        MAX_STATS_LOOKBACK_DAYS
+      );
       const fromMs = Date.now() - days * 24 * 60 * 60 * 1000;
 
       const consents = await fastify.prisma.userConsents.findMany({
@@ -125,7 +139,10 @@ export async function registerAdminRoutes(fastify: FastifyInstance): Promise<voi
     '/api/admin/stats/top-players',
     { onRequest: [fastify.authenticateAdmin] },
     async (request, reply) => {
-      const limit = Math.min(parseInt(request.query.limit ?? '10', 10) || 10, 50);
+      const limit = Math.min(
+        parseInt(request.query.limit ?? String(TOP_PLAYERS_LIMIT), 10) || TOP_PLAYERS_LIMIT,
+        50
+      );
 
       const stats = await fastify.prisma.playerStats.findMany({
         where: { gamesPlayed: { gt: 0 } },
@@ -157,7 +174,11 @@ export async function registerAdminRoutes(fastify: FastifyInstance): Promise<voi
     '/api/admin/games',
     { onRequest: [fastify.authenticateAdmin] },
     async (request, reply) => {
-      const limit = Math.min(parseInt(request.query.limit ?? '20', 10) || 20, 100);
+      const limit = Math.min(
+        parseInt(request.query.limit ?? String(DEFAULT_PAGINATION_LIMIT), 10) ||
+          DEFAULT_PAGINATION_LIMIT,
+        100
+      );
       const offset = parseInt(request.query.offset ?? '0', 10) || 0;
 
       const [games, total] = await Promise.all([
@@ -204,7 +225,11 @@ export async function registerAdminRoutes(fastify: FastifyInstance): Promise<voi
     '/api/admin/users',
     { onRequest: [fastify.authenticateAdmin] },
     async (request, reply) => {
-      const limit = Math.min(parseInt(request.query.limit ?? '20', 10) || 20, 100);
+      const limit = Math.min(
+        parseInt(request.query.limit ?? String(DEFAULT_PAGINATION_LIMIT), 10) ||
+          DEFAULT_PAGINATION_LIMIT,
+        100
+      );
       const offset = parseInt(request.query.offset ?? '0', 10) || 0;
 
       const [users, total] = await Promise.all([
@@ -250,10 +275,10 @@ export async function registerAdminRoutes(fastify: FastifyInstance): Promise<voi
     '/api/admin/users/:userId/role',
     { onRequest: [fastify.authenticateAdmin] },
     async (request, reply) => {
-      const targetId = parseInt(request.params.userId, 10);
+      const targetId = parsePositiveInt(request.params.userId);
       const currentUser = request.user as JwtPayload;
 
-      if (isNaN(targetId) || targetId <= 0) {
+      if (targetId === null) {
         return reply.code(400).send({ statusCode: 400, error: 'Invalid user ID' });
       }
       if (targetId === currentUser.id) {
@@ -292,10 +317,10 @@ export async function registerAdminRoutes(fastify: FastifyInstance): Promise<voi
     '/api/admin/users/:userId',
     { onRequest: [fastify.authenticateAdmin] },
     async (request, reply) => {
-      const targetId = parseInt(request.params.userId, 10);
+      const targetId = parsePositiveInt(request.params.userId);
       const currentUser = request.user as JwtPayload;
 
-      if (isNaN(targetId) || targetId <= 0) {
+      if (targetId === null) {
         return reply.code(400).send({ statusCode: 400, error: 'Invalid user ID' });
       }
 
@@ -358,10 +383,10 @@ export async function registerAdminRoutes(fastify: FastifyInstance): Promise<voi
     '/api/admin/users/:userId',
     { onRequest: [fastify.authenticateAdmin] },
     async (request, reply) => {
-      const targetId = parseInt(request.params.userId, 10);
+      const targetId = parsePositiveInt(request.params.userId);
       const currentUser = request.user as JwtPayload;
 
-      if (isNaN(targetId) || targetId <= 0) {
+      if (targetId === null) {
         return reply.code(400).send({ statusCode: 400, error: 'Invalid user ID' });
       }
       if (targetId === currentUser.id) {
