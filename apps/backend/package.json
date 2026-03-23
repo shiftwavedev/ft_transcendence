@@ -39,7 +39,7 @@
     "@types/node": "catalog:",
     "@vitest/coverage-v8": "catalog:",
     "fastify-type-provider-zod": "6.1.0",
-    "prisma": "7.4.0",
+    "prisma": "7.5.0",
     "tsx": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:"
