@@ -49,7 +49,7 @@ export type GameState = z.infer<typeof gameStateSchema>;
 export const createGameSchema = z.object({
   mode: z.enum(['1v1', '1v1v1']),
   visibility: z.enum(['public', 'private']),
-  roomName: z.string().min(1).max(50),
+  roomName: z.string().trim().min(1).max(50),
 });
 
 export type CreateGame = z.infer<typeof createGameSchema>;

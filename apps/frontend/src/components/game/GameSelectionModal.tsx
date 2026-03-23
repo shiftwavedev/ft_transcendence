@@ -50,7 +50,7 @@ export function GameSelectionModal({ open, userName, onClose }: GameSelectionMod
     const values = {
       mode: formData.get('Mode') as '1v1' | '1v1v1',
       visibility: formData.get('Visibility') as 'public' | 'private',
-      roomName: (formData.get('roomName') as string) || userName,
+      roomName: (formData.get('roomName') as string).trim() || userName,
     };
     const infosRoom: CreateGame = values as CreateGame;
     return submitMutation.mutate(infosRoom);
