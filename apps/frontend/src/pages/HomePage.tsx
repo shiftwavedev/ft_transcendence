@@ -295,8 +295,8 @@ function UnauthenticatedView() {
             icon={<LeaderboardIcon />}
           />
           <FeatureCard
-            title={t('pages.home.features.liveChat.title') as string}
-            desc={t('pages.home.features.liveChat.desc') as string}
+            title={t('pages.home.features.liveChat.title')}
+            desc={t('pages.home.features.liveChat.desc')}
             icon={<ChatIcon />}
           />
         </div>
@@ -336,7 +336,7 @@ function AuthenticatedView() {
         {/* Header row */}
         <div className="flex items-center justify-between mb-6">
           <h1 className="text-2xl font-bold font-display text-game-primary tracking-tight">
-            {(t('pages.home.welcomeBack') as string).replace('{username}', user?.username ?? '')}
+            {t('pages.home.welcomeBack').replace('{username}', user?.username ?? '')}
           </h1>
           <Button variant="primary" onClick={() => navigate('/game')}>
             {t('pages.home.dashboard.playNow')}
@@ -369,6 +369,6 @@ function AuthenticatedView() {
 export function HomePage() {
   const { isAuthenticated } = useAuth();
   const { t } = useTranslation();
-  useDocumentTitle(t('pages.home.pageTitle') as string);
+  useDocumentTitle(t('pages.home.pageTitle'));
   return isAuthenticated ? <AuthenticatedView /> : <UnauthenticatedView />;
 }

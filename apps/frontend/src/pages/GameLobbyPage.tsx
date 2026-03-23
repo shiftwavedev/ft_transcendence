@@ -32,9 +32,9 @@ function CreateGamePanel() {
     },
     onError: (err) => {
       if (err instanceof ApiError && err.status === 409) {
-        setError(t('pages.lobby.create.errors.roomNameTaken') as string);
+        setError(t('pages.lobby.create.errors.roomNameTaken'));
       } else {
-        setError(t('pages.lobby.create.errors.createFailed') as string);
+        setError(t('pages.lobby.create.errors.createFailed'));
       }
     },
   });
@@ -179,7 +179,7 @@ function RoomRow({ room }: { room: AvailableRoom }) {
           isFull ? 'bg-game-danger text-game-base' : 'bg-game-accent text-game-on-accent'
         }`}
       >
-        {(t('pages.lobby.rooms.players') as string)
+        {t('pages.lobby.rooms.players')
           .replace('{current}', String(room.players))
           .replace('{max}', String(room.maxPlayers))}
       </span>
@@ -278,7 +278,7 @@ function PublicRoomsPanel() {
  */
 export function GameLobbyPage() {
   const { t } = useTranslation();
-  useDocumentTitle(t('pages.lobby.title') as string);
+  useDocumentTitle(t('pages.lobby.title'));
 
   return (
     <div className="flex-1 bg-game-base">

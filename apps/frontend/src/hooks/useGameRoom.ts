@@ -28,6 +28,7 @@ export function useGameRoom(options: UseGameRoomOptions): UseGameRoomReturn {
   const [playerIndex, setPlayerIndex] = useState<number>(-1);
   const socketRef = useRef<WebSocket | null>(null);
   const reconnectTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const reconnectAttemptsRef = useRef(0);
 
   // Connect to WebSocket
   const connect = useCallback(() => {
@@ -51,6 +52,7 @@ export function useGameRoom(options: UseGameRoomOptions): UseGameRoomReturn {
     socket.onopen = () => {
       setStatus('connected');
       setError(null);
+      reconnectAttemptsRef.current = 0;
     };
 
     socket.onmessage = (event) => {
@@ -108,9 +110,11 @@ export function useGameRoom(options: UseGameRoomOptions): UseGameRoomReturn {
 
       // Only auto-reconnect if it was not a normal closure (code 1000) or auth error (code 1008)
       if (event.code !== 1000 && event.code !== 1008) {
+        const delay = Math.min(1000 * Math.pow(2, reconnectAttemptsRef.current), 30000);
+        reconnectAttemptsRef.current += 1;
         reconnectTimeoutRef.current = setTimeout(() => {
           connect();
-        }, 3000);
+        }, delay);
       }
     };
 

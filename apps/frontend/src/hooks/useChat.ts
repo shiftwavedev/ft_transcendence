@@ -24,6 +24,7 @@ export function useChat(options: UseChatOptions = {}): UseChatReturn {
   const [error, setError] = useState<string | null>(null);
   const socketRef = useRef<WebSocket | null>(null);
   const reconnectTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const reconnectAttemptsRef = useRef(0);
 
   // Load initial history
   const loadHistory = useCallback(async () => {
@@ -60,6 +61,7 @@ export function useChat(options: UseChatOptions = {}): UseChatReturn {
     socket.onopen = () => {
       setStatus('connected');
       setError(null);
+      reconnectAttemptsRef.current = 0;
     };
 
     socket.onmessage = (event) => {
@@ -91,10 +93,11 @@ export function useChat(options: UseChatOptions = {}): UseChatReturn {
       setStatus('disconnected');
       socketRef.current = null;
 
-      // Auto-reconnect after 3 seconds
+      const delay = Math.min(1000 * Math.pow(2, reconnectAttemptsRef.current), 30000);
+      reconnectAttemptsRef.current += 1;
       reconnectTimeoutRef.current = setTimeout(() => {
         connect();
-      }, 3000);
+      }, delay);
     };
 
     socket.onerror = () => {

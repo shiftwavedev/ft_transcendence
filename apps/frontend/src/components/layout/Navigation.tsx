@@ -45,7 +45,7 @@ export function Navigation({ className = '' }: { className?: string }) {
 
   return (
     <nav
-      aria-label={t('nav.mainNav') as string}
+      aria-label={t('nav.mainNav')}
       className={`bg-game-surface rounded-lg shadow-sm border border-game-border m-4 relative ${className}`.trim()}
     >
       <div className="w-full mx-auto max-w-7xl flex items-center justify-between lg:grid lg:grid-cols-[1fr_auto_1fr] px-4 sm:px-6 py-3 sm:py-4">

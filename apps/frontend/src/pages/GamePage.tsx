@@ -17,7 +17,7 @@ import { useTranslation } from '../hooks/useTranslation';
 export function GamePage() {
   const { user } = useAuth();
   const { t } = useTranslation();
-  useDocumentTitle(t('pages.game.pageTitle') as string);
+  useDocumentTitle(t('pages.game.pageTitle'));
   const { roomId } = useParams<{ roomId: string }>();
 
   // Get game mode and room name from sessionStorage (set by GameSelectionModal)

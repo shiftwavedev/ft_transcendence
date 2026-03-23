@@ -203,7 +203,7 @@ export function GameCanvas({ mode, gameState, onCellClick }: GameCanvasProps) {
         <div
           ref={gridRef}
           role="grid"
-          aria-label={t('pages.game.boardLabel') as string}
+          aria-label={t('pages.game.boardLabel')}
           className="absolute"
           style={{
             left: `${overlayOffset}%`,
@@ -232,15 +232,15 @@ export function GameCanvas({ mode, gameState, onCellClick }: GameCanvasProps) {
                   aria-colindex={c + 1}
                   aria-label={
                     cell
-                      ? (t('pages.game.cellOccupied', {
+                      ? t('pages.game.cellOccupied', {
                           symbol: cell,
                           row: String(r + 1),
                           col: String(c + 1),
-                        }) as string)
-                      : (t('pages.game.emptyCell', {
+                        })
+                      : t('pages.game.emptyCell', {
                           row: String(r + 1),
                           col: String(c + 1),
-                        }) as string)
+                        })
                   }
                   className="bg-transparent focus:outline-none focus-visible:ring-2 focus-visible:ring-game-accent focus-visible:ring-inset disabled:cursor-default"
                 />

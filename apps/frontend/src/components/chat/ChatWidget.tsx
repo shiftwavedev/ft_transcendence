@@ -89,7 +89,7 @@ export function ChatWidget() {
         </div>
         <button
           onClick={() => setIsOpen(false)}
-          aria-label={t('chat.close') as string}
+          aria-label={t('chat.close')}
           className="text-game-muted hover:text-game-primary text-xl leading-none transition-colors"
         >
           ×
@@ -100,7 +100,7 @@ export function ChatWidget() {
       <div
         aria-live="polite"
         aria-relevant="additions"
-        aria-label={t('chat.title') as string}
+        aria-label={t('chat.title')}
         className="flex-1 overflow-y-auto p-3 space-y-3"
       >
         {messages.length === 0 ? (
@@ -140,8 +140,8 @@ export function ChatWidget() {
             type="text"
             value={inputValue}
             onChange={(e) => setInputValue(e.target.value)}
-            placeholder={t('chat.placeholder') as string}
-            aria-label={t('chat.inputLabel') as string}
+            placeholder={t('chat.placeholder')}
+            aria-label={t('chat.inputLabel')}
             maxLength={500}
             className="flex-1 px-3 py-2 border border-game-border bg-game-elevated text-game-primary placeholder:text-game-muted rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-game-accent"
             disabled={status !== 'connected'}
@@ -180,7 +180,7 @@ export function ChatWidget() {
         <button
           type="button"
           onClick={() => setIsOpen(!isOpen)}
-          aria-label={t('chat.title') as string}
+          aria-label={t('chat.title')}
           className={`flex flex-col items-center justify-center gap-2 py-6 px-3 shadow-lg pointer-events-auto transition-colors ${
             isOpen
               ? 'bg-game-surface border-y border-r border-game-border rounded-r-none'
