@@ -135,28 +135,31 @@ export function UsersTable({
                   {user.gamesPlayed}
                 </td>
                 <td className="px-2 py-2 text-center sm:px-4">
-                  <div className="flex items-center justify-center gap-2">
+                  <div className="flex items-center justify-center gap-3">
                     <button
                       onClick={() => navigate(`/users/${user.username}`)}
-                      className="text-xs text-game-secondary hover:text-game-primary transition-colors"
+                      className="inline-flex items-center justify-center p-2 rounded text-game-secondary hover:text-game-primary transition-colors"
                       title={String(t('admin.tables.view'))}
+                      aria-label={String(t('admin.tables.view'))}
                     >
-                      👁
+                      <span className="text-sm leading-none">👁</span>
                     </button>
                     <button
                       onClick={() => onEdit(user)}
-                      className="text-xs text-game-accent hover:text-game-primary transition-colors"
+                      className="inline-flex items-center justify-center p-2 rounded text-game-accent hover:text-game-primary transition-colors"
                       title={String(t('admin.tables.edit'))}
+                      aria-label={String(t('admin.tables.edit'))}
                     >
-                      ✏️
+                      <span className="text-sm leading-none">✏️</span>
                     </button>
                     <button
                       onClick={() => onDelete(user)}
                       disabled={currentUserId === user.id}
-                      className="text-xs text-game-danger hover:opacity-80 transition-opacity disabled:opacity-30 disabled:cursor-not-allowed"
+                      className="inline-flex items-center justify-center p-2 rounded text-game-danger hover:opacity-80 transition-opacity disabled:opacity-30 disabled:cursor-not-allowed"
                       title={String(t('admin.tables.delete'))}
+                      aria-label={String(t('admin.tables.delete'))}
                     >
-                      🗑
+                      <span className="text-sm leading-none">🗑</span>
                     </button>
                   </div>
                 </td>
