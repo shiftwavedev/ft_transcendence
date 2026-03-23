@@ -1,6 +1,6 @@
 import type { GameState, PlayerSymbol } from '@ft-transcendence/shared-types';
 
-import { BOARD_CONFIG } from './constants.js';
+import { BOARD_CONFIG, GAME_RULES } from './constants.js';
 import { GameEngine } from './GameEngine.js';
 
 export class TicTacToe3Players extends GameEngine {
@@ -61,12 +61,21 @@ export class TicTacToe3Players extends GameEngine {
 
     const result = this.checkWinner();
     if (result.winner !== null) {
-      this.state.status = 'finished';
-      this.state.winner = result.winner;
-      this.state.winningLine = result.line;
+      const winnerPlayer = this.state.players.find((p) => p.userId === result.winner);
+      if (winnerPlayer) {
+        winnerPlayer.score = (winnerPlayer.score || 0) + 1;
+
+        if (winnerPlayer.score >= GAME_RULES.BO3_WIN_THRESHOLD) {
+          this.state.status = 'finished';
+          this.state.winner = result.winner;
+          this.state.winningLine = result.line;
+        } else {
+          this.state.winner = result.winner;
+          this.state.winningLine = result.line;
+        }
+      }
     } else if (this.isBoardFull()) {
-      this.state.status = 'finished';
-      this.state.winner = null;
+      // Draw: wait for next round to start
     } else {
       this.state.currentPlayer = this.getNextPlayer();
     }
@@ -106,8 +115,8 @@ export class TicTacToe3Players extends GameEngine {
         }
         const winner = checkLine(line);
         if (winner) {
-          const winnerIndex = this.state.players.findIndex((p) => p.symbol === winner);
-          return { winner: winnerIndex, line };
+          const winnerPlayer = this.state.players.find((p) => p.symbol === winner);
+          return { winner: winnerPlayer ? winnerPlayer.userId : null, line };
         }
       }
     }
@@ -120,8 +129,8 @@ export class TicTacToe3Players extends GameEngine {
         }
         const winner = checkLine(line);
         if (winner) {
-          const winnerIndex = this.state.players.findIndex((p) => p.symbol === winner);
-          return { winner: winnerIndex, line };
+          const winnerPlayer = this.state.players.find((p) => p.symbol === winner);
+          return { winner: winnerPlayer ? winnerPlayer.userId : null, line };
         }
       }
     }
@@ -134,8 +143,8 @@ export class TicTacToe3Players extends GameEngine {
         }
         const winner = checkLine(line);
         if (winner) {
-          const winnerIndex = this.state.players.findIndex((p) => p.symbol === winner);
-          return { winner: winnerIndex, line };
+          const winnerPlayer = this.state.players.find((p) => p.symbol === winner);
+          return { winner: winnerPlayer ? winnerPlayer.userId : null, line };
         }
       }
     }
@@ -148,8 +157,8 @@ export class TicTacToe3Players extends GameEngine {
         }
         const winner = checkLine(line);
         if (winner) {
-          const winnerIndex = this.state.players.findIndex((p) => p.symbol === winner);
-          return { winner: winnerIndex, line };
+          const winnerPlayer = this.state.players.find((p) => p.symbol === winner);
+          return { winner: winnerPlayer ? winnerPlayer.userId : null, line };
         }
       }
     }
