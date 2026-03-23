@@ -5,11 +5,9 @@ import { useTheme } from '../../hooks/useTheme';
 import { useTranslation } from '../../hooks/useTranslation';
 
 interface GameCanvasProps {
-  roomId?: string;
   mode?: '1v1' | '1v1v1' | null;
   gameState?: GameState | null;
   onCellClick?: (row: number, col: number) => void;
-  playerIndex?: number;
 }
 
 export function GameCanvas({ mode, gameState, onCellClick }: GameCanvasProps) {

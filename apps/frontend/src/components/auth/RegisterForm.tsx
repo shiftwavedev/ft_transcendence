@@ -66,20 +66,22 @@ export function RegisterForm() {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
-      <DevUserSelector
-        onSelectUser={(user) =>
-          setFormData({
-            firstname: user.firstname || '',
-            lastname: user.lastname || '',
-            username: user.username,
-            email: user.email || '',
-            password: user.password,
-            consentPrivacyPolicy: true,
-            language: language as Language,
-          })
-        }
-        disabled={isRegistering}
-      />
+      {import.meta.env.DEV && (
+        <DevUserSelector
+          onSelectUser={(user) =>
+            setFormData({
+              firstname: user.firstname || '',
+              lastname: user.lastname || '',
+              username: user.username,
+              email: user.email || '',
+              password: user.password,
+              consentPrivacyPolicy: true,
+              language: language as Language,
+            })
+          }
+          disabled={isRegistering}
+        />
+      )}
 
       {apiError && <Alert variant="error">{apiError}</Alert>}
       {successMessage && <Alert variant="success">{successMessage}</Alert>}

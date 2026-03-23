@@ -69,7 +69,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     mutationFn: api.logout,
     onSuccess: () => {
       queryClient.setQueryData(['user'], null);
-      queryClient.invalidateQueries();
+      queryClient.removeQueries();
     },
   });
 

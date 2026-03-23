@@ -35,7 +35,6 @@ import {
   friendsLeaderboardResponseSchema,
   statsResponseSchema,
   matchHistoryResponseSchema,
-  // pendingRequestsResponseSchema,
 } from '@ft-transcendence/shared-types';
 
 import { ApiError, fetchValidated } from './apiError';

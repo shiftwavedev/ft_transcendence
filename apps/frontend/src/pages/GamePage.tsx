@@ -25,7 +25,7 @@ export function GamePage() {
   const roomName = sessionStorage.getItem('roomName');
 
   // Connect to game room via WebSocket
-  const { gameState, sendMove, status, error, playerIndex } = useGameRoom({
+  const { gameState, sendMove, status, error } = useGameRoom({
     roomId: roomId || '',
     enabled: !!roomId,
   });
@@ -58,13 +58,7 @@ export function GamePage() {
               <div className="flex justify-center w-full relative">
                 <GameOverlay gameState={gameState} currentUserId={user?.id} />
 
-                <GameCanvas
-                  roomId={roomId}
-                  mode={gameMode}
-                  gameState={gameState}
-                  onCellClick={sendMove}
-                  playerIndex={playerIndex}
-                />
+                <GameCanvas mode={gameMode} gameState={gameState} onCellClick={sendMove} />
               </div>
             </div>
 

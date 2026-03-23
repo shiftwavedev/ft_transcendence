@@ -8,7 +8,6 @@ import { useNavigate } from 'react-router-dom';
 import { useTranslation } from '../../hooks/useTranslation';
 import { api } from '../../lib/api';
 import { ApiError } from '../../lib/apiError';
-import { queryClient } from '../../lib/queryClient';
 import { Alert } from '../ui/Alert';
 import { Button } from '../ui/Button';
 
@@ -27,7 +26,6 @@ export function GameSelectionModal({ open, userName, onClose }: GameSelectionMod
     mutationFn: api.createGame,
     onSuccess: (data: CreateGameResponse['data']) => {
       setErrorMessage(null);
-      queryClient.invalidateQueries({ queryKey: ['mode'] });
       sessionStorage.setItem('gameMode', data.mode);
       sessionStorage.setItem('roomName', data.roomName);
       navigate(`/game/${data.roomId}`);
