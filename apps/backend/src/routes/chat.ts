@@ -23,9 +23,9 @@ interface ConnectedClient {
 const connectedClients: Map<WebSocket, ConnectedClient> = new Map();
 
 /**
- * Broadcast message to all connected clients
+ * Broadcast message to all connected clients except the sender
  */
-function broadcast(message: object, excludeSocket?: WebSocket): void {
+function broadcastToOthers(message: object, excludeSocket?: WebSocket): void {
   const data = JSON.stringify(message);
   for (const [socket] of connectedClients) {
     if (socket !== excludeSocket && socket.readyState === WS_READY_STATE.OPEN) {
@@ -35,9 +35,9 @@ function broadcast(message: object, excludeSocket?: WebSocket): void {
 }
 
 /**
- * Broadcast to all including sender
+ * Broadcast message to all connected clients including the sender
  */
-function broadcastAll(message: object): void {
+function broadcastToAll(message: object): void {
   const data = JSON.stringify(message);
   for (const [socket] of connectedClients) {
     if (socket.readyState === WS_READY_STATE.OPEN) {
@@ -156,7 +156,7 @@ export async function registerChatRoutes(fastify: FastifyInstance): Promise<void
     fastify.log.info({ userId, username }, 'User connected to chat');
 
     // Notify others that user joined
-    broadcast(
+    broadcastToOthers(
       {
         type: 'user_joined',
         payload: { username },
@@ -207,7 +207,7 @@ export async function registerChatRoutes(fastify: FastifyInstance): Promise<void
         };
 
         // Broadcast to all clients (including sender)
-        broadcastAll({
+        broadcastToAll({
           type: 'chat_message',
           payload: message,
         });
@@ -228,7 +228,7 @@ export async function registerChatRoutes(fastify: FastifyInstance): Promise<void
         connectedClients.delete(socket);
 
         // Notify others that user left
-        broadcast({
+        broadcastToOthers({
           type: 'user_left',
           payload: { username: client.username },
         });

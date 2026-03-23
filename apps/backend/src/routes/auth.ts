@@ -197,10 +197,10 @@ export async function registerAuthRoutes(fastify: FastifyInstance): Promise<void
     },
     async (request, reply) => {
       try {
-        const rt = request.cookies.refreshToken as string | undefined;
-        if (!rt) return reply.code(401).send({ statusCode: 401, error: 'Unauthorized' });
+        const refreshToken = request.cookies.refreshToken as string | undefined;
+        if (!refreshToken) return reply.code(401).send({ statusCode: 401, error: 'Unauthorized' });
 
-        const payload = (await fastify.jwt.verify(rt)) as JwtPayload & {
+        const payload = (await fastify.jwt.verify(refreshToken)) as JwtPayload & {
           typ?: string;
           jti?: string;
         };

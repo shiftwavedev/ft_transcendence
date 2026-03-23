@@ -41,11 +41,11 @@ export async function registerProfileRoutes(fastify: FastifyInstance): Promise<v
     async (request, reply) => {
       const userId = getUserId(request);
       try {
-        const profil = await fastify.prisma.users.findUnique({
+        const profile = await fastify.prisma.users.findUnique({
           where: { id: userId },
         });
 
-        if (!profil) {
+        if (!profile) {
           return reply.code(500).send({
             statusCode: 500,
             error: 'User not found',
@@ -54,20 +54,20 @@ export async function registerProfileRoutes(fastify: FastifyInstance): Promise<v
 
         return reply.send({
           statusCode: 200,
-          message: `Profil de l'utilisateur ${userId}`,
+          message: `Profile of user ${userId}`,
           data: {
             id: userId,
             username: (request.user as JwtPayload).username,
           },
           profil: {
-            firstname: profil.firstname,
-            lastname: profil.lastname,
-            username: profil.username,
-            email: profil.email ?? '',
-            avatar: profil.avatar,
-            avatarUrl: getAvatarUrl(profil.avatar),
-            role: profil.role,
-            language: profil.language,
+            firstname: profile.firstname,
+            lastname: profile.lastname,
+            username: profile.username,
+            email: profile.email ?? '',
+            avatar: profile.avatar,
+            avatarUrl: getAvatarUrl(profile.avatar),
+            role: profile.role,
+            language: profile.language,
           },
         });
       } catch (error) {

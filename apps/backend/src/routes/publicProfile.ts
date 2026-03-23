@@ -26,7 +26,7 @@ export async function registerPublicProfileRoutes(fastify: FastifyInstance): Pro
       const { username } = request.params;
 
       try {
-        const profil = await fastify.prisma.users.findUnique({
+        const profile = await fastify.prisma.users.findUnique({
           where: { username },
           select: {
             id: true,
@@ -38,7 +38,7 @@ export async function registerPublicProfileRoutes(fastify: FastifyInstance): Pro
           },
         });
 
-        if (!profil) {
+        if (!profile) {
           return reply.code(404).send({
             statusCode: 404,
             error: 'User not found',
@@ -49,13 +49,13 @@ export async function registerPublicProfileRoutes(fastify: FastifyInstance): Pro
           statusCode: 200,
           message: `Profil de l'utilisateur ${username}`,
           data: {
-            id: profil.id,
-            username: profil.username,
-            firstname: profil.firstname,
-            lastname: profil.lastname,
-            email: profil.email ?? '',
-            avatar: profil.avatar,
-            avatarUrl: getAvatarUrl(profil.avatar),
+            id: profile.id,
+            username: profile.username,
+            firstname: profile.firstname,
+            lastname: profile.lastname,
+            email: profile.email ?? '',
+            avatar: profile.avatar,
+            avatarUrl: getAvatarUrl(profile.avatar),
           },
         });
       } catch (error) {

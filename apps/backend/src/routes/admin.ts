@@ -63,7 +63,7 @@ export async function registerAdminRoutes(fastify: FastifyInstance): Promise<voi
         orderBy: { createdAtMs: 'asc' },
       });
 
-      const counts = buildDailyCounts(
+      const counts = buildLastNDaysCounts(
         games.map((g) => g.createdAtMs),
         days
       );
@@ -91,7 +91,7 @@ export async function registerAdminRoutes(fastify: FastifyInstance): Promise<voi
         orderBy: { consentDate: 'asc' },
       });
 
-      const counts = buildDailyCounts(
+      const counts = buildLastNDaysCounts(
         consents.map((c) => c.consentDate),
         days
       );
@@ -381,9 +381,9 @@ export async function registerAdminRoutes(fastify: FastifyInstance): Promise<voi
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Helper: build a date → count map from an array of timestamps
+// Helper: build a date → count map for the last N days from an array of ms timestamps
 // ─────────────────────────────────────────────────────────────────────────────
-function buildDailyCounts(
+function buildLastNDaysCounts(
   timestamps: number[],
   days: number
 ): Array<{ date: string; count: number }> {
