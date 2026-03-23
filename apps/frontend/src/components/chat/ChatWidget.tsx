@@ -149,7 +149,7 @@ export function ChatWidget() {
           <button
             type="submit"
             disabled={!inputValue.trim() || status !== 'connected'}
-            className="px-4 py-2 bg-game-accent text-game-base rounded-lg text-sm font-medium hover:bg-[var(--color-accent-primary-hover)] disabled:opacity-50 disabled:cursor-not-allowed"
+            className="px-4 py-2 bg-game-accent text-game-base rounded-lg text-sm font-medium hover:bg-(--color-accent-primary-hover) disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {t('chat.send')}
           </button>
@@ -171,7 +171,7 @@ export function ChatWidget() {
       <div className="hidden lg:flex fixed right-0 top-1/2 -translate-y-1/2 z-50 items-stretch pointer-events-none">
         {/* Panel — opens to the left of the tab, shares the same bg+border */}
         {isOpen && (
-          <div className="w-80 h-[420px] bg-game-surface rounded-l-xl shadow-2xl border-y border-l border-game-border flex flex-col overflow-hidden pointer-events-auto">
+          <div className="w-80 h-105 bg-game-surface rounded-l-xl shadow-2xl border-y border-l border-game-border flex flex-col overflow-hidden pointer-events-auto">
             {panelContent}
           </div>
         )}
