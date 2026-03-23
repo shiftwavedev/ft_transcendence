@@ -6,6 +6,7 @@ import { z } from 'zod';
 import { getAvatarUrl } from './avatar.js';
 
 export async function registerPublicProfileRoutes(fastify: FastifyInstance): Promise<void> {
+  /** Returns a user's public profile. @params username */
   fastify.withTypeProvider<ZodTypeProvider>().get(
     '/api/users/:username',
     {

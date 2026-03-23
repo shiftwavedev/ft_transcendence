@@ -47,9 +47,7 @@ function broadcastToAll(message: object): void {
 }
 
 export async function registerChatRoutes(fastify: FastifyInstance): Promise<void> {
-  /**
-   * GET /api/chat/history - Get recent chat messages
-   */
+  /** Returns the last 50 global chat messages (decrypted). */
   fastify.withTypeProvider<ZodTypeProvider>().get(
     '/api/chat/history',
     {
@@ -106,7 +104,9 @@ export async function registerChatRoutes(fastify: FastifyInstance): Promise<void
   );
 
   /**
-   * WebSocket /ws/chat - Real-time chat connection
+   * WS — Real-time global chat.
+   * @incoming { content } - Message text
+   * @outgoing { type: 'chat_message' | 'user_joined' | 'user_left', payload }
    */
   fastify.get('/ws/chat', { websocket: true }, async (socket: WebSocket, request) => {
     // Authenticate user from cookies

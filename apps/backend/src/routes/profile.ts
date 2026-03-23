@@ -26,6 +26,7 @@ import { getBcryptSaltRounds } from '../utils/env.js';
 import { AVATARS_DIR, getAvatarUrl } from './avatar.js';
 
 export async function registerProfileRoutes(fastify: FastifyInstance): Promise<void> {
+  /** Returns the authenticated user's full profile. */
   fastify.withTypeProvider<ZodTypeProvider>().get(
     '/api/profile',
     {
@@ -80,6 +81,10 @@ export async function registerProfileRoutes(fastify: FastifyInstance): Promise<v
     }
   );
 
+  /**
+   * Updates mutable profile fields for the authenticated user.
+   * @body firstname, lastname, username, email, language - All optional
+   */
   fastify.withTypeProvider<ZodTypeProvider>().put(
     '/api/edit',
     {
@@ -195,6 +200,11 @@ export async function registerProfileRoutes(fastify: FastifyInstance): Promise<v
     }
   );
 
+  /**
+   * Changes the authenticated user's password.
+   * @body oldPassword
+   * @body newPassword
+   */
   fastify.withTypeProvider<ZodTypeProvider>().put(
     '/api/change-password',
     {
@@ -259,6 +269,10 @@ export async function registerProfileRoutes(fastify: FastifyInstance): Promise<v
     }
   );
 
+  /**
+   * Permanently deletes the authenticated user's account.
+   * @body password - Required for confirmation
+   */
   fastify.withTypeProvider<ZodTypeProvider>().delete(
     '/api/delete-account',
     {
@@ -332,6 +346,7 @@ export async function registerProfileRoutes(fastify: FastifyInstance): Promise<v
     }
   );
 
+  /** Returns all active sessions for the authenticated user, including the current one. */
   fastify.withTypeProvider<ZodTypeProvider>().get(
     '/api/sessions',
     {
@@ -409,6 +424,7 @@ export async function registerProfileRoutes(fastify: FastifyInstance): Promise<v
       }
     }
   );
+  /** Revokes all sessions except the current one. */
   fastify.withTypeProvider<ZodTypeProvider>().delete(
     '/api/sessions/others',
     {
@@ -480,6 +496,10 @@ export async function registerProfileRoutes(fastify: FastifyInstance): Promise<v
     }
   );
 
+  /**
+   * Revokes a specific session by its JWT ID.
+   * @params jti
+   */
   fastify.withTypeProvider<ZodTypeProvider>().delete<{ Params: { jti: string } }>(
     '/api/sessions/:jti',
     {

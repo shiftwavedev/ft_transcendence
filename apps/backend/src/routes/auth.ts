@@ -77,6 +77,11 @@ async function establishSession(
 }
 
 export async function registerAuthRoutes(fastify: FastifyInstance): Promise<void> {
+  /**
+   * Authenticates a user and issues JWT access + refresh token cookies.
+   * @body username
+   * @body password
+   */
   fastify.withTypeProvider<ZodTypeProvider>().post(
     '/api/login',
     {
@@ -182,6 +187,7 @@ export async function registerAuthRoutes(fastify: FastifyInstance): Promise<void
     }
   );
 
+  /** Rotates the refresh token cookie and reissues a new access token. */
   fastify.withTypeProvider<ZodTypeProvider>().post(
     '/api/refresh',
     {
@@ -284,6 +290,7 @@ export async function registerAuthRoutes(fastify: FastifyInstance): Promise<void
     }
   );
 
+  /** Revokes the current refresh token and clears auth cookies. */
   fastify.withTypeProvider<ZodTypeProvider>().post(
     '/api/logout',
     {
@@ -317,6 +324,12 @@ export async function registerAuthRoutes(fastify: FastifyInstance): Promise<void
     }
   );
 
+  /**
+   * Registers a new user account and opens a session.
+   * @body firstname, lastname, username, password, email
+   * @body language - Optional, defaults to 'en'
+   * @body consentPrivacyPolicy - Must be true
+   */
   fastify.withTypeProvider<ZodTypeProvider>().post(
     '/api/register',
     {

@@ -7,10 +7,7 @@ import { getAvatarUrl } from './avatar.js';
 export async function registerStatsRoutes(fastify: FastifyInstance) {
   const statsService = new StatsService(fastify.prisma);
 
-  // --------------------------------------------------------------------------
-  // GET /api/stats/me
-  // Get current user's statistics
-  // --------------------------------------------------------------------------
+  /** Returns stats for the authenticated user (wins, losses, streaks…). */
   fastify.get('/api/stats/me', { onRequest: [fastify.authenticate] }, async (request, reply) => {
     const user = request.user as JwtPayload;
     const stats = await statsService.getOrCreatePlayerStats(user.id);
@@ -24,10 +21,7 @@ export async function registerStatsRoutes(fastify: FastifyInstance) {
     });
   });
 
-  // --------------------------------------------------------------------------
-  // GET /api/stats/user/:userId
-  // Get another user's statistics (public profile)
-  // --------------------------------------------------------------------------
+  /** Returns public stats for any user. @params userId */
   fastify.get<{ Params: { userId: string } }>('/api/stats/user/:userId', async (request, reply) => {
     const userId = parseInt(request.params.userId, 10);
     if (isNaN(userId) || userId <= 0) {
@@ -54,10 +48,7 @@ export async function registerStatsRoutes(fastify: FastifyInstance) {
     });
   });
 
-  // --------------------------------------------------------------------------
-  // GET /api/stats/history/me
-  // Get current user's match history
-  // --------------------------------------------------------------------------
+  /** Returns the authenticated user's match history. @query limit - Default 10 */
   fastify.get<{ Querystring: { limit?: string } }>(
     '/api/stats/history/me',
     { onRequest: [fastify.authenticate] },
@@ -73,10 +64,11 @@ export async function registerStatsRoutes(fastify: FastifyInstance) {
     }
   );
 
-  // --------------------------------------------------------------------------
-  // GET /api/stats/history/user/:userId
-  // Get another user's match history (public)
-  // --------------------------------------------------------------------------
+  /**
+   * Returns the public match history of any user.
+   * @params userId
+   * @query limit - Max 100
+   */
   fastify.get<{ Params: { userId: string }; Querystring: { limit?: string } }>(
     '/api/stats/history/user/:userId',
     async (request, reply) => {
@@ -95,10 +87,7 @@ export async function registerStatsRoutes(fastify: FastifyInstance) {
     }
   );
 
-  // --------------------------------------------------------------------------
-  // GET /api/stats/friends
-  // Get friends leaderboard: current user + accepted friends, sorted by winRate
-  // --------------------------------------------------------------------------
+  /** Returns a leaderboard of the authenticated user and their accepted friends. */
   fastify.get(
     '/api/stats/friends',
     { onRequest: [fastify.authenticate] },

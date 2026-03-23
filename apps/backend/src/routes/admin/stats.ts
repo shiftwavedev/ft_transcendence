@@ -9,6 +9,7 @@ import {
 import { getAvatarUrl } from '../avatar.js';
 
 export async function registerAdminStatsRoutes(fastify: FastifyInstance): Promise<void> {
+  /** Returns global platform KPIs (users, games, sessions, messages). */
   fastify.get(
     '/api/admin/stats/overview',
     { onRequest: [fastify.authenticateAdmin] },
@@ -39,6 +40,7 @@ export async function registerAdminStatsRoutes(fastify: FastifyInstance): Promis
     }
   );
 
+  /** Returns daily game creation counts. @query days - Default 30, max 90 */
   fastify.get<{ Querystring: { days?: string } }>(
     '/api/admin/stats/games-over-time',
     { onRequest: [fastify.authenticateAdmin] },
@@ -64,6 +66,7 @@ export async function registerAdminStatsRoutes(fastify: FastifyInstance): Promis
     }
   );
 
+  /** Returns daily user registration counts. @query days - Default 30, max 90 */
   fastify.get<{ Querystring: { days?: string } }>(
     '/api/admin/stats/registrations-over-time',
     { onRequest: [fastify.authenticateAdmin] },
@@ -90,6 +93,7 @@ export async function registerAdminStatsRoutes(fastify: FastifyInstance): Promis
     }
   );
 
+  /** Returns game count grouped by mode. */
   fastify.get(
     '/api/admin/stats/mode-distribution',
     { onRequest: [fastify.authenticateAdmin] },
@@ -104,6 +108,7 @@ export async function registerAdminStatsRoutes(fastify: FastifyInstance): Promis
     }
   );
 
+  /** Returns the top N players ranked by wins. @query limit - Default 5, max 50 */
   fastify.get<{ Querystring: { limit?: string } }>(
     '/api/admin/stats/top-players',
     { onRequest: [fastify.authenticateAdmin] },

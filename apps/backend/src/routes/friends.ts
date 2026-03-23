@@ -42,7 +42,10 @@ const errorResponseSchema = z.object({
 });
 
 export async function registerFriendsRoutes(fastify: FastifyInstance): Promise<void> {
-  // POST /api/friends/request - Envoyer une demande d'ami
+  /**
+   * Sends a friend request to another user.
+   * @body userId
+   */
   fastify.withTypeProvider<ZodTypeProvider>().post(
     '/api/friends/request',
     {
@@ -107,7 +110,11 @@ export async function registerFriendsRoutes(fastify: FastifyInstance): Promise<v
     }
   );
 
-  // PUT /api/friends/respond - Accepter ou refuser une demande
+  /**
+   * Accepts or rejects an incoming friend request.
+   * @body requesterId
+   * @body accept - true to accept, false to reject
+   */
   fastify.withTypeProvider<ZodTypeProvider>().put(
     '/api/friends/respond',
     {
@@ -153,7 +160,7 @@ export async function registerFriendsRoutes(fastify: FastifyInstance): Promise<v
     }
   );
 
-  // DELETE /api/friends/:userId - Supprimer un ami
+  /** Removes an existing friendship. @params userId */
   fastify.withTypeProvider<ZodTypeProvider>().delete<{ Params: { userId: string } }>(
     '/api/friends/:userId',
     {
@@ -179,7 +186,7 @@ export async function registerFriendsRoutes(fastify: FastifyInstance): Promise<v
     }
   );
 
-  // GET /api/friends - Liste des amis de l'utilisateur connecté
+  /** Returns the authenticated user's accepted friends list. */
   fastify.withTypeProvider<ZodTypeProvider>().get(
     '/api/friends',
     {
@@ -233,7 +240,7 @@ export async function registerFriendsRoutes(fastify: FastifyInstance): Promise<v
     }
   );
 
-  // GET /api/friends/user/:userId - Liste des amis d'un utilisateur spécifique (public)
+  /** Returns the public friends list of another user. @params userId */
   fastify.withTypeProvider<ZodTypeProvider>().get<{ Params: { userId: string } }>(
     '/api/friends/user/:userId',
     {
@@ -300,7 +307,7 @@ export async function registerFriendsRoutes(fastify: FastifyInstance): Promise<v
     }
   );
 
-  // GET /api/friends/pending - Demandes en attente
+  /** Returns incoming friend requests pending the authenticated user's response. */
   fastify.withTypeProvider<ZodTypeProvider>().get(
     '/api/friends/pending',
     {

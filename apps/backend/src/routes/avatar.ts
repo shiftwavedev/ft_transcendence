@@ -61,14 +61,8 @@ export function getAvatarUrl(avatar: string | null): string {
  */
 export async function registerAvatarRoutes(fastify: FastifyInstance): Promise<void> {
   /**
-   * @route POST /api/avatar/upload
-   * @desc Upload or update user avatar
-   * @access Protected (requires authentication)
-   * @body Multipart form data with 'avatar' file field
-   * @responses
-   *   200: Avatar uploaded successfully
-   *   400: Invalid file format or size
-   *   500: Internal server error
+   * Uploads or replaces the authenticated user's avatar.
+   * @body avatar - Multipart file (JPEG/PNG/GIF/WebP, max 2 MB)
    */
   fastify.withTypeProvider<ZodTypeProvider>().post(
     '/api/avatar/upload',
@@ -196,14 +190,7 @@ export async function registerAvatarRoutes(fastify: FastifyInstance): Promise<vo
     }
   );
 
-  /**
-   * @route DELETE /api/avatar
-   * @desc Delete user avatar (revert to default)
-   * @access Protected (requires authentication)
-   * @responses
-   *   200: Avatar deleted successfully
-   *   500: Internal server error
-   */
+  /** Deletes the authenticated user's avatar and reverts to the default. */
   fastify.withTypeProvider<ZodTypeProvider>().delete(
     '/api/avatar',
     {

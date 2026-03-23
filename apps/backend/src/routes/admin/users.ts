@@ -7,6 +7,11 @@ import { parsePositiveInt } from '../../utils/params.js';
 import { getAvatarUrl } from '../avatar.js';
 
 export async function registerAdminUsersRoutes(fastify: FastifyInstance): Promise<void> {
+  /**
+   * Returns a paginated list of all users with role and game count.
+   * @query limit - Max 100, default 20
+   * @query offset - Default 0
+   */
   fastify.get<{ Querystring: { limit?: string; offset?: string } }>(
     '/api/admin/users',
     { onRequest: [fastify.authenticateAdmin] },
@@ -52,6 +57,11 @@ export async function registerAdminUsersRoutes(fastify: FastifyInstance): Promis
     }
   );
 
+  /**
+   * Promotes or demotes a user's role. Cannot target self.
+   * @params userId
+   * @body role - 'user' | 'admin'
+   */
   fastify.put<{ Params: { userId: string }; Body: { role: string } }>(
     '/api/admin/users/:userId/role',
     { onRequest: [fastify.authenticateAdmin] },
@@ -81,6 +91,11 @@ export async function registerAdminUsersRoutes(fastify: FastifyInstance): Promis
     }
   );
 
+  /**
+   * Edits a user's profile fields.
+   * @params userId
+   * @body username, email, firstname, lastname, role - All optional
+   */
   fastify.put<{
     Params: { userId: string };
     Body: {
@@ -152,6 +167,7 @@ export async function registerAdminUsersRoutes(fastify: FastifyInstance): Promis
     }
   );
 
+  /** Permanently deletes a user account. Cannot target self. @params userId */
   fastify.delete<{ Params: { userId: string } }>(
     '/api/admin/users/:userId',
     { onRequest: [fastify.authenticateAdmin] },
