@@ -30,7 +30,7 @@ export function GameScoreboard({ gameState }: GameScoreboardProps) {
                 }`}
               >
                 {isActive && (
-                  <div className="absolute -right-3 -top-3 px-2 py-0.5 bg-game-accent rounded-full flex items-center justify-center text-game-on-accent text-[10px] font-bold shadow-sm animate-bounce whitespace-nowrap">
+                  <div className="absolute -right-3 -top-3 px-2 py-0.5 bg-game-accent rounded-full flex items-center justify-center text-game-on-accent text-xs font-bold shadow-sm animate-bounce whitespace-nowrap">
                     {t('pages.game.scoreboard.wait')}
                   </div>
                 )}

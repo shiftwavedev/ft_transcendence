@@ -300,9 +300,9 @@ function PaginationFooter({ page, total, pageSize, onPageChange }: PaginationFoo
 }
 
 function getStatusBadgeClass(status: string): string {
-  if (status === 'finished') return 'bg-game-success/15 text-game-success';
+  if (status === 'finished') return 'ring-1 ring-inset ring-game-success/50 text-game-success';
   if (status === 'playing') return 'bg-game-accent text-game-on-accent';
-  if (status === 'abandoned') return 'bg-game-danger/15 text-game-danger';
+  if (status === 'abandoned') return 'ring-1 ring-inset ring-game-danger/50 text-game-danger';
 
   return 'bg-game-elevated text-game-secondary';
 }

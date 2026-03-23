@@ -70,13 +70,17 @@ export function AchievementsGrid({ achievements }: { achievements: AchievementEn
                 className={`flex flex-col items-center gap-2 rounded-xl p-4 text-center transition-colors border ${
                   unlocked
                     ? 'border-game-border-accent bg-game-elevated'
-                    : 'border-game-border bg-game-base opacity-40 grayscale'
+                    : 'border-game-border bg-game-base grayscale'
                 }`}
               >
                 <span className="text-3xl">{a.icon}</span>
-                <p className="text-xs font-semibold text-game-primary leading-tight">{name}</p>
+                <p
+                  className={`text-xs font-semibold leading-tight ${unlocked ? 'text-game-primary' : 'text-game-muted'}`}
+                >
+                  {name}
+                </p>
                 {unlocked && (
-                  <p className="text-[10px] text-game-muted">
+                  <p className="text-xs text-game-muted">
                     {new Date(a.unlockedAtMs!).toLocaleDateString()}
                   </p>
                 )}

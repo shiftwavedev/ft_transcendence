@@ -188,7 +188,7 @@ export function ChatWidget() {
           } text-game-secondary hover:text-game-accent`}
         >
           <ChatIcon />
-          <span className="text-[10px] font-semibold uppercase tracking-wide [writing-mode:vertical-rl] rotate-180 text-game-muted">
+          <span className="text-xs font-semibold uppercase tracking-wide [writing-mode:vertical-rl] rotate-180 text-game-muted">
             {t('chat.title')}
           </span>
         </button>

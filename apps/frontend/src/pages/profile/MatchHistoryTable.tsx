@@ -65,9 +65,9 @@ export function MatchHistoryTable({ history }: { history: MatchHistoryEntry[] })
                     <span
                       className={`px-2 py-1 rounded text-sm font-medium ${
                         match.result === 'win'
-                          ? 'bg-game-success/15 text-game-success'
+                          ? 'ring-1 ring-inset ring-game-success/50 text-game-success'
                           : match.result === 'loss'
-                            ? 'bg-game-danger/15 text-game-danger'
+                            ? 'ring-1 ring-inset ring-game-danger/50 text-game-danger'
                             : 'bg-game-elevated text-game-secondary'
                       }`}
                     >
