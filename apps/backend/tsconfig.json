@@ -2,6 +2,7 @@
   "$schema": "https://json.schemastore.org/tsconfig",
   "extends": "../../packages/config/typescript/backend.json",
   "compilerOptions": {
+    "noEmit": false,
     "types": ["node", "vitest/globals"]
   },
   "include": ["src/**/*", "tests/**/*"],

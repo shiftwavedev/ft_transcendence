@@ -1,4 +1,5 @@
-import 'dotenv/config';
+import dotenv from 'dotenv';
+dotenv.config({ override: false });
 
 import { timingSafeEqual } from 'crypto';
 
@@ -292,11 +293,6 @@ const buildServer = () => {
     if (!request.url.startsWith('/api/')) return;
     if (request.url === '/api/csrf') return;
     if (request.url === '/api/refresh') return;
-
-    const origin = getHeaderString(request.headers.origin);
-    if (origin && !getCorsOrigins().includes(origin)) {
-      return reply.code(403).send({ statusCode: 403, error: 'CSRF origin blocked' });
-    }
 
     const csrfCookie = request.cookies.csrfToken as string | undefined;
     const csrfHeader = getHeaderString(request.headers['x-csrf-token']);

@@ -14,7 +14,8 @@ import type { FastifyInstance } from 'fastify';
 import type { ZodTypeProvider } from 'fastify-type-provider-zod';
 import sharp from 'sharp';
 
-export const AVATARS_DIR = path.join(process.cwd(), 'uploads', 'avatars');
+const _uploadsDir = process.env.UPLOADS_DIR ?? path.join(process.cwd(), 'uploads');
+export const AVATARS_DIR = path.join(_uploadsDir, 'avatars');
 
 /**
  * Magic bytes for supported image formats
