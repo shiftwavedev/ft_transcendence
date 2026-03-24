@@ -53,6 +53,7 @@ declare module 'fastify' {
 const buildServer = () => {
   const fastify = Fastify({
     logger: true,
+    trustProxy: true,
   }).withTypeProvider<ZodTypeProvider>();
 
   fastify.setValidatorCompiler(validatorCompiler);
