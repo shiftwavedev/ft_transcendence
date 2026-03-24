@@ -210,8 +210,8 @@ function PublicRoomsPanel() {
   } = useQuery({
     queryKey: ['publicRooms'],
     queryFn: api.getPublicRooms,
-    refetchInterval: 5000,
-    staleTime: 3000,
+    refetchInterval: 10_000,
+    staleTime: 8_000,
   });
 
   return (
