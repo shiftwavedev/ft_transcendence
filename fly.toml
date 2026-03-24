@@ -33,7 +33,7 @@ primary_region = 'cdg'
     soft_limit = 200
 
 [[vm]]
-  memory   = '256mb'
+  memory   = '1024mb'
   cpu_kind = 'shared'
   cpus     = 1
 
