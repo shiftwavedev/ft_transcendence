@@ -1,43 +1,23 @@
-app = 'transcendence'
+# fly.toml app configuration file generated for ft-transcendence-kdltqq on 2026-03-24T16:51:47Z
+#
+# See https://fly.io/docs/reference/configuration/ for information about how to use this file.
+#
+
+app = 'ft-transcendence-kdltqq'
 primary_region = 'cdg'
 
 [build]
 
-[env]
-  NODE_ENV       = 'production'
-  HOST           = '0.0.0.0'
-  PORT           = '8080'
-  DATABASE_URL   = 'file:/data/db.sqlite'
-  UPLOADS_DIR    = '/data/uploads'
-  FRONTEND_DIST  = '/app/apps/frontend/dist'
-
-  CORS_ORIGINS   = ''
-
-# Secrets (set once via CLI, never stored here):
-#   fly secrets set \
-#     JWT_SECRET=... \
-#     COOKIE_SECRET=... \
-#     ENCRYPTION_KEY=... \
-#     BCRYPT_SALT_ROUNDS=12
-
 [http_service]
-  internal_port       = 8080
-  force_https         = true
-  auto_stop_machines  = 'stop'
+  internal_port = 8080
+  force_https = true
+  auto_stop_machines = 'stop'
   auto_start_machines = true
   min_machines_running = 0
-
-  [http_service.concurrency]
-    type       = 'requests'
-    hard_limit = 250
-    soft_limit = 200
+  processes = ['app']
 
 [[vm]]
-  memory   = '1024mb'
+  memory = '1gb'
   cpu_kind = 'shared'
-  cpus     = 1
-
-[[mounts]]
-  source      = 'transcendence_data'
-  destination = '/data'
-  initial_size = '1gb'
+  cpus = 1
+  memory_mb = 256
