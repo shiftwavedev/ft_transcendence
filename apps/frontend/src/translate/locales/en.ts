@@ -274,6 +274,79 @@ export const en = {
         exportError: 'Error: {message}',
       },
     },
+    tos: {
+      title: 'Terms of Service',
+      translationDisclaimer:
+        '⚠️ This translation is automatically generated and may contain errors. Only the French version is legally binding as the service is primarily in French.',
+      sections: {
+        introduction:
+          'These terms of service govern the access and use of the ft_transcendence platform. By accessing this service, you agree to be bound by these terms.',
+        acceptance: {
+          title: 'Acceptance of Terms',
+          content:
+            'By creating an account or using our services, you acknowledge that you have read, understood, and agreed to these terms. If you do not accept these terms, you must not use the service.',
+        },
+        description: {
+          title: 'Description of Service',
+          intro: 'ft_transcendence is an online gaming platform that offers:',
+          items: [
+            'Real-time tic-tac-toe games (1v1 and 1v1v1)',
+            'A chat system between players',
+            'A profile and statistics system',
+            'A friends and social relations system',
+            'Achievements and rewards',
+          ],
+        },
+        accounts: {
+          title: 'User Accounts',
+          intro: 'By creating an account, you agree to:',
+          items: [
+            'Provide accurate and up-to-date information',
+            'Maintain the confidentiality of your login credentials',
+            'Not share your account with other people',
+            'Immediately notify any unauthorized use of your account',
+            'Be responsible for all activities carried out under your account',
+          ],
+        },
+        conduct: {
+          title: 'Code of Conduct',
+          intro: 'When using the service, it is forbidden to:',
+          items: [
+            'Harass, threaten, or intimidate other users',
+            'Publish offensive, defamatory, or illegal content',
+            'Cheat or exploit game system vulnerabilities',
+            "Attempt unauthorized access to other users' accounts",
+            'Disrupt the normal operation of the service',
+            'Use automated scripts or bots',
+          ],
+        },
+        ip: {
+          title: 'Intellectual Property',
+          content:
+            'All content on the platform (source code, design, text, logos) is protected by copyright. The source code is distributed under the AGPL-3.0 license. Any unauthorized reproduction is prohibited.',
+        },
+        liability: {
+          title: 'Limitation of Liability',
+          content:
+            'The service is provided "as is" without warranty of any kind. We cannot be held responsible for service interruptions, data loss, or any damage resulting from the use of the platform. We reserve the right to modify or discontinue the service at any time.',
+        },
+        termination: {
+          title: 'Termination',
+          content:
+            'We reserve the right to suspend or delete your account in case of violation of these terms. You may also delete your account at any time from your profile settings. Deletion will result in the permanent erasure of your personal data in accordance with our privacy policy.',
+        },
+        changes: {
+          title: 'Changes to Terms',
+          content:
+            'We reserve the right to modify these terms at any time. Changes will take effect upon publication on the platform. It is your responsibility to regularly review these terms. Continued use of the service after modification constitutes acceptance of the new terms.',
+        },
+        contact: {
+          title: 'Contact',
+          content:
+            'For any questions regarding these terms, you can contact us through the support channels available on the platform or from your profile settings.',
+        },
+      },
+    },
     privacy: {
       title: 'Privacy Policy',
       translationDisclaimer:
@@ -362,6 +435,7 @@ export const en = {
   footer: {
     about: 'About',
     privacyPolicy: 'Privacy Policy',
+    termsOfService: 'Terms of Service',
     licensing: 'Licensing',
   },
   userProfile: {

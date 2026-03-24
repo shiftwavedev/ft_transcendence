@@ -274,6 +274,79 @@ export const es = {
         exportError: 'Error: {message}',
       },
     },
+    tos: {
+      title: 'Condiciones de Uso',
+      translationDisclaimer:
+        '⚠️ Esta traduccion se genera automaticamente y puede contener errores. Solo la version francesa es legalmente vinculante ya que el servicio es principalmente en frances.',
+      sections: {
+        introduction:
+          'Estas condiciones de uso rigen el acceso y la utilizacion de la plataforma ft_transcendence. Al acceder a este servicio, usted acepta quedar vinculado por estas condiciones.',
+        acceptance: {
+          title: 'Aceptacion de las Condiciones',
+          content:
+            'Al crear una cuenta o utilizar nuestros servicios, usted reconoce haber leido, comprendido y aceptado estas condiciones. Si no acepta estas condiciones, no debe utilizar el servicio.',
+        },
+        description: {
+          title: 'Descripcion del Servicio',
+          intro: 'ft_transcendence es una plataforma de juegos en linea que ofrece:',
+          items: [
+            'Partidas de tres en raya en tiempo real (1v1 y 1v1v1)',
+            'Un sistema de chat entre jugadores',
+            'Un sistema de perfil y estadisticas',
+            'Un sistema de amigos y relaciones sociales',
+            'Logros y recompensas',
+          ],
+        },
+        accounts: {
+          title: 'Cuentas de Usuario',
+          intro: 'Al crear una cuenta, usted se compromete a:',
+          items: [
+            'Proporcionar informacion precisa y actualizada',
+            'Mantener la confidencialidad de sus credenciales de inicio de sesion',
+            'No compartir su cuenta con otras personas',
+            'Notificar inmediatamente cualquier uso no autorizado de su cuenta',
+            'Ser responsable de todas las actividades realizadas bajo su cuenta',
+          ],
+        },
+        conduct: {
+          title: 'Reglas de Conducta',
+          intro: 'Al utilizar el servicio, esta prohibido:',
+          items: [
+            'Acosar, amenazar o intimidar a otros usuarios',
+            'Publicar contenido ofensivo, difamatorio o ilegal',
+            'Hacer trampa o explotar vulnerabilidades del sistema de juego',
+            'Intentar acceder sin autorizacion a las cuentas de otros usuarios',
+            'Interrumpir el funcionamiento normal del servicio',
+            'Utilizar scripts o bots automatizados',
+          ],
+        },
+        ip: {
+          title: 'Propiedad Intelectual',
+          content:
+            'Todo el contenido de la plataforma (codigo fuente, diseno, textos, logotipos) esta protegido por derechos de autor. El codigo fuente se distribuye bajo la licencia AGPL-3.0. Cualquier reproduccion no autorizada esta prohibida.',
+        },
+        liability: {
+          title: 'Limitacion de Responsabilidad',
+          content:
+            'El servicio se proporciona "tal cual" sin garantia de ningun tipo. No podemos ser responsables de las interrupciones del servicio, la perdida de datos o cualquier dano resultante del uso de la plataforma. Nos reservamos el derecho de modificar o interrumpir el servicio en cualquier momento.',
+        },
+        termination: {
+          title: 'Terminacion',
+          content:
+            'Nos reservamos el derecho de suspender o eliminar su cuenta en caso de violacion de estas condiciones. Tambien puede eliminar su cuenta en cualquier momento desde la configuracion de su perfil. La eliminacion resultara en el borrado permanente de sus datos personales de acuerdo con nuestra politica de privacidad.',
+        },
+        changes: {
+          title: 'Modificaciones de las Condiciones',
+          content:
+            'Nos reservamos el derecho de modificar estas condiciones en cualquier momento. Los cambios entraran en vigor tras su publicacion en la plataforma. Es su responsabilidad revisar regularmente estas condiciones. El uso continuado del servicio despues de la modificacion constituye la aceptacion de las nuevas condiciones.',
+        },
+        contact: {
+          title: 'Contacto',
+          content:
+            'Para cualquier pregunta sobre estas condiciones, puede contactarnos a traves de los canales de soporte disponibles en la plataforma o desde la configuracion de su perfil.',
+        },
+      },
+    },
     privacy: {
       title: 'Política de Privacidad',
       translationDisclaimer:
@@ -362,6 +435,7 @@ export const es = {
   footer: {
     about: 'Acerca de',
     privacyPolicy: 'Política de Privacidad',
+    termsOfService: 'Condiciones de Uso',
     licensing: 'Licencia',
   },
   userProfile: {
