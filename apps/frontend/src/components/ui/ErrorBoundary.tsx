@@ -21,12 +21,7 @@ export class ErrorBoundary extends Component<Props, State> {
     return { hasError: true, error };
   }
 
-  componentDidCatch(error: Error, info: ErrorInfo) {
-    // Log to server-side error tracking in production
-    if (import.meta.env.PROD) {
-      console.error('[ErrorBoundary]', error, info.componentStack);
-    }
-  }
+  componentDidCatch(_error: Error, _info: ErrorInfo) {}
 
   render() {
     if (this.state.hasError) {

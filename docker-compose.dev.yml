@@ -1,0 +1,73 @@
+# Local development — hot reload for both backend (tsx watch) and frontend (Vite HMR).
+#
+# First run (or after changing package.json / lockfile):
+#   docker compose -f docker-compose.dev.yml up --build
+#
+# Normal start:
+#   docker compose -f docker-compose.dev.yml up
+#
+# Create a new migration interactively:
+#   docker compose -f docker-compose.dev.yml exec backend \
+#     sh -c "cd apps/backend && pnpm exec prisma migrate dev"
+#
+# Re-generate Prisma client after schema change:
+#   docker compose -f docker-compose.dev.yml exec backend \
+#     sh -c "cd apps/backend && pnpm exec prisma generate"
+
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    volumes:
+      - .:/app
+      - dev_nm_root:/app/node_modules
+      - dev_nm_backend:/app/apps/backend/node_modules
+      - dev_nm_shared_types:/app/packages/shared-types/node_modules
+      - dev_data:/data
+    working_dir: /app
+    command: >
+      sh -c "
+        mkdir -p /data/uploads/avatars &&
+        cp -n /app/apps/backend/uploads/avatars/default.webp /data/uploads/avatars/default.webp 2>/dev/null || true &&
+        cd /app/apps/backend &&
+        pnpm exec prisma generate &&
+        pnpm exec prisma migrate deploy &&
+        cd /app &&
+        pnpm dev:backend
+      "
+    ports:
+      - '8000:8000'
+    env_file:
+      - path: apps/backend/.env
+        required: false
+    environment:
+      NODE_ENV: development
+      DATABASE_URL: file:/data/db.sqlite
+      UPLOADS_DIR: /data/uploads
+      CORS_ORIGINS: http://localhost:3000
+
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    volumes:
+      - .:/app
+      - dev_nm_root:/app/node_modules
+      - dev_nm_frontend:/app/apps/frontend/node_modules
+      - dev_nm_shared_types:/app/packages/shared-types/node_modules
+    working_dir: /app
+    command: pnpm dev:frontend
+    ports:
+      - '3000:3000'
+    environment:
+      BACKEND_URL: http://backend:8000
+    depends_on:
+      - backend
+
+volumes:
+  dev_nm_root:
+  dev_nm_backend:
+  dev_nm_frontend:
+  dev_nm_shared_types:
+  dev_data:

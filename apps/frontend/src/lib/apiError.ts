@@ -1,5 +1,6 @@
 import { errorResponseSchema } from '@ft-transcendence/shared-types';
 import type { ZodSchema } from 'zod';
+import { API_BASE } from '../config';
 
 /**
  * Enhanced API Error class with field-level validation errors
@@ -59,15 +60,43 @@ export class ApiError extends Error {
  * );
  * ```
  */
+
+let refreshPromise: Promise<boolean> | null = null;
+
 export async function fetchValidated<T>(
   url: string,
   responseSchema: ZodSchema<T>,
-  init?: RequestInit
+  init?: RequestInit,
+  retryAuth = true
 ): Promise<T> {
   const response = await fetch(url, init);
   const data = await response.json().catch(() => null);
 
   if (!response.ok) {
+    if (
+      response.status === 401 &&
+      retryAuth &&
+      !url.includes('/api/refresh') &&
+      !url.includes('/api/login')
+    ) {
+      if (!refreshPromise) {
+        refreshPromise = fetch(`${API_BASE}/api/refresh`, {
+          method: 'POST',
+          credentials: 'include',
+        })
+          .then((res) => res.ok)
+          .catch(() => false)
+          .finally(() => {
+            refreshPromise = null;
+          });
+      }
+
+      const refreshed = await refreshPromise;
+      if (refreshed) {
+        return fetchValidated(url, responseSchema, init, false);
+      }
+    }
+
     throw ApiError.fromResponse(response.status, data);
   }
 

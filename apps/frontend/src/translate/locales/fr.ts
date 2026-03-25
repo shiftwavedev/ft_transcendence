@@ -358,8 +358,8 @@ export const fr = {
           items: [
             'Données de profil : prénom, nom, pseudonyme, adresse e-mail',
             'Données de session : informations sur vos sessions de connexion (dates de création, expiration, révocation)',
-            'Données de jeu : historique des matchs, statistiques (à venir)',
-            'Données de communication : messages dans le chat (à venir)',
+            'Données de jeu : historique des matchs, statistiques ',
+            'Données de communication : messages dans le chat ',
           ],
         },
         dataUsage: {
@@ -382,7 +382,7 @@ export const fr = {
             "Droit à l'effacement : Vous pouvez supprimer votre compte et toutes vos données à tout moment",
             'Droit de rectification : Vous pouvez modifier vos informations personnelles dans votre profil',
             "Droit d'opposition : Vous pouvez vous opposer au traitement de vos données",
-            'Gestion des consentements : Vous pouvez gérer vos consentements pour le traitement des données (fonctionnalité à venir)',
+            'Gestion des consentements : Vous pouvez gérer vos consentements pour le traitement des données ',
           ],
         },
         dataRetention: {

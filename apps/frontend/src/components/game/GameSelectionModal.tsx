@@ -38,7 +38,6 @@ export function GameSelectionModal({ open, userName, onClose }: GameSelectionMod
         const msg = t('pages.home.gameSelection.errors.createFailed');
         setErrorMessage(Array.isArray(msg) ? msg[0] : msg);
       }
-      console.error(error);
     },
   });
 

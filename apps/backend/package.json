@@ -33,6 +33,9 @@
     "sharp": "0.34.5",
     "zod": "catalog:"
   },
+  "prisma": {
+    "seed": "tsx prisma/seed.ts"
+  },
   "devDependencies": {
     "@ft-transcendence/tsconfig": "workspace:*",
     "@types/bcrypt": "6.0.0",

@@ -360,8 +360,8 @@ export const es = {
           items: [
             'Datos de perfil: nombre, apellido, nombre de usuario, dirección de correo electrónico',
             'Datos de sesión: información sobre sus sesiones de inicio de sesión (fechas de creación, expiración, revocación)',
-            'Datos de juego: historial de partidas, estadísticas (próximamente)',
-            'Datos de comunicación: mensajes de chat (próximamente)',
+            'Datos de juego: historial de partidas, estadísticas ',
+            'Datos de comunicación: mensajes de chat ',
           ],
         },
         dataUsage: {
@@ -384,7 +384,7 @@ export const es = {
             'Derecho al olvido: Puede eliminar su cuenta y todos sus datos en cualquier momento',
             'Derecho de rectificación: Puede modificar su información personal en su perfil',
             'Derecho de oposición: Puede oponerse al procesamiento de sus datos',
-            'Gestión de consentimientos: Puede gestionar sus consentimientos para el procesamiento de datos (función disponible próximamente)',
+            'Gestión de consentimientos: Puede gestionar sus consentimientos para el procesamiento de datos ',
           ],
         },
         dataRetention: {
