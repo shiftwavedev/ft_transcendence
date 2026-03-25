@@ -130,27 +130,37 @@ export async function registerFriendsRoutes(fastify: FastifyInstance): Promise<v
       const currentUserId = getUserId(request);
       const { requesterId, accept } = request.body;
 
-      const newStatus = accept ? 'accepted' : 'rejected';
-
-      const result = await fastify.prisma.friendships.updateMany({
-        where: {
-          requesterId,
-          addresseeId: currentUserId,
-          status: 'pending',
-        },
-        data: {
-          status: newStatus,
-          updatedAtMs: Date.now(),
-        },
-      });
-
-      if (result.count === 0) {
-        return reply.code(404).send({ statusCode: 404, error: 'Friend request not found' });
-      }
-
       if (accept) {
+        const result = await fastify.prisma.friendships.updateMany({
+          where: {
+            requesterId,
+            addresseeId: currentUserId,
+            status: 'pending',
+          },
+          data: {
+            status: 'accepted',
+            updatedAtMs: Date.now(),
+          },
+        });
+
+        if (result.count === 0) {
+          return reply.code(404).send({ statusCode: 404, error: 'Friend request not found' });
+        }
+
         await checkAndUnlock(currentUserId, fastify.prisma);
         await checkAndUnlock(requesterId, fastify.prisma);
+      } else {
+        const result = await fastify.prisma.friendships.deleteMany({
+          where: {
+            requesterId,
+            addresseeId: currentUserId,
+            status: 'pending',
+          },
+        });
+
+        if (result.count === 0) {
+          return reply.code(404).send({ statusCode: 404, error: 'Friend request not found' });
+        }
       }
 
       return reply.send({
