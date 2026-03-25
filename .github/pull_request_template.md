@@ -1,10 +1,3 @@
----
-name: Pull Request
-about: Use this template for PRs
----
-
-# Titre concis (ex: feat: ...)
-
 ## Description
 Décrire brièvement ce que fait la PR et pourquoi.
 

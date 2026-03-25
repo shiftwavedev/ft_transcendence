@@ -1,0 +1,175 @@
+name: PR Quality Checks
+
+on:
+  pull_request:
+    types: [ready_for_review, synchronize]
+    branches:
+      - dev
+      - main
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality-checks:
+    name: Lint, Format & Test
+    runs-on: ubuntu-latest
+
+    if: github.event.pull_request.draft == false
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10.28.2
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: '20'
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Generate Prisma Client
+        run: |
+          cd apps/backend
+          npx prisma generate
+
+      - name: Run Linter
+        id: lint
+        run: |
+          echo "## Linter Results" >> $GITHUB_STEP_SUMMARY
+          if pnpm lint; then
+            echo "No linting errors found" >> $GITHUB_STEP_SUMMARY
+          else
+            echo "Linting failed" >> $GITHUB_STEP_SUMMARY
+            exit 1
+          fi
+
+      - name: Check Formatting
+        id: format
+        run: |
+          echo "## Format Check" >> $GITHUB_STEP_SUMMARY
+          if pnpm format:check; then
+            echo "Code is properly formatted" >> $GITHUB_STEP_SUMMARY
+          else
+            echo "Code formatting issues detected" >> $GITHUB_STEP_SUMMARY
+            echo "Run \`pnpm format\` to fix formatting" >> $GITHUB_STEP_SUMMARY
+            exit 1
+          fi
+
+      - name: TypeScript Check
+        id: typecheck
+        run: |
+          echo "## TypeScript Check" >> $GITHUB_STEP_SUMMARY
+          if pnpm typecheck; then
+            echo "No TypeScript errors" >> $GITHUB_STEP_SUMMARY
+          else
+            echo "TypeScript errors detected" >> $GITHUB_STEP_SUMMARY
+            exit 1
+          fi
+
+      - name: Run Backend Tests
+        id: test
+        env:
+          NO_COLOR: 1
+          FORCE_COLOR: '0'
+        run: |
+          set -o pipefail
+          cd apps/backend
+          echo "## Backend Tests" >> $GITHUB_STEP_SUMMARY
+          if pnpm test 2>&1 | tee test-output.txt; then
+            echo "All tests passed" >> $GITHUB_STEP_SUMMARY
+            echo "\`\`\`" >> $GITHUB_STEP_SUMMARY
+            tail -20 test-output.txt >> $GITHUB_STEP_SUMMARY
+            echo "\`\`\`" >> $GITHUB_STEP_SUMMARY
+          else
+            echo "Tests failed" >> $GITHUB_STEP_SUMMARY
+            echo "\`\`\`" >> $GITHUB_STEP_SUMMARY
+            tail -20 test-output.txt >> $GITHUB_STEP_SUMMARY
+            echo "\`\`\`" >> $GITHUB_STEP_SUMMARY
+            exit 1
+          fi
+
+      - name: Backend Test Coverage
+        id: coverage
+        env:
+          NO_COLOR: 1
+          FORCE_COLOR: '0'
+        run: |
+          set -o pipefail
+          cd apps/backend
+          echo "## Test Coverage" >> $GITHUB_STEP_SUMMARY
+          pnpm test:coverage 2>&1 | tee coverage-output.txt
+
+          echo "\`\`\`" >> $GITHUB_STEP_SUMMARY
+          grep -A 10 "% Coverage" coverage-output.txt >> $GITHUB_STEP_SUMMARY || echo "Coverage report generated" >> $GITHUB_STEP_SUMMARY
+          echo "\`\`\`" >> $GITHUB_STEP_SUMMARY
+
+      - name: Upload Coverage Report
+        uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: coverage-report
+          path: apps/backend/coverage/
+          retention-days: 7
+
+      - name: Final Summary
+        if: always()
+        run: |
+          echo "## Quality Checks Summary" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "| Check | Status |" >> $GITHUB_STEP_SUMMARY
+          echo "|-------|--------|" >> $GITHUB_STEP_SUMMARY
+          echo "| Linting | ${{ steps.lint.outcome == 'success' && '✅ Passed' || '❌ Failed' }} |" >> $GITHUB_STEP_SUMMARY
+          echo "| Formatting | ${{ steps.format.outcome == 'success' && '✅ Passed' || '❌ Failed' }} |" >> $GITHUB_STEP_SUMMARY
+          echo "| TypeScript | ${{ steps.typecheck.outcome == 'success' && '✅ Passed' || '❌ Failed' }} |" >> $GITHUB_STEP_SUMMARY
+          echo "| Backend Tests | ${{ steps.test.outcome == 'success' && '✅ Passed' || '❌ Failed' }} |" >> $GITHUB_STEP_SUMMARY
+          echo "| Coverage | ${{ steps.coverage.outcome == 'success' && '✅ Generated' || '⚠️ Warning' }} |" >> $GITHUB_STEP_SUMMARY
+
+  security-audit:
+    name: Security Audit
+    runs-on: ubuntu-latest
+
+    if: github.event.pull_request.draft == false
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10.28.2
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: '20'
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Run Security Audit
+        id: audit
+        env:
+          NO_COLOR: 1
+          FORCE_COLOR: '0'
+        run: |
+          echo "## Security Audit" >> $GITHUB_STEP_SUMMARY
+          if pnpm audit --audit-level=high 2>&1 | tee audit-output.txt; then
+            echo "No high/critical vulnerabilities found" >> $GITHUB_STEP_SUMMARY
+          else
+            echo "Security vulnerabilities detected" >> $GITHUB_STEP_SUMMARY
+            echo "\`\`\`" >> $GITHUB_STEP_SUMMARY
+            cat audit-output.txt >> $GITHUB_STEP_SUMMARY
+            echo "\`\`\`" >> $GITHUB_STEP_SUMMARY
+          fi
+        continue-on-error: true

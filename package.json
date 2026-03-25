@@ -1,0 +1,63 @@
+{
+  "name": "ft_transcendence",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.28.2",
+  "scripts": {
+    "prepare": "husky",
+    "lint": "eslint . --max-warnings=0",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write \"**/*.{ts,tsx,json,md,css,scss,html}\" --ignore-path .prettierignore",
+    "format:check": "prettier --check \"**/*.{ts,tsx,json,md,css,scss,html}\" --ignore-path .prettierignore",
+    "typecheck": "pnpm -r typecheck",
+    "audit": "pnpm audit --audit-level=critical",
+    "audit:fix": "pnpm audit --fix",
+    "check": "pnpm lint && pnpm typecheck && pnpm run audit",
+    "commitlint": "commitlint --from HEAD~1 --to HEAD --verbose",
+    "commitlint:last": "commitlint --from HEAD~1 --to HEAD",
+    "commitlint:edit": "commitlint --edit",
+    "dev": "pnpm -r --parallel dev",
+    "dev:backend": "pnpm --filter @ft-transcendence/backend dev",
+    "dev:frontend": "pnpm --filter @ft-transcendence/frontend dev",
+    "build": "pnpm -r build",
+    "build:backend": "pnpm --filter @ft-transcendence/backend build",
+    "build:frontend": "pnpm --filter @ft-transcendence/frontend build"
+  },
+  "devDependencies": {
+    "@commitlint/cli": "20.4.1",
+    "@commitlint/config-conventional": "20.3.1",
+    "eslint": "10.0.0",
+    "husky": "9.1.7",
+    "lint-staged": "16.2.7",
+    "pnpm": "10.28.2",
+    "prettier": "3.8.1"
+  },
+  "lint-staged": {
+    "*.{ts,tsx}": [
+      "prettier --write",
+      "eslint --fix",
+      "eslint --max-warnings=0"
+    ],
+    "*.{json,md,css,scss,html}": [
+      "prettier --write"
+    ]
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild"
+    ],
+    "overrides": {
+      "@isaacs/brace-expansion": "5.0.1",
+      "hono": ">=4.12.7",
+      "esbuild": "0.25.0",
+      "lodash": "4.17.23",
+      "@eslint/plugin-kit": "0.3.4",
+      "rollup": ">=4.59.0",
+      "flatted": ">=3.4.2",
+      "bn.js": ">=4.12.3",
+      "@hono/node-server": ">=1.19.10",
+      "effect": ">=3.20.0"
+    }
+  }
+}

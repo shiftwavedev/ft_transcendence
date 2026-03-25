@@ -1,0 +1,98 @@
+version: 2
+
+updates:
+  # Root workspace: Dépendances npm
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "06:00"
+      timezone: "Europe/Paris"
+
+    open-pull-requests-limit: 10
+    target-branch: "dev"
+
+    # Important: increase pour compatibilité pnpm catalog
+    versioning-strategy: "increase"
+
+    labels:
+      - "dependencies"
+      - "automated"
+
+    # Grouper les updates par catégorie
+    # Note: Les security updates sont automatiquement prioritaires (pas besoin de groupe)
+    groups:
+      # TypeScript & Core
+      typescript-core:
+        patterns:
+          - "typescript"
+          - "tsx"
+          - "@types/*"
+
+      # Build tools
+      build-tools:
+        patterns:
+          - "vite"
+          - "@vitejs/*"
+          - "vitest"
+          - "@vitest/*"
+
+      # Linting
+      linting:
+        patterns:
+          - "eslint"
+          - "@eslint/*"
+          - "@typescript-eslint/*"
+          - "eslint-*"
+          - "prettier"
+
+      # Styling
+      styling:
+        patterns:
+          - "tailwindcss"
+          - "@tailwindcss/*"
+
+    # Ignorer les major updates (review manuelle requise)
+    ignore:
+      # React - breaking changes
+      - dependency-name: "react"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "react-dom"
+        update-types: ["version-update:semver-major"]
+
+      # Fastify - migration manuelle
+      - dependency-name: "fastify"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@fastify/*"
+        update-types: ["version-update:semver-major"]
+
+      # Prisma - migration schema
+      - dependency-name: "prisma"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@prisma/client"
+        update-types: ["version-update:semver-major"]
+
+    commit-message:
+      prefix: "deps"
+      include: "scope"
+
+  # GitHub Actions
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "monthly"
+      day: "monday"
+      time: "06:00"
+      timezone: "Europe/Paris"
+
+    open-pull-requests-limit: 3
+    target-branch: "dev"
+
+    labels:
+      - "dependencies"
+      - "ci"
+
+    commit-message:
+      prefix: "ci"
+      include: "scope"

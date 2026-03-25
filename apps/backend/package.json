@@ -1,0 +1,50 @@
+{
+  "name": "@ft-transcendence/backend",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/main.ts",
+    "build": "tsc",
+    "start": "node dist/main.js",
+    "lint": "eslint . --max-warnings=0",
+    "lint:fix": "eslint . --fix",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage"
+  },
+  "dependencies": {
+    "@fastify/cookie": "11.0.2",
+    "@fastify/cors": "11.2.0",
+    "@fastify/helmet": "13.0.2",
+    "@fastify/jwt": "10.0.0",
+    "@fastify/multipart": "9.4.0",
+    "@fastify/rate-limit": "10.3.0",
+    "@fastify/static": "9.0.0",
+    "@fastify/websocket": "11.2.0",
+    "@ft-transcendence/shared-types": "workspace:*",
+    "@libsql/client": "0.17.0",
+    "@prisma/adapter-libsql": "7.4.0",
+    "@prisma/client": "7.3.0",
+    "bcrypt": "6.0.0",
+    "dotenv": "17.3.1",
+    "fastify": "^5.8.1",
+    "sharp": "0.34.5",
+    "zod": "catalog:"
+  },
+  "prisma": {
+    "seed": "tsx prisma/seed.ts"
+  },
+  "devDependencies": {
+    "@ft-transcendence/tsconfig": "workspace:*",
+    "@types/bcrypt": "6.0.0",
+    "@types/node": "catalog:",
+    "@vitest/coverage-v8": "catalog:",
+    "fastify-type-provider-zod": "6.1.0",
+    "prisma": "7.4.0",
+    "tsx": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

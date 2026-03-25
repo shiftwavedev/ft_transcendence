@@ -1,0 +1,97 @@
+import type { GameState } from '@ft-transcendence/shared-types';
+import { useEffect, useState } from 'react';
+
+import { useTranslation } from '../../hooks/useTranslation';
+
+interface GameStatisticsProps {
+  gameState: GameState | null;
+}
+
+export function GameStatistics({ gameState }: GameStatisticsProps) {
+  const { t } = useTranslation();
+  const [elapsed, setElapsed] = useState(0);
+
+  useEffect(() => {
+    if (!gameState || gameState.status === 'waiting') {
+      setElapsed(0);
+      return;
+    }
+
+    const startTime = gameState.createdAt || Date.now();
+
+    setElapsed(Date.now() - startTime);
+
+    if (gameState.status === 'finished') {
+      return;
+    }
+
+    const interval = setInterval(() => {
+      setElapsed(Date.now() - startTime);
+    }, 1000);
+
+    return () => clearInterval(interval);
+  }, [gameState?.status, gameState?.createdAt]);
+
+  const formatTime = (ms: number) => {
+    const totalSeconds = Math.floor(ms / 1000);
+    const m = Math.floor(totalSeconds / 60);
+    const s = totalSeconds % 60;
+    return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+  };
+
+  const movesCount = gameState?.moveHistory?.length || 0;
+
+  if (!gameState) return null;
+
+  return (
+    <div className="w-full xl:w-72 flex flex-col gap-6">
+      <div className="bg-game-surface p-6 rounded-xl shadow-sm border border-game-border">
+        <h2 className="text-xl font-bold mb-6 text-game-primary border-b border-game-border pb-4">
+          {t('pages.game.statistics.title')}
+        </h2>
+
+        <div className="space-y-4">
+          <div className="flex justify-between items-center p-3 bg-game-elevated rounded-lg">
+            <span className="text-game-secondary font-medium">
+              {t('pages.game.statistics.movesPlayed')}
+            </span>
+            <span className="text-game-primary font-bold font-mono">{movesCount}</span>
+          </div>
+
+          <div className="flex justify-between items-center p-3 bg-game-elevated rounded-lg">
+            <span className="text-game-secondary font-medium">
+              {t('pages.game.statistics.timeElapsed')}
+            </span>
+            <span className="text-game-primary font-bold font-mono">{formatTime(elapsed)}</span>
+          </div>
+
+          {gameState.status === 'playing' && (
+            <div className="mt-4 p-4 rounded-lg bg-game-accent text-game-on-accent rounded-lg animate-fade-in">
+              <p className="text-xs font-semibold uppercase tracking-wider mb-2 flex items-center gap-2">
+                <span className="w-2 h-2 rounded-full bg-game-on-accent animate-pulse"></span>
+                {t('pages.game.statistics.liveAnalysis')}
+              </p>
+              <p className="text-sm">
+                {t('pages.game.statistics.matchInProgress')}
+                {movesCount > 5
+                  ? ` ${t('pages.game.statistics.tacticsEvolving')}`
+                  : ` ${t('pages.game.statistics.earlyGame')}`}
+              </p>
+            </div>
+          )}
+
+          {gameState.status === 'finished' && (
+            <div className="mt-4 p-4 rounded-lg bg-game-success/10 border border-game-success/20">
+              <p className="text-xs text-game-success font-semibold uppercase tracking-wider mb-2">
+                {t('pages.game.statistics.matchComplete')}
+              </p>
+              <p className="text-sm text-game-primary">
+                {t('pages.game.statistics.finalDuration', { time: formatTime(elapsed) })}
+              </p>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
