@@ -214,7 +214,7 @@ export async function registerGameRoutes(fastify: FastifyInstance): Promise<void
 
       if (!user) {
         socket.send(JSON.stringify({ type: 'error', payload: { message: 'Unauthorized' } }));
-        socket.close();
+        socket.close(1008, 'Unauthorized');
         return;
       }
 
@@ -225,7 +225,7 @@ export async function registerGameRoutes(fastify: FastifyInstance): Promise<void
       const room = gameManager.getRoom(roomId);
       if (!room) {
         socket.send(JSON.stringify({ type: 'error', payload: { message: 'Room not found' } }));
-        socket.close();
+        socket.close(4004, 'Room not found');
         return;
       }
 
@@ -236,7 +236,7 @@ export async function registerGameRoutes(fastify: FastifyInstance): Promise<void
       const joined = await room.addPlayer(socket, user.id, user.username);
       if (!joined) {
         socket.send(JSON.stringify({ type: 'error', payload: { message: 'Room is full' } }));
-        socket.close();
+        socket.close(4009, 'Room is full');
         return;
       }
 

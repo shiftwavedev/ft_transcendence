@@ -106,8 +106,16 @@ export function useGameRoom(options: UseGameRoomOptions): UseGameRoomReturn {
       setStatus('disconnected');
       socketRef.current = null;
 
-      // Only auto-reconnect if it was not a normal closure (code 1000) or auth error (code 1008)
-      if (event.code !== 1000 && event.code !== 1008) {
+      // Only auto-reconnect if it was not a normal closure or specific error closure
+      // We prevent auto-reconnection for specific close codes to avoid hitting
+      // backend rate limits (e.g., 100 req/min) when a room is permanently unavailable.
+      // 1000: Normal closure (user left intentionally)
+      // 1008: Policy Violation (Unauthorized / JWT expired)
+      // 4004: Room not found (invalid ID or game ended)
+      // 4009: Room is full (spectator not allowed or max players reached)
+      const NON_RECONNECT_CODES = [1000, 1008, 4004, 4009];
+
+      if (!NON_RECONNECT_CODES.includes(event.code)) {
         // Exponential backoff capped at WS_RECONNECT_MAX_MS
         const delay = Math.min(
           WS_RECONNECT_BASE_MS * Math.pow(2, reconnectAttemptsRef.current),
@@ -117,6 +125,12 @@ export function useGameRoom(options: UseGameRoomOptions): UseGameRoomReturn {
         reconnectTimeoutRef.current = setTimeout(() => {
           connect();
         }, delay);
+      } else if (event.code === 4004) {
+        setError('Room not found');
+      } else if (event.code === 4009) {
+        setError('Room is full');
+      } else if (event.code === 1008) {
+        setError('Unauthorized');
       }
     };
 
