@@ -97,12 +97,10 @@ export function LanguageProvider({ children }: LanguageProviderProps) {
       }
 
       if (translation === null) {
-        console.warn(`Translation key not found: "${key}"`);
         return key;
       }
 
       if (Array.isArray(translation)) {
-        console.warn(`Translation key "${key}" is an array — use tArray() instead`);
         return key;
       }
 
@@ -128,7 +126,6 @@ export function LanguageProvider({ children }: LanguageProviderProps) {
       }
 
       if (translation === null) {
-        console.warn(`Translation key not found: "${key}"`);
         return [];
       }
 
