@@ -219,7 +219,8 @@ export function GameCanvas({ mode, gameState, onCellClick }: GameCanvasProps) {
                   onClick={onCellClick && !cell ? () => onCellClick(r, c) : undefined}
                   onFocus={() => setFocusedCell([r, c])}
                   onKeyDown={(e) => handleCellKeyDown(e, r, c)}
-                  disabled={!!cell || !onCellClick}
+                  aria-disabled={!!cell || !onCellClick}
+                  style={{ cursor: cell || !onCellClick ? 'default' : 'pointer' }}
                   aria-rowindex={r + 1}
                   aria-colindex={c + 1}
                   aria-label={
@@ -234,7 +235,7 @@ export function GameCanvas({ mode, gameState, onCellClick }: GameCanvasProps) {
                           col: String(c + 1),
                         })
                   }
-                  className="bg-transparent focus:outline-none focus-visible:ring-2 focus-visible:ring-game-accent focus-visible:ring-inset disabled:cursor-default"
+                  className="bg-transparent focus:outline-none focus-visible:ring-2 focus-visible:ring-game-accent focus-visible:ring-inset aria-disabled:cursor-default"
                 />
               ))}
             </div>
