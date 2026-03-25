@@ -36,7 +36,7 @@ import { registerCsrfRoutes } from './routes/csrf.js';
 import { registerFriendsRoutes } from './routes/friends.js';
 import { registerGameRoutes } from './routes/game.js';
 import { registerGdprRoutes } from './routes/gdpr.js';
-import { registerHelloRoutes } from './routes/hello.js';
+import { registerHealthRoutes } from './routes/health.js';
 import { registerProfileRoutes } from './routes/profile.js';
 import { registerPublicProfileRoutes } from './routes/publicProfile.js';
 import { registerStatsRoutes } from './routes/stats.js';
@@ -315,7 +315,7 @@ const buildServer = () => {
     }
   });
 
-  fastify.register(registerHelloRoutes);
+  fastify.register(registerHealthRoutes);
   fastify.register(registerCsrfRoutes);
   fastify.register(registerAuthRoutes);
   fastify.register(registerProfileRoutes);
