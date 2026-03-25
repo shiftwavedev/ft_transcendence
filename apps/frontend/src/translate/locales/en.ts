@@ -360,8 +360,8 @@ export const en = {
           items: [
             'Profile data: first name, last name, username, email address',
             'Session data: information about your login sessions (creation dates, expiration, revocation)',
-            'Game data: match history, statistics (coming soon)',
-            'Communication data: chat messages (coming soon)',
+            'Game data: match history, statistics ',
+            'Communication data: chat messages ',
           ],
         },
         dataUsage: {
@@ -384,7 +384,7 @@ export const en = {
             'Right to erasure: You can delete your account and all your data at any time',
             'Right to rectification: You can modify your personal information in your profile',
             'Right to object: You can object to the processing of your data',
-            'Consent management: You can manage your consents for data processing (feature coming soon)',
+            'Consent management: You can manage your consents for data processing ',
           ],
         },
         dataRetention: {
