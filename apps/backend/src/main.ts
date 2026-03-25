@@ -89,7 +89,9 @@ const buildServer = () => {
     timeWindow: '1 minute',
     // Exempt session-critical endpoints — a rate-limit block here would silently
     // break the user's session (refresh) or make CSRF validation impossible.
-    allowList: (req) => req.url === '/api/csrf' || req.url === '/api/refresh',
+    // Also exempt the health check endpoint for deployment infrastructure.
+    allowList: (req) =>
+      req.url === '/api/csrf' || req.url === '/api/refresh' || req.url === '/api/health',
   });
 
   /**

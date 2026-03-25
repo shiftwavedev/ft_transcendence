@@ -22,4 +22,9 @@ export async function registerHelloRoutes(fastify: FastifyInstance): Promise<voi
       });
     }
   );
+
+  // Health check endpoint for Fly.io deployments
+  fastify.get('/api/health', async (_request, reply) => {
+    return reply.send({ status: 'ok', timestamp: new Date().toISOString() });
+  });
 }
