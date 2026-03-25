@@ -85,7 +85,7 @@ const buildServer = () => {
   });
 
   fastify.register(rateLimit, {
-    max: 100,
+    max: 300,
     timeWindow: '1 minute',
     // Exempt session-critical endpoints — a rate-limit block here would silently
     // break the user's session (refresh) or make CSRF validation impossible.
