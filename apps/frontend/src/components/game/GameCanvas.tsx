@@ -5,12 +5,15 @@ import { useTheme } from '../../hooks/useTheme';
 import { useTranslation } from '../../hooks/useTranslation';
 
 interface GameCanvasProps {
-  roomId?: string;
   mode?: '1v1' | '1v1v1' | null;
   gameState?: GameState | null;
   onCellClick?: (row: number, col: number) => void;
-  playerIndex?: number;
 }
+
+const CANVAS_SIZE = 800;
+const CANVAS_PADDING = 40; // 20px each side
+const SYMBOL_SIZE_RATIO = 0.4; // font size relative to cell
+const GRID_LINE_WIDTH = 3;
 
 export function GameCanvas({ mode, gameState, onCellClick }: GameCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -18,7 +21,6 @@ export function GameCanvas({ mode, gameState, onCellClick }: GameCanvasProps) {
   const { theme } = useTheme();
   const { t } = useTranslation();
 
-  // Roving tabindex: track which cell owns tabIndex={0}
   const [focusedCell, setFocusedCell] = useState<[number, number]>([0, 0]);
 
   const handleCellKeyDown = useCallback(
@@ -57,7 +59,6 @@ export function GameCanvas({ mode, gameState, onCellClick }: GameCanvasProps) {
     [gameState]
   );
 
-  // Determine grid size based on game mode or game state
   const gridSize = useMemo(() => {
     if (gameState) {
       return gameState.board.length;
@@ -65,14 +66,11 @@ export function GameCanvas({ mode, gameState, onCellClick }: GameCanvasProps) {
     return mode === '1v1v1' ? 4 : 3;
   }, [mode, gameState]);
 
-  // Calculate cell size to maximize board usage within the 800x800 canvas
-  const padding = 40; // Total padding (20px each side)
-  const canvasSize = 800;
-  const cellSize = (canvasSize - padding) / gridSize;
+  const cellSize = (CANVAS_SIZE - CANVAS_PADDING) / gridSize;
 
   const totalSize = cellSize * gridSize;
-  const startX = (canvasSize - totalSize) / 2;
-  const startY = (canvasSize - totalSize) / 2;
+  const startX = (CANVAS_SIZE - totalSize) / 2;
+  const startY = (CANVAS_SIZE - totalSize) / 2;
 
   const handleClick = (e: React.MouseEvent<HTMLCanvasElement>) => {
     const canvas = canvasRef.current;
@@ -106,24 +104,21 @@ export function GameCanvas({ mode, gameState, onCellClick }: GameCanvasProps) {
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    canvas.width = 800;
-    canvas.height = 800;
+    canvas.width = CANVAS_SIZE;
+    canvas.height = CANVAS_SIZE;
 
-    // Clear canvas
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-    // Read theme-aware colors from CSS variables
     const style = getComputedStyle(document.documentElement);
-    const colorBorder = style.getPropertyValue('--color-border').trim() || '#3a3260';
-    const colorX = style.getPropertyValue('--color-accent-primary').trim() || '#B389F7';
-    const colorO = style.getPropertyValue('--color-accent-secondary').trim() || '#F9ED59';
-    const colorY = style.getPropertyValue('--color-success').trim() || '#86efac';
-    const colorWin = style.getPropertyValue('--color-accent-gold').trim() || '#CAC572';
+    const colorBorder = style.getPropertyValue('--color-border').trim();
+    const colorX = style.getPropertyValue('--color-accent-primary').trim();
+    const colorO = style.getPropertyValue('--color-accent-secondary').trim();
+    const colorY = style.getPropertyValue('--color-success').trim();
+    const colorWin = style.getPropertyValue('--color-accent-gold').trim();
 
-    // Draw Grid
     ctx.strokeStyle = colorBorder;
     ctx.lineCap = 'round';
-    ctx.lineWidth = 3;
+    ctx.lineWidth = GRID_LINE_WIDTH;
 
     for (let row = 0; row < gridSize; row++) {
       for (let col = 0; col < gridSize; col++) {
@@ -133,9 +128,8 @@ export function GameCanvas({ mode, gameState, onCellClick }: GameCanvasProps) {
       }
     }
 
-    // Draw game state (symbols)
     if (gameState?.board) {
-      const fontSize = Math.floor(cellSize * 0.4);
+      const fontSize = Math.floor(cellSize * SYMBOL_SIZE_RATIO);
       ctx.font = `bold ${fontSize}px Arial`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
@@ -147,7 +141,6 @@ export function GameCanvas({ mode, gameState, onCellClick }: GameCanvasProps) {
             const centerX = startX + col * cellSize + cellSize / 2;
             const centerY = startY + row * cellSize + cellSize / 2;
 
-            // Color based on symbol
             if (symbol === 'X') {
               ctx.fillStyle = colorX;
             } else if (symbol === 'O') {
@@ -156,7 +149,7 @@ export function GameCanvas({ mode, gameState, onCellClick }: GameCanvasProps) {
               ctx.fillStyle = colorY;
             }
 
-            ctx.shadowColor = 'rgba(0, 0, 0, 0.1)';
+            ctx.shadowColor = style.getPropertyValue('--color-shadow').trim();
             ctx.shadowBlur = 4;
             ctx.fillText(symbol, centerX, centerY);
             ctx.shadowColor = 'transparent';
@@ -164,7 +157,6 @@ export function GameCanvas({ mode, gameState, onCellClick }: GameCanvasProps) {
         }
       }
 
-      // Draw winning line if exists
       if (gameState.winningLine && gameState.winningLine.length > 0) {
         ctx.strokeStyle = colorWin;
         ctx.lineWidth = 8;
@@ -187,8 +179,8 @@ export function GameCanvas({ mode, gameState, onCellClick }: GameCanvasProps) {
   }, [gridSize, cellSize, startX, startY, gameState, theme]);
 
   // Percentages used to align the overlay grid with the canvas board area
-  const overlayOffset = (startX / canvasSize) * 100;
-  const overlaySize = (totalSize / canvasSize) * 100;
+  const overlayOffset = (startX / CANVAS_SIZE) * 100;
+  const overlaySize = (totalSize / CANVAS_SIZE) * 100;
 
   return (
     <div className="relative">
@@ -196,14 +188,14 @@ export function GameCanvas({ mode, gameState, onCellClick }: GameCanvasProps) {
         ref={canvasRef}
         onClick={handleClick}
         aria-hidden="true"
-        className="max-w-full h-auto bg-game-surface border-2 border-game-border rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.12)]"
+        className="max-w-full h-auto bg-game-surface border-2 border-game-border rounded-2xl shadow-[0_8px_30px_var(--color-shadow)]"
       />
       {/* Transparent interactive overlay — APG Grid pattern (roving tabindex + arrow keys) */}
       {gameState?.board && (
         <div
           ref={gridRef}
           role="grid"
-          aria-label={t('pages.game.boardLabel') as string}
+          aria-label={t('pages.game.boardLabel')}
           className="absolute"
           style={{
             left: `${overlayOffset}%`,
@@ -232,15 +224,15 @@ export function GameCanvas({ mode, gameState, onCellClick }: GameCanvasProps) {
                   aria-colindex={c + 1}
                   aria-label={
                     cell
-                      ? (t('pages.game.cellOccupied', {
+                      ? t('pages.game.cellOccupied', {
                           symbol: cell,
                           row: String(r + 1),
                           col: String(c + 1),
-                        }) as string)
-                      : (t('pages.game.emptyCell', {
+                        })
+                      : t('pages.game.emptyCell', {
                           row: String(r + 1),
                           col: String(c + 1),
-                        }) as string)
+                        })
                   }
                   className="bg-transparent focus:outline-none focus-visible:ring-2 focus-visible:ring-game-accent focus-visible:ring-inset disabled:cursor-default"
                 />

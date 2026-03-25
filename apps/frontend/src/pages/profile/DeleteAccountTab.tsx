@@ -2,10 +2,12 @@ import { deleteAccountSchema } from '@ft-transcendence/shared-types';
 import { useMutation } from '@tanstack/react-query';
 import { type FormEvent, useState } from 'react';
 
+import { Alert } from '../../components/ui/Alert';
 import { Button } from '../../components/ui/Button.tsx';
 import { Card } from '../../components/ui/Card.tsx';
 import { Input } from '../../components/ui/Input.tsx';
 import { useAuth } from '../../hooks/useAuth';
+import { useFormMessage } from '../../hooks/useFormMessage';
 import { useTranslation } from '../../hooks/useTranslation';
 import { api } from '../../lib/api';
 import { ApiError } from '../../lib/apiError';
@@ -17,48 +19,43 @@ import { zodErrorsToFieldErrors } from '../../lib/validation';
 export function DeleteAccountTab() {
   const { t } = useTranslation();
   const [password, setPassword] = useState('');
-  const [message, setMessage] = useState<{ text: string; isError: boolean } | null>(null);
+  const [showConfirm, setShowConfirm] = useState(false);
+  const { message, setSuccess, setError, clear } = useFormMessage();
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const { logout } = useAuth();
 
   const deleteAccountMutation = useMutation({
     mutationFn: api.deleteAccount,
     onSuccess: () => {
-      setMessage({ text: 'Account deleted successfully. Redirecting...', isError: false });
+      setSuccess(t('pages.profil.deleteAccount.deleteSuccess'));
       setTimeout(() => {
         logout();
       }, 1500);
     },
     onError: (error: Error) => {
+      setShowConfirm(false);
       if (error instanceof ApiError && error.fieldErrors) {
         setFieldErrors(error.fieldErrors);
-        setMessage({ text: 'Please fix the errors below', isError: true });
+        setError('Please fix the errors below');
       } else {
-        setMessage({ text: error.message || 'Failed to delete account', isError: true });
+        setError(error.message || 'Failed to delete account');
       }
     },
   });
 
   const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    setMessage(null);
+    clear();
     setFieldErrors({});
 
-    // Validate with Zod schema
     const validation = deleteAccountSchema.safeParse({ password });
     if (!validation.success) {
       setFieldErrors(zodErrorsToFieldErrors(validation.error));
-      setMessage({ text: 'Please fix the errors below', isError: true });
+      setError('Please fix the errors below');
       return;
     }
 
-    const confirmed = window.confirm(t('pages.profil.deleteAccount.confirmDialog') as string);
-
-    if (!confirmed) {
-      return;
-    }
-
-    deleteAccountMutation.mutate({ password });
+    setShowConfirm(true);
   };
 
   return (
@@ -68,11 +65,9 @@ export function DeleteAccountTab() {
       </h2>
       <form onSubmit={handleSubmit} className="flex flex-col space-y-4">
         {message && (
-          <div
-            className={`p-3 rounded ${message.isError ? 'bg-game-danger/10 text-game-danger border border-game-danger/30' : 'bg-game-success/10 text-game-success border border-game-success/30'}`}
-          >
+          <Alert variant={message.isError ? 'error' : 'success'} className="mb-2">
             {message.text}
-          </div>
+          </Alert>
         )}
         <div className="mb-4 p-4 bg-game-danger/10 border border-game-danger/30 rounded-lg">
           <p className="text-game-danger font-semibold mb-2">
@@ -84,17 +79,45 @@ export function DeleteAccountTab() {
         </div>
         <Input
           type="password"
-          label={t('pages.profil.deleteAccount.passwordLabel') as string}
+          label={t('pages.profil.deleteAccount.passwordLabel')}
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           fullWidth
           error={fieldErrors.password}
         />
-        <Button type="submit" variant="danger" fullWidth disabled={deleteAccountMutation.isPending}>
-          {deleteAccountMutation.isPending
-            ? (t('pages.profil.deleteAccount.deleting') as string)
-            : (t('pages.profil.deleteAccount.submit') as string)}
-        </Button>
+        {showConfirm ? (
+          <div className="p-4 bg-game-danger/10 border border-game-danger rounded-lg space-y-3">
+            <p className="text-game-danger font-semibold text-sm whitespace-pre-line">
+              {t('pages.profil.deleteAccount.confirmDialog')}
+            </p>
+            <div className="flex gap-2">
+              <Button
+                type="button"
+                variant="danger"
+                fullWidth
+                onClick={() => deleteAccountMutation.mutate({ password })}
+                disabled={deleteAccountMutation.isPending}
+              >
+                {deleteAccountMutation.isPending
+                  ? t('pages.profil.deleteAccount.deleting')
+                  : t('pages.profil.deleteAccount.submit')}
+              </Button>
+              <Button
+                type="button"
+                variant="secondary"
+                fullWidth
+                onClick={() => setShowConfirm(false)}
+                disabled={deleteAccountMutation.isPending}
+              >
+                {t('admin.modals.cancel')}
+              </Button>
+            </div>
+          </div>
+        ) : (
+          <Button type="submit" variant="danger" fullWidth>
+            {t('pages.profil.deleteAccount.submit')}
+          </Button>
+        )}
       </form>
     </Card>
   );

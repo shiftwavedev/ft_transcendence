@@ -92,10 +92,10 @@ export type AdminUserEntry = z.infer<typeof adminUserEntrySchema>;
  * Body for editing a user (admin)
  */
 export const adminEditUserBodySchema = z.object({
-  username: z.string().min(3).max(20).optional(),
-  email: z.string().email().optional(),
-  firstname: z.string().min(1).max(50).optional(),
-  lastname: z.string().min(1).max(50).optional(),
+  username: z.string().trim().min(3).max(20).optional(),
+  email: z.string().trim().email().optional(),
+  firstname: z.string().trim().min(1).max(50).optional(),
+  lastname: z.string().trim().min(1).max(50).optional(),
   role: z.enum(['user', 'admin']).optional(),
 });
 

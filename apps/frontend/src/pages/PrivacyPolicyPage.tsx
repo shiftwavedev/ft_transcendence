@@ -6,8 +6,8 @@ import { useTranslation } from '../hooks/useTranslation';
  * Privacy Policy page with data protection information
  */
 export function PrivacyPolicyPage() {
-  const { t } = useTranslation();
-  useDocumentTitle(t('pages.privacy.title') as string);
+  const { t, tArray } = useTranslation();
+  useDocumentTitle(t('pages.privacy.title'));
 
   return (
     <div className="flex flex-col items-center p-8">
@@ -31,7 +31,7 @@ export function PrivacyPolicyPage() {
               {t('pages.privacy.sections.dataCollection.intro')}
             </p>
             <ul className="list-disc list-inside text-game-secondary space-y-2">
-              {(t('pages.privacy.sections.dataCollection.items') as string[]).map((item, index) => (
+              {tArray('pages.privacy.sections.dataCollection.items').map((item, index) => (
                 <li key={index}>{item}</li>
               ))}
             </ul>
@@ -47,7 +47,7 @@ export function PrivacyPolicyPage() {
               {t('pages.privacy.sections.dataUsage.intro')}
             </p>
             <ul className="list-disc list-inside text-game-secondary space-y-2">
-              {(t('pages.privacy.sections.dataUsage.items') as string[]).map((item, index) => (
+              {tArray('pages.privacy.sections.dataUsage.items').map((item, index) => (
                 <li key={index}>{item}</li>
               ))}
             </ul>
@@ -63,7 +63,7 @@ export function PrivacyPolicyPage() {
               {t('pages.privacy.sections.userRights.intro')}
             </p>
             <ul className="list-disc list-inside text-game-secondary space-y-2">
-              {(t('pages.privacy.sections.userRights.items') as string[]).map((item, index) => (
+              {tArray('pages.privacy.sections.userRights.items').map((item, index) => (
                 <li key={index}>{item}</li>
               ))}
             </ul>
@@ -79,7 +79,7 @@ export function PrivacyPolicyPage() {
               {t('pages.privacy.sections.dataRetention.intro')}
             </p>
             <ul className="list-disc list-inside text-game-secondary space-y-2">
-              {(t('pages.privacy.sections.dataRetention.items') as string[]).map((item, index) => (
+              {tArray('pages.privacy.sections.dataRetention.items').map((item, index) => (
                 <li key={index}>{item}</li>
               ))}
             </ul>
@@ -96,7 +96,7 @@ export function PrivacyPolicyPage() {
           <div className="prose prose-sm max-w-none">
             <p className="text-game-secondary mb-3">{t('pages.privacy.sections.contact.intro')}</p>
             <ul className="list-disc list-inside text-game-secondary space-y-2">
-              {(t('pages.privacy.sections.contact.items') as string[]).map((item, index) => (
+              {tArray('pages.privacy.sections.contact.items').map((item, index) => (
                 <li key={index}>{item}</li>
               ))}
             </ul>

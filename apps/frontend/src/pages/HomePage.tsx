@@ -134,21 +134,18 @@ function StatsPanel({
         <>
           <div className="grid grid-cols-2 gap-3 mb-4">
             <StatBox
-              label={t('pages.home.dashboard.stats.wins') as string}
+              label={t('pages.home.dashboard.stats.wins')}
               value={stats?.gamesWon ?? 0}
               accent="text-game-success"
             />
             <StatBox
-              label={t('pages.home.dashboard.stats.losses') as string}
+              label={t('pages.home.dashboard.stats.losses')}
               value={stats?.gamesLost ?? 0}
               accent="text-game-danger"
             />
+            <StatBox label={t('pages.home.dashboard.stats.draws')} value={stats?.gamesDraw ?? 0} />
             <StatBox
-              label={t('pages.home.dashboard.stats.draws') as string}
-              value={stats?.gamesDraw ?? 0}
-            />
-            <StatBox
-              label={t('pages.home.dashboard.stats.winRate') as string}
+              label={t('pages.home.dashboard.stats.winRate')}
               value={`${stats?.gamesPlayed ? Math.round((stats.gamesWon / stats.gamesPlayed) * 100) : 0}%`}
               accent="text-game-accent"
             />
@@ -176,7 +173,7 @@ function StatsPanel({
                       : t('pages.home.dashboard.stats.resultDraw')}
                 </span>
                 <span className="text-sm text-game-secondary">
-                  {(t('pages.home.dashboard.stats.vsOpponent') as string).replace(
+                  {t('pages.home.dashboard.stats.vsOpponent').replace(
                     '{opponent}',
                     lastMatch.opponentUsername
                   )}
@@ -288,18 +285,18 @@ function UnauthenticatedView() {
       <div className="max-w-3xl mx-auto px-4 pb-16 border-t border-game-border">
         <div className="grid grid-cols-1 sm:grid-cols-3">
           <FeatureCard
-            title={t('pages.home.features.multiplayer.title') as string}
-            desc={t('pages.home.features.multiplayer.desc') as string}
+            title={t('pages.home.features.multiplayer.title')}
+            desc={t('pages.home.features.multiplayer.desc')}
             icon={<MultiplayerIcon />}
           />
           <FeatureCard
-            title={t('pages.home.features.leaderboard.title') as string}
-            desc={t('pages.home.features.leaderboard.desc') as string}
+            title={t('pages.home.features.leaderboard.title')}
+            desc={t('pages.home.features.leaderboard.desc')}
             icon={<LeaderboardIcon />}
           />
           <FeatureCard
-            title={t('pages.home.features.liveChat.title') as string}
-            desc={t('pages.home.features.liveChat.desc') as string}
+            title={t('pages.home.features.liveChat.title')}
+            desc={t('pages.home.features.liveChat.desc')}
             icon={<ChatIcon />}
           />
         </div>
@@ -339,7 +336,7 @@ function AuthenticatedView() {
         {/* Header row */}
         <div className="flex items-center justify-between mb-6">
           <h1 className="text-2xl font-bold font-display text-game-primary tracking-tight">
-            {(t('pages.home.welcomeBack') as string).replace('{username}', user?.username ?? '')}
+            {t('pages.home.welcomeBack').replace('{username}', user?.username ?? '')}
           </h1>
           <Button variant="primary" onClick={() => navigate('/game')}>
             {t('pages.home.dashboard.playNow')}
@@ -372,6 +369,6 @@ function AuthenticatedView() {
 export function HomePage() {
   const { isAuthenticated } = useAuth();
   const { t } = useTranslation();
-  useDocumentTitle(t('pages.home.pageTitle') as string);
+  useDocumentTitle(t('pages.home.pageTitle'));
   return isAuthenticated ? <AuthenticatedView /> : <UnauthenticatedView />;
 }

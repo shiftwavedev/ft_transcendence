@@ -10,7 +10,7 @@ import { useTranslation } from '../hooks/useTranslation';
  */
 export function LoginPage() {
   const { t } = useTranslation();
-  useDocumentTitle(t('pages.login.title') as string);
+  useDocumentTitle(t('pages.login.title'));
 
   return (
     <div className="flex-1 flex items-center justify-center px-4">

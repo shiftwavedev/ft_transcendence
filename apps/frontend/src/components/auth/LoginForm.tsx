@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 
 import { useAuth } from '../../hooks/useAuth';
 import { useTranslation } from '../../hooks/useTranslation';
+import { zodErrorsToFieldErrors } from '../../lib/validation';
 import { DevUserSelector } from '../dev/DevUserSelector';
 import { Alert } from '../ui/Alert';
 import { Button } from '../ui/Button';
@@ -38,19 +39,13 @@ export function LoginForm() {
     const result = loginSchema.safeParse(formData);
 
     if (!result.success) {
-      const fieldErrors: Record<string, string> = {};
-      result.error.issues.forEach((issue) => {
-        if (issue.path[0]) {
-          fieldErrors[issue.path[0].toString()] = issue.message;
-        }
-      });
-      setErrors(fieldErrors);
+      setErrors(zodErrorsToFieldErrors(result.error));
       return;
     }
 
     try {
       await login(result.data);
-      setSuccessMessage(t('pages.login.success', { username: result.data.username }) as string);
+      setSuccessMessage(t('pages.login.success', { username: result.data.username }));
       setTimeout(() => {
         navigate('/profile');
       }, 1000);
@@ -71,11 +66,13 @@ export function LoginForm() {
         disabled={isLoggingIn}
       />
 
+      {/* Messages */}
       {apiError && <Alert variant="error">{apiError}</Alert>}
       {successMessage && <Alert variant="success">{successMessage}</Alert>}
 
+      {/* Input Fields */}
       <Input
-        label={t('pages.login.usernameLabel') as string}
+        label={t('pages.login.usernameLabel')}
         type="text"
         value={formData.username}
         onChange={(e) => setFormData({ ...formData, username: e.target.value })}
@@ -86,7 +83,7 @@ export function LoginForm() {
       />
 
       <Input
-        label={t('pages.login.passwordLabel') as string}
+        label={t('pages.login.passwordLabel')}
         type="password"
         value={formData.password}
         onChange={(e) => setFormData({ ...formData, password: e.target.value })}
@@ -96,10 +93,9 @@ export function LoginForm() {
         autoComplete="current-password"
       />
 
+      {/* Submit */}
       <Button type="submit" variant="primary" fullWidth disabled={isLoggingIn}>
-        {isLoggingIn
-          ? (t('pages.login.submitting') as string)
-          : (t('pages.login.submit') as string)}
+        {isLoggingIn ? t('pages.login.submitting') : t('pages.login.submit')}
       </Button>
     </form>
   );

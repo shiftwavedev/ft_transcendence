@@ -2,9 +2,11 @@ import { registerSchema } from '@ft-transcendence/shared-types';
 import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 
+import { LANGUAGES } from '../../constants/languages';
 import type { Language } from '../../contexts/LanguageContext';
 import { useAuth } from '../../hooks/useAuth';
 import { useTranslation } from '../../hooks/useTranslation';
+import { zodErrorsToFieldErrors } from '../../lib/validation';
 import { DevUserSelector } from '../dev/DevUserSelector';
 import { Alert } from '../ui/Alert';
 import { Button } from '../ui/Button';
@@ -19,12 +21,6 @@ import { Input } from '../ui/Input';
  * <RegisterForm />
  * ```
  */
-const LANGUAGES: { code: Language; label: string; flag: string }[] = [
-  { code: 'en', label: 'EN', flag: '🇬🇧' },
-  { code: 'fr', label: 'FR', flag: '🇫🇷' },
-  { code: 'es', label: 'ES', flag: '🇪🇸' },
-];
-
 export function RegisterForm() {
   const { t, language } = useTranslation();
   const { register, isRegistering } = useAuth();
@@ -51,19 +47,13 @@ export function RegisterForm() {
     const result = registerSchema.safeParse(formData);
 
     if (!result.success) {
-      const fieldErrors: Record<string, string> = {};
-      result.error.issues.forEach((issue) => {
-        if (issue.path[0]) {
-          fieldErrors[issue.path[0].toString()] = issue.message;
-        }
-      });
-      setErrors(fieldErrors);
+      setErrors(zodErrorsToFieldErrors(result.error));
       return;
     }
 
     try {
       await register(result.data);
-      setSuccessMessage(t('pages.register.success', { username: result.data.username }) as string);
+      setSuccessMessage(t('pages.register.success', { username: result.data.username }));
       setTimeout(() => {
         navigate('/profile');
       }, 1500);
@@ -76,27 +66,32 @@ export function RegisterForm() {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
-      <DevUserSelector
-        onSelectUser={(user) =>
-          setFormData({
-            firstname: user.firstname || '',
-            lastname: user.lastname || '',
-            username: user.username,
-            email: user.email || '',
-            password: user.password,
-            consentPrivacyPolicy: true,
-            language: language as Language,
-          })
-        }
-        disabled={isRegistering}
-      />
+      {/* Dev User Selector */}
+      {import.meta.env.DEV && (
+        <DevUserSelector
+          onSelectUser={(user) =>
+            setFormData({
+              firstname: user.firstname || '',
+              lastname: user.lastname || '',
+              username: user.username,
+              email: user.email || '',
+              password: user.password,
+              consentPrivacyPolicy: true,
+              language: language as Language,
+            })
+          }
+          disabled={isRegistering}
+        />
+      )}
 
+      {/* Messages */}
       {apiError && <Alert variant="error">{apiError}</Alert>}
       {successMessage && <Alert variant="success">{successMessage}</Alert>}
 
+      {/* Name Fields */}
       <div className="grid grid-cols-2 gap-4">
         <Input
-          label={t('pages.register.firstnameLabel') as string}
+          label={t('pages.register.firstnameLabel')}
           type="text"
           value={formData.firstname}
           onChange={(e) => setFormData({ ...formData, firstname: e.target.value })}
@@ -107,7 +102,7 @@ export function RegisterForm() {
         />
 
         <Input
-          label={t('pages.register.lastnameLabel') as string}
+          label={t('pages.register.lastnameLabel')}
           type="text"
           value={formData.lastname}
           onChange={(e) => setFormData({ ...formData, lastname: e.target.value })}
@@ -118,8 +113,9 @@ export function RegisterForm() {
         />
       </div>
 
+      {/* Account Fields */}
       <Input
-        label={t('pages.register.usernameLabel') as string}
+        label={t('pages.register.usernameLabel')}
         type="text"
         value={formData.username}
         onChange={(e) => setFormData({ ...formData, username: e.target.value })}
@@ -130,7 +126,7 @@ export function RegisterForm() {
       />
 
       <Input
-        label={t('pages.register.emailLabel') as string}
+        label={t('pages.register.emailLabel')}
         type="email"
         value={formData.email}
         onChange={(e) => setFormData({ ...formData, email: e.target.value })}
@@ -153,9 +149,7 @@ export function RegisterForm() {
 
       {/* Language selector */}
       <div>
-        <p className="text-sm font-medium text-game-primary mb-2">
-          {t('common.language') as string}
-        </p>
+        <p className="text-sm font-medium text-game-primary mb-2">{t('common.language')}</p>
         <div className="flex gap-2">
           {LANGUAGES.map((lang) => (
             <button
@@ -176,18 +170,18 @@ export function RegisterForm() {
         </div>
       </div>
 
+      {/* Consent */}
       <Checkbox
-        label={t('pages.register.consentLabel') as string}
+        label={t('pages.register.consentLabel')}
         checked={formData.consentPrivacyPolicy}
         onChange={(e) => setFormData({ ...formData, consentPrivacyPolicy: e.target.checked })}
         error={errors.consentPrivacyPolicy}
         disabled={isRegistering}
       />
 
+      {/* Submit */}
       <Button type="submit" variant="primary" fullWidth disabled={isRegistering}>
-        {isRegistering
-          ? (t('pages.register.submitting') as string)
-          : (t('pages.register.submit') as string)}
+        {isRegistering ? t('pages.register.submitting') : t('pages.register.submit')}
       </Button>
     </form>
   );

@@ -8,7 +8,6 @@ import { useNavigate } from 'react-router-dom';
 import { useTranslation } from '../../hooks/useTranslation';
 import { api } from '../../lib/api';
 import { ApiError } from '../../lib/apiError';
-import { queryClient } from '../../lib/queryClient';
 import { Alert } from '../ui/Alert';
 import { Button } from '../ui/Button';
 
@@ -27,10 +26,9 @@ export function GameSelectionModal({ open, userName, onClose }: GameSelectionMod
     mutationFn: api.createGame,
     onSuccess: (data: CreateGameResponse['data']) => {
       setErrorMessage(null);
-      queryClient.invalidateQueries({ queryKey: ['mode'] });
-      sessionStorage.setItem('gameMode', data.mode);
-      sessionStorage.setItem('roomName', data.roomName);
-      navigate(`/game/${data.roomId}`);
+      navigate(`/game/${data.roomId}`, {
+        state: { gameMode: data.mode, roomName: data.roomName },
+      });
     },
     onError: (error) => {
       if (error instanceof ApiError && error.status === 409) {
@@ -40,7 +38,6 @@ export function GameSelectionModal({ open, userName, onClose }: GameSelectionMod
         const msg = t('pages.home.gameSelection.errors.createFailed');
         setErrorMessage(Array.isArray(msg) ? msg[0] : msg);
       }
-      console.error(error);
     },
   });
 
@@ -52,7 +49,7 @@ export function GameSelectionModal({ open, userName, onClose }: GameSelectionMod
     const values = {
       mode: formData.get('Mode') as '1v1' | '1v1v1',
       visibility: formData.get('Visibility') as 'public' | 'private',
-      roomName: (formData.get('roomName') as string) || userName,
+      roomName: (formData.get('roomName') as string).trim() || userName,
     };
     const infosRoom: CreateGame = values as CreateGame;
     return submitMutation.mutate(infosRoom);

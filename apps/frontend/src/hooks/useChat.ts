@@ -1,6 +1,8 @@
 import type { ChatMessage } from '@ft-transcendence/shared-types';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
+import { WS_RECONNECT_BASE_MS, WS_RECONNECT_MAX_MS } from '../constants/websocket';
+
 type ConnectionStatus = 'connecting' | 'connected' | 'disconnected' | 'error';
 
 interface UseChatReturn {
@@ -24,6 +26,7 @@ export function useChat(options: UseChatOptions = {}): UseChatReturn {
   const [error, setError] = useState<string | null>(null);
   const socketRef = useRef<WebSocket | null>(null);
   const reconnectTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const reconnectAttemptsRef = useRef(0);
 
   // Load initial history
   const loadHistory = useCallback(async () => {
@@ -37,8 +40,8 @@ export function useChat(options: UseChatOptions = {}): UseChatReturn {
         const data = await response.json();
         setMessages(data.data.messages);
       }
-    } catch (err) {
-      console.error('Failed to load chat history:', err);
+    } catch {
+      // History load failure is non-fatal; chat still connects
     }
   }, [isAuthenticated]);
 
@@ -60,6 +63,7 @@ export function useChat(options: UseChatOptions = {}): UseChatReturn {
     socket.onopen = () => {
       setStatus('connected');
       setError(null);
+      reconnectAttemptsRef.current = 0;
     };
 
     socket.onmessage = (event) => {
@@ -75,19 +79,15 @@ export function useChat(options: UseChatOptions = {}): UseChatReturn {
             });
             break;
           case 'user_joined':
-            // Optional: show notification
-            console.log(`${data.payload.username} joined the chat`);
             break;
           case 'user_left':
-            // Optional: show notification
-            console.log(`${data.payload.username} left the chat`);
             break;
           case 'error':
             setError(data.payload);
             break;
         }
-      } catch (err) {
-        console.error('Failed to parse WebSocket message:', err);
+      } catch {
+        // Ignore malformed messages
       }
     };
 
@@ -95,10 +95,14 @@ export function useChat(options: UseChatOptions = {}): UseChatReturn {
       setStatus('disconnected');
       socketRef.current = null;
 
-      // Auto-reconnect after 3 seconds
+      const delay = Math.min(
+        WS_RECONNECT_BASE_MS * Math.pow(2, reconnectAttemptsRef.current),
+        WS_RECONNECT_MAX_MS
+      );
+      reconnectAttemptsRef.current += 1;
       reconnectTimeoutRef.current = setTimeout(() => {
         connect();
-      }, 3000);
+      }, delay);
     };
 
     socket.onerror = () => {
@@ -109,9 +113,6 @@ export function useChat(options: UseChatOptions = {}): UseChatReturn {
 
   // Send message
   const sendMessage = useCallback((content: string) => {
-    console.log('🚀 Sending message:', content); // ← AÑADIR
-    console.log('🔌 Socket state:', socketRef.current?.readyState); // ← AÑADIR
-
     if (socketRef.current?.readyState === WebSocket.OPEN) {
       socketRef.current.send(
         JSON.stringify({
@@ -119,8 +120,6 @@ export function useChat(options: UseChatOptions = {}): UseChatReturn {
           content,
         })
       );
-    } else {
-      console.log('❌ Socket not open, state:', socketRef.current?.readyState); // ← AÑADIR
     }
   }, []);
 

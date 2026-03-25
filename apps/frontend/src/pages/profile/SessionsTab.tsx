@@ -1,8 +1,9 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { useState } from 'react';
 
+import { Alert } from '../../components/ui/Alert';
 import { Button } from '../../components/ui/Button.tsx';
 import { Card } from '../../components/ui/Card.tsx';
+import { useFormMessage } from '../../hooks/useFormMessage';
 import { useTranslation } from '../../hooks/useTranslation';
 import { api } from '../../lib/api';
 
@@ -11,7 +12,7 @@ import { api } from '../../lib/api';
  */
 export function SessionsTab() {
   const { t } = useTranslation();
-  const [message, setMessage] = useState<{ text: string; isError: boolean } | null>(null);
+  const { message, setSuccess, setError } = useFormMessage();
 
   const {
     data: sessionsData,
@@ -26,13 +27,10 @@ export function SessionsTab() {
     mutationFn: api.revokeSession,
     onSuccess: () => {
       refetch();
-      setMessage({
-        text: t('pages.profil.sessions.revokedSuccess') as string,
-        isError: false,
-      });
+      setSuccess(t('pages.profil.sessions.revokedSuccess'));
     },
     onError: (error: Error) => {
-      setMessage({ text: error.message || 'Failed to revoke session', isError: true });
+      setError(error.message || 'Failed to revoke session');
     },
   });
 
@@ -40,10 +38,10 @@ export function SessionsTab() {
     mutationFn: api.revokeOtherSessions,
     onSuccess: () => {
       refetch();
-      setMessage({ text: 'All other sessions revoked successfully', isError: false });
+      setSuccess(t('pages.profil.sessions.revokedAllSuccess'));
     },
     onError: (error: Error) => {
-      setMessage({ text: error.message || 'Failed to revoke sessions', isError: true });
+      setError(error.message || 'Failed to revoke sessions');
     },
   });
 
@@ -57,11 +55,9 @@ export function SessionsTab() {
   return (
     <Card className="w-full">
       {message && (
-        <div
-          className={`mb-4 p-3 rounded ${message.isError ? 'bg-game-danger/10 text-game-danger border border-game-danger/30' : 'bg-game-success/10 text-game-success border border-game-success/30'}`}
-        >
+        <Alert variant={message.isError ? 'error' : 'success'} className="mb-4">
           {message.text}
-        </div>
+        </Alert>
       )}
       <h2 className="text-xl font-semibold mb-4">{t('pages.profil.sessions.title')}</h2>
       {isLoading ? (
@@ -125,8 +121,8 @@ export function SessionsTab() {
             disabled={revokeAllOthersMutation.isPending}
           >
             {revokeAllOthersMutation.isPending
-              ? (t('common.loading') as string)
-              : (t('pages.profil.sessions.revokeAllOthers') as string)}
+              ? t('common.loading')
+              : t('pages.profil.sessions.revokeAllOthers')}
           </Button>
         </div>
       )}

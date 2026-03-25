@@ -2,48 +2,62 @@ import type {
   AdminEditUserBody,
   AdminGameEntry,
   AdminOverview,
-  AdminUserEntry,
   ModeSplit,
   TimeSeriesPoint,
   TopPlayer,
 } from '@ft-transcendence/shared-types';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 
 import { Card } from '../components/ui/Card';
+import { useAdminUsers } from '../hooks/useAdminUsers';
 import { useAuth } from '../hooks/useAuth';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { useTranslation } from '../hooks/useTranslation';
 import { api } from '../lib/api';
 import { AreaChart, ModePieChart } from './admin-dashboard/AdminDashboardCharts';
-import { GamesTable, TopPlayersTable, UsersTable } from './admin-dashboard/AdminDashboardTables';
+import {
+  GamesTable,
+  TopPlayersTable,
+  UsersTable,
+  type PaginatedResult,
+} from './admin-dashboard/AdminDashboardTables';
 import { KpiCard, Section } from './admin-dashboard/AdminDashboardUi';
 
 const PAGE_SIZE = 20;
-
-type PaginatedResult<T> = {
-  data: T[];
-  total: number;
-};
+const ADMIN_REFETCH_INTERVAL_MS = 30_000;
+const TOP_PLAYERS_LIMIT = 10;
 
 export function AdminDashboardPage() {
   const { t } = useTranslation();
-  useDocumentTitle(t('admin.dashboard.title') as string);
+  useDocumentTitle(t('admin.dashboard.title'));
   const { user } = useAuth();
-  const queryClient = useQueryClient();
   const [gamesPage, setGamesPage] = useState(0);
   const [usersPage, setUsersPage] = useState(0);
 
-  // Modal state
-  const [editTarget, setEditTarget] = useState<AdminUserEntry | null>(null);
-  const [deleteTarget, setDeleteTarget] = useState<AdminUserEntry | null>(null);
-  const [editForm, setEditForm] = useState<AdminEditUserBody>({});
-  const [editError, setEditError] = useState<string | null>(null);
+  const {
+    usersResult,
+    editTarget,
+    setEditTarget,
+    deleteTarget,
+    setDeleteTarget,
+    editForm,
+    setEditForm,
+    editError,
+    editMutation,
+    deleteMutation,
+    handleOpenEdit,
+    handleSubmitEdit,
+  } = useAdminUsers(usersPage, PAGE_SIZE);
+
+  const cssVars = getComputedStyle(document.documentElement);
+  const chartColorAccent = cssVars.getPropertyValue('--color-chart-violet').trim();
+  const chartColorWarn = cssVars.getPropertyValue('--color-chart-amber').trim();
 
   const { data: overview } = useQuery<AdminOverview>({
     queryKey: ['adminOverview'],
     queryFn: api.getAdminOverview,
-    refetchInterval: 30_000,
+    refetchInterval: ADMIN_REFETCH_INTERVAL_MS,
   });
 
   const { data: gamesOverTime } = useQuery<TimeSeriesPoint[]>({
@@ -63,12 +77,7 @@ export function AdminDashboardPage() {
 
   const { data: topPlayers } = useQuery<TopPlayer[]>({
     queryKey: ['adminTopPlayers'],
-    queryFn: () => api.getAdminTopPlayers(10),
-  });
-
-  const { data: usersResult } = useQuery<PaginatedResult<AdminUserEntry>>({
-    queryKey: ['adminUsers', usersPage],
-    queryFn: () => api.getAdminUsers(PAGE_SIZE, usersPage * PAGE_SIZE),
+    queryFn: () => api.getAdminTopPlayers(TOP_PLAYERS_LIMIT),
   });
 
   const { data: gamesResult } = useQuery<PaginatedResult<AdminGameEntry>>({
@@ -76,50 +85,12 @@ export function AdminDashboardPage() {
     queryFn: () => api.getAdminGames(PAGE_SIZE, gamesPage * PAGE_SIZE),
   });
 
-  const editMutation = useMutation({
-    mutationFn: ({ userId, body }: { userId: number; body: AdminEditUserBody }) =>
-      api.editAdminUser(userId, body),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['adminUsers'] });
-      setEditTarget(null);
-      setEditError(null);
-    },
-    onError: (err: Error) => {
-      setEditError(err.message);
-    },
-  });
-
-  const deleteMutation = useMutation({
-    mutationFn: (userId: number) => api.deleteAdminUser(userId),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['adminUsers'] });
-      setDeleteTarget(null);
-    },
-  });
-
   const getGameStatusLabel = (status: string): string => {
-    if (status === 'finished') return t('admin.tables.statusValues.finished') as string;
-    if (status === 'playing') return t('admin.tables.statusValues.playing') as string;
-    if (status === 'abandoned') return t('admin.tables.statusValues.abandoned') as string;
-    if (status === 'waiting') return t('admin.tables.statusValues.waiting') as string;
+    if (status === 'finished') return t('admin.tables.statusValues.finished');
+    if (status === 'playing') return t('admin.tables.statusValues.playing');
+    if (status === 'abandoned') return t('admin.tables.statusValues.abandoned');
+    if (status === 'waiting') return t('admin.tables.statusValues.waiting');
     return status;
-  };
-
-  const handleOpenEdit = (target: AdminUserEntry) => {
-    setEditTarget(target);
-    setEditError(null);
-    setEditForm({
-      username: target.username,
-      email: target.email,
-      firstname: target.firstname,
-      lastname: target.lastname,
-      role: target.role as 'user' | 'admin',
-    });
-  };
-
-  const handleSubmitEdit = () => {
-    if (!editTarget) return;
-    editMutation.mutate({ userId: editTarget.id, body: editForm });
   };
 
   return (
@@ -130,6 +101,7 @@ export function AdminDashboardPage() {
         </h1>
       </div>
 
+      {/* KPI Overview */}
       {overview && (
         <Section title={t('admin.dashboard.overview')}>
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
@@ -151,23 +123,25 @@ export function AdminDashboardPage() {
         </Section>
       )}
 
+      {/* Charts */}
       <div className="grid gap-6 md:grid-cols-2">
         {gamesOverTime && (
           <Section title={t('admin.charts.gamesPerDay')}>
             <Card variant="bordered" className="p-3 sm:p-6">
-              <AreaChart data={gamesOverTime} color="#B389F7" seriesName="Games" />
+              <AreaChart data={gamesOverTime} color={chartColorAccent} seriesName="Games" />
             </Card>
           </Section>
         )}
         {regsOverTime && (
           <Section title={t('admin.charts.registrationsPerDay')}>
             <Card variant="bordered" className="p-3 sm:p-6">
-              <AreaChart data={regsOverTime} color="#fbbf24" seriesName="Registrations" />
+              <AreaChart data={regsOverTime} color={chartColorWarn} seriesName="Registrations" />
             </Card>
           </Section>
         )}
       </div>
 
+      {/* Mode Distribution & Top Players */}
       <div className="grid gap-6 md:grid-cols-2">
         {modeData && modeData.length > 0 && (
           <Section title={t('admin.charts.modeDistribution')}>
@@ -178,11 +152,12 @@ export function AdminDashboardPage() {
         )}
         {topPlayers && topPlayers.length > 0 && (
           <Section title={t('admin.tables.topPlayers')}>
-            <TopPlayersTable players={topPlayers} t={t} />
+            <TopPlayersTable players={topPlayers} />
           </Section>
         )}
       </div>
 
+      {/* Users Table */}
       {usersResult && (
         <Section title={t('admin.tables.users')}>
           <UsersTable
@@ -193,11 +168,11 @@ export function AdminDashboardPage() {
             onEdit={handleOpenEdit}
             onDelete={setDeleteTarget}
             onUsersPageChange={setUsersPage}
-            t={t}
           />
         </Section>
       )}
 
+      {/* Games Table */}
       {gamesResult && (
         <Section title={t('admin.tables.games')}>
           <GamesTable
@@ -206,7 +181,6 @@ export function AdminDashboardPage() {
             pageSize={PAGE_SIZE}
             getGameStatusLabel={getGameStatusLabel}
             onGamesPageChange={setGamesPage}
-            t={t}
           />
         </Section>
       )}

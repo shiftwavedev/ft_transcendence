@@ -6,6 +6,7 @@ import { z } from 'zod';
 import { getAvatarUrl } from './avatar.js';
 
 export async function registerPublicProfileRoutes(fastify: FastifyInstance): Promise<void> {
+  /** Returns a user's public profile. @params username */
   fastify.withTypeProvider<ZodTypeProvider>().get(
     '/api/users/:username',
     {
@@ -17,6 +18,7 @@ export async function registerPublicProfileRoutes(fastify: FastifyInstance): Pro
         response: {
           200: publicProfileResponseSchema,
           401: errorResponseSchema,
+          404: errorResponseSchema,
           500: errorResponseSchema,
         },
       },
@@ -25,7 +27,7 @@ export async function registerPublicProfileRoutes(fastify: FastifyInstance): Pro
       const { username } = request.params;
 
       try {
-        const profil = await fastify.prisma.users.findUnique({
+        const profile = await fastify.prisma.users.findUnique({
           where: { username },
           select: {
             id: true,
@@ -37,36 +39,24 @@ export async function registerPublicProfileRoutes(fastify: FastifyInstance): Pro
           },
         });
 
-        if (!profil) {
-          return reply.code(500).send({
-            statusCode: 500,
+        if (!profile) {
+          return reply.code(404).send({
+            statusCode: 404,
             error: 'User not found',
           });
         }
-
-        console.log(
-          `PROFIL:
-          {
-            firstname: ${profil.firstname},
-            lastname: ${profil.lastname},
-            username: ${profil.username},
-            email: ${profil.email} ?? '',
-            avatar: ${profil.avatar},
-            avatarUrl: getAvatarUrl(profil.avatar),
-          }`
-        );
 
         return reply.send({
           statusCode: 200,
           message: `Profil de l'utilisateur ${username}`,
           data: {
-            id: profil.id,
-            username: profil.username,
-            firstname: profil.firstname,
-            lastname: profil.lastname,
-            email: profil.email ?? '',
-            avatar: profil.avatar,
-            avatarUrl: getAvatarUrl(profil.avatar),
+            id: profile.id,
+            username: profile.username,
+            firstname: profile.firstname,
+            lastname: profile.lastname,
+            email: profile.email ?? '',
+            avatar: profile.avatar,
+            avatarUrl: getAvatarUrl(profile.avatar),
           },
         });
       } catch (error) {

@@ -1,4 +1,4 @@
-import { useParams } from 'react-router-dom';
+import { useLocation, useParams } from 'react-router-dom';
 
 import { GameCanvas } from '../components/game/GameCanvas';
 import { GameOverlay } from '../components/game/GameOverlay';
@@ -17,15 +17,14 @@ import { useTranslation } from '../hooks/useTranslation';
 export function GamePage() {
   const { user } = useAuth();
   const { t } = useTranslation();
-  useDocumentTitle(t('pages.game.pageTitle') as string);
+  useDocumentTitle(t('pages.game.pageTitle'));
   const { roomId } = useParams<{ roomId: string }>();
-
-  // Get game mode and room name from sessionStorage (set by GameSelectionModal)
-  const gameMode = sessionStorage.getItem('gameMode') as '1v1' | '1v1v1' | null;
-  const roomName = sessionStorage.getItem('roomName');
+  const { state } = useLocation();
+  const gameMode = (state as { gameMode?: '1v1' | '1v1v1' } | null)?.gameMode ?? null;
+  const roomName = (state as { roomName?: string } | null)?.roomName ?? null;
 
   // Connect to game room via WebSocket
-  const { gameState, sendMove, status, error, playerIndex } = useGameRoom({
+  const { gameState, sendMove, status, error } = useGameRoom({
     roomId: roomId || '',
     enabled: !!roomId,
   });
@@ -58,13 +57,7 @@ export function GamePage() {
               <div className="flex justify-center w-full relative">
                 <GameOverlay gameState={gameState} currentUserId={user?.id} />
 
-                <GameCanvas
-                  roomId={roomId}
-                  mode={gameMode}
-                  gameState={gameState}
-                  onCellClick={sendMove}
-                  playerIndex={playerIndex}
-                />
+                <GameCanvas mode={gameMode} gameState={gameState} onCellClick={sendMove} />
               </div>
             </div>
 

@@ -1,4 +1,5 @@
-import 'dotenv/config';
+import dotenv from 'dotenv';
+dotenv.config({ override: false });
 
 import { timingSafeEqual } from 'crypto';
 
@@ -18,10 +19,16 @@ import {
   type ZodTypeProvider,
 } from 'fastify-type-provider-zod';
 
+import {
+  CLEANUP_INTERVAL_MS,
+  EXPIRED_SESSION_RETENTION_MS,
+  LOGIN_ATTEMPT_RETENTION_MS,
+  MULTIPART_MAX_FILE_SIZE_BYTES,
+} from './constants/server.js';
 import { prisma } from './db/prisma.js';
 import { registerStaticPlugin } from './plugins/static.js';
 import { registerAchievementsRoutes } from './routes/achievements.js';
-import { registerAdminRoutes } from './routes/admin.js';
+import { registerAdminRoutes } from './routes/admin/index.js';
 import { registerAuthRoutes } from './routes/auth.js';
 import { registerAvatarRoutes } from './routes/avatar.js';
 import { registerChatRoutes } from './routes/chat.js';
@@ -29,7 +36,7 @@ import { registerCsrfRoutes } from './routes/csrf.js';
 import { registerFriendsRoutes } from './routes/friends.js';
 import { registerGameRoutes } from './routes/game.js';
 import { registerGdprRoutes } from './routes/gdpr.js';
-import { registerHelloRoutes } from './routes/hello.js';
+import { registerHealthRoutes } from './routes/health.js';
 import { registerProfileRoutes } from './routes/profile.js';
 import { registerPublicProfileRoutes } from './routes/publicProfile.js';
 import { registerStatsRoutes } from './routes/stats.js';
@@ -46,9 +53,9 @@ declare module 'fastify' {
 const buildServer = () => {
   const fastify = Fastify({
     logger: true,
+    trustProxy: true,
   }).withTypeProvider<ZodTypeProvider>();
 
-  // Set Zod as the validator and serializer
   fastify.setValidatorCompiler(validatorCompiler);
   fastify.setSerializerCompiler(serializerCompiler);
 
@@ -63,12 +70,11 @@ const buildServer = () => {
 
   fastify.log.info({ corsOrigins }, 'CORS configured with origins');
 
-  // Security headers via Helmet
   fastify.register(helmet, {
     contentSecurityPolicy: {
       directives: {
         defaultSrc: ["'self'"],
-        scriptSrc: ["'self'"],
+        scriptSrc: ["'self'", "'unsafe-inline'"],
         styleSrc: ["'self'", "'unsafe-inline'"],
         imgSrc: ["'self'", 'data:', 'blob:', ...corsOrigins],
         connectSrc: ["'self'", ...corsOrigins],
@@ -81,8 +87,19 @@ const buildServer = () => {
   fastify.register(rateLimit, {
     max: 100,
     timeWindow: '1 minute',
+    // Exempt session-critical endpoints — a rate-limit block here would silently
+    // break the user's session (refresh) or make CSRF validation impossible.
+    // Also exempt the health check endpoint for deployment infrastructure.
+    allowList: (req) =>
+      req.url === '/api/csrf' || req.url === '/api/refresh' || req.url === '/api/health',
   });
 
+  /**
+   * Verifies the access token then checks session validity via one of two paths:
+   * 1. If a refresh token cookie is present, validates it against the DB (detects revocation).
+   * 2. Otherwise, falls back to checking whether the user has any non-expired session.
+   * Updates lastSeenAtMs fire-and-forget in both cases.
+   */
   fastify.decorate('authenticate', async (request: FastifyRequest, reply: FastifyReply) => {
     try {
       const payload = await request.jwtVerify();
@@ -134,7 +151,7 @@ const buildServer = () => {
             // Fire-and-forget: update last seen timestamp
             prisma.users
               .update({ where: { id: accessPayload.id }, data: { lastSeenAtMs: Date.now() } })
-              .catch(() => {});
+              .catch((err) => fastify.log.warn(err, 'Failed to update lastSeenAtMs'));
             return;
           }
         } catch {
@@ -142,7 +159,7 @@ const buildServer = () => {
         }
       }
 
-      // Fallback!!: check if user has at least one active session
+      // Fallback: check if user has at least one active session
       const now = Date.now();
       const activeSession = await prisma.refreshSessions.findFirst({
         where: {
@@ -175,10 +192,8 @@ const buildServer = () => {
     }
   });
 
-  // Register Prisma Client as a Fastify decorator
   fastify.decorate('prisma', prisma);
 
-  // Admin-only authenticate decorator
   fastify.decorate('authenticateAdmin', async (request: FastifyRequest, reply: FastifyReply) => {
     await fastify.authenticate(request, reply);
     if (reply.sent) return;
@@ -211,7 +226,7 @@ const buildServer = () => {
   // Session cleanup: remove expired sessions older than 7 days past expiry
   fastify.ready().then(() => {
     const cleanupExpiredSessions = async () => {
-      const cutoff = Date.now() - 7 * 24 * 60 * 60 * 1000;
+      const cutoff = Date.now() - EXPIRED_SESSION_RETENTION_MS;
       const result = await prisma.refreshSessions.deleteMany({
         where: {
           expiresAtMs: {
@@ -224,7 +239,7 @@ const buildServer = () => {
       }
 
       // Also cleanup old login attempts (older than 30 days)
-      const loginCutoff = Date.now() - 30 * 24 * 60 * 60 * 1000;
+      const loginCutoff = Date.now() - LOGIN_ATTEMPT_RETENTION_MS;
       await prisma.loginAttempts.deleteMany({
         where: {
           attemptedAtMs: {
@@ -240,14 +255,11 @@ const buildServer = () => {
     });
 
     // Schedule cleanup every 24 hours
-    setInterval(
-      () => {
-        cleanupExpiredSessions().catch((err) => {
-          fastify.log.error(err, 'Failed to cleanup expired sessions');
-        });
-      },
-      24 * 60 * 60 * 1000
-    );
+    setInterval(() => {
+      cleanupExpiredSessions().catch((err) => {
+        fastify.log.error(err, 'Failed to cleanup expired sessions');
+      });
+    }, CLEANUP_INTERVAL_MS);
   });
 
   fastify.register(fCookie, {
@@ -267,12 +279,12 @@ const buildServer = () => {
   // Register multipart for file uploads (avatars)
   fastify.register(multipart, {
     limits: {
-      fileSize: 2 * 1024 * 1024, // 2MB max
+      fileSize: MULTIPART_MAX_FILE_SIZE_BYTES,
       files: 1, // Only 1 file at a time
     },
   });
 
-  // Register WebSocket support  ← NEW
+  // Register WebSocket support
   fastify.register(websockets); // ← NEW
 
   // Static files for avatars
@@ -284,11 +296,6 @@ const buildServer = () => {
     if (!request.url.startsWith('/api/')) return;
     if (request.url === '/api/csrf') return;
     if (request.url === '/api/refresh') return;
-
-    const origin = getHeaderString(request.headers.origin);
-    if (origin && !getCorsOrigins().includes(origin)) {
-      return reply.code(403).send({ statusCode: 403, error: 'CSRF origin blocked' });
-    }
 
     const csrfCookie = request.cookies.csrfToken as string | undefined;
     const csrfHeader = getHeaderString(request.headers['x-csrf-token']);
@@ -308,7 +315,7 @@ const buildServer = () => {
     }
   });
 
-  fastify.register(registerHelloRoutes);
+  fastify.register(registerHealthRoutes);
   fastify.register(registerCsrfRoutes);
   fastify.register(registerAuthRoutes);
   fastify.register(registerProfileRoutes);
@@ -347,7 +354,7 @@ const start = async () => {
 
   try {
     await server.listen({ port, host });
-    console.log(`Backend running on http://${host}:${port}`);
+    server.log.info(`Backend running on http://${host}:${port}`);
   } catch (err) {
     server.log.error(err);
     process.exit(1);

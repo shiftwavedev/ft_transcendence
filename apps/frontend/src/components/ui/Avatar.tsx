@@ -1,6 +1,5 @@
 import { type UserProfile } from '@ft-transcendence/shared-types';
-
-const API_BASE = import.meta.env.VITE_API_BASE || '';
+import { API_BASE } from '../../config';
 
 interface AvatarProps {
   user: Pick<UserProfile, 'username' | 'avatarUrl'>;

@@ -5,7 +5,6 @@ import { defineConfig } from 'vite';
 export default defineConfig({
   plugins: [
     react({
-      // Babel plugins si nécessaire (pour l'instant aucun)
       babel: {
         plugins: [],
       },
@@ -17,40 +16,30 @@ export default defineConfig({
     port: 3000,
     host: '0.0.0.0',
     strictPort: true,
-    proxy: {
-      '/api': {
-        target: 'http://localhost:8000',
-        changeOrigin: true,
-        secure: false,
-      },
-      '/avatars': {
-        target: 'http://localhost:8000',
-        changeOrigin: true,
-        secure: false,
-      },
-      // Proxy WebSocket to backend
-      '/ws': {
-        target: 'ws://localhost:8000',
-        ws: true, // ← Importante: habilita proxy de WebSocket
-      },
-    },
+    proxy: (() => {
+      const backendUrl = process.env.BACKEND_URL ?? 'http://localhost:8000';
+      const backendWsUrl = backendUrl.replace(/^http/, 'ws');
+      return {
+        '/api': { target: backendUrl, changeOrigin: true, secure: false },
+        '/avatars': { target: backendUrl, changeOrigin: true, secure: false },
+        '/ws': { target: backendWsUrl, ws: true },
+      };
+    })(),
     watch: {
       usePolling: true,
     },
     hmr: {
       protocol: 'ws',
-      // Use 'auto' for host to work with both localhost and network IPs
-      overlay: true, // Afficher les erreurs en overlay
+      overlay: true,
     },
   },
   build: {
     outDir: 'dist',
     emptyOutDir: true,
-    sourcemap: true, // Pour le debugging en production
+    sourcemap: false,
     rollupOptions: {
       output: {
         manualChunks: {
-          // Séparer les vendors pour le cache
           react: ['react', 'react-dom'],
           router: ['react-router-dom'],
         },

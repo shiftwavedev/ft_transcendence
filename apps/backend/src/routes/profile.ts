@@ -2,6 +2,8 @@ import fs from 'fs/promises';
 import path from 'path';
 
 import type { JwtPayload } from '@ft-transcendence/shared-types';
+
+import { getUserId } from '../utils/auth.js';
 import {
   changePasswordResponseSchema,
   changePasswordSchema,
@@ -18,12 +20,13 @@ import bcrypt from 'bcrypt';
 import type { FastifyInstance } from 'fastify';
 import type { ZodTypeProvider } from 'fastify-type-provider-zod';
 
-import { cookieBaseOptions } from '../utils/cookies.js';
+import { clearAuthCookies } from '../utils/cookies.js';
 import { getBcryptSaltRounds } from '../utils/env.js';
 
 import { AVATARS_DIR, getAvatarUrl } from './avatar.js';
 
 export async function registerProfileRoutes(fastify: FastifyInstance): Promise<void> {
+  /** Returns the authenticated user's full profile. */
   fastify.withTypeProvider<ZodTypeProvider>().get(
     '/api/profile',
     {
@@ -37,13 +40,13 @@ export async function registerProfileRoutes(fastify: FastifyInstance): Promise<v
       },
     },
     async (request, reply) => {
-      const userId = (request.user as JwtPayload).id;
+      const userId = getUserId(request);
       try {
-        const profil = await fastify.prisma.users.findUnique({
+        const profile = await fastify.prisma.users.findUnique({
           where: { id: userId },
         });
 
-        if (!profil) {
+        if (!profile) {
           return reply.code(500).send({
             statusCode: 500,
             error: 'User not found',
@@ -52,24 +55,23 @@ export async function registerProfileRoutes(fastify: FastifyInstance): Promise<v
 
         return reply.send({
           statusCode: 200,
-          message: `Profil de l'utilisateur ${userId}`,
+          message: `Profile of user ${userId}`,
           data: {
             id: userId,
             username: (request.user as JwtPayload).username,
           },
           profil: {
-            firstname: profil.firstname,
-            lastname: profil.lastname,
-            username: profil.username,
-            email: profil.email ?? '',
-            avatar: profil.avatar,
-            avatarUrl: getAvatarUrl(profil.avatar),
-            role: profil.role,
-            language: profil.language,
+            firstname: profile.firstname,
+            lastname: profile.lastname,
+            username: profile.username,
+            email: profile.email ?? '',
+            avatar: profile.avatar,
+            avatarUrl: getAvatarUrl(profile.avatar),
+            role: profile.role,
+            language: profile.language,
           },
         });
-      } catch (error) {
-        fastify.log.error(error);
+      } catch {
         return reply.code(500).send({
           statusCode: 500,
           error: 'Internal server error',
@@ -78,6 +80,10 @@ export async function registerProfileRoutes(fastify: FastifyInstance): Promise<v
     }
   );
 
+  /**
+   * Updates mutable profile fields for the authenticated user.
+   * @body firstname, lastname, username, email, language - All optional
+   */
   fastify.withTypeProvider<ZodTypeProvider>().put(
     '/api/edit',
     {
@@ -94,7 +100,7 @@ export async function registerProfileRoutes(fastify: FastifyInstance): Promise<v
       },
     },
     async (request, reply) => {
-      const userId = (request.user as JwtPayload).id;
+      const userId = getUserId(request);
 
       try {
         const body = request.body;
@@ -193,6 +199,11 @@ export async function registerProfileRoutes(fastify: FastifyInstance): Promise<v
     }
   );
 
+  /**
+   * Changes the authenticated user's password.
+   * @body oldPassword
+   * @body newPassword
+   */
   fastify.withTypeProvider<ZodTypeProvider>().put(
     '/api/change-password',
     {
@@ -209,7 +220,7 @@ export async function registerProfileRoutes(fastify: FastifyInstance): Promise<v
       },
     },
     async (request, reply) => {
-      const userId = (request.user as JwtPayload).id;
+      const userId = getUserId(request);
 
       try {
         const body = request.body;
@@ -257,6 +268,10 @@ export async function registerProfileRoutes(fastify: FastifyInstance): Promise<v
     }
   );
 
+  /**
+   * Permanently deletes the authenticated user's account.
+   * @body password - Required for confirmation
+   */
   fastify.withTypeProvider<ZodTypeProvider>().delete(
     '/api/delete-account',
     {
@@ -273,7 +288,7 @@ export async function registerProfileRoutes(fastify: FastifyInstance): Promise<v
       },
     },
     async (request, reply) => {
-      const userId = (request.user as JwtPayload).id;
+      const userId = getUserId(request);
 
       try {
         const body = request.body;
@@ -314,15 +329,7 @@ export async function registerProfileRoutes(fastify: FastifyInstance): Promise<v
           where: { id: userId },
         });
 
-        const base = cookieBaseOptions();
-        reply.clearCookie('authToken', { ...base, signed: true });
-        reply.clearCookie('refreshToken', { ...base, signed: false });
-        reply.clearCookie('csrfToken', {
-          path: '/',
-          httpOnly: false,
-          secure: process.env.NODE_ENV === 'production',
-          sameSite: 'lax',
-        });
+        clearAuthCookies(reply);
 
         return reply.send({
           statusCode: 200,
@@ -338,6 +345,7 @@ export async function registerProfileRoutes(fastify: FastifyInstance): Promise<v
     }
   );
 
+  /** Returns all active sessions for the authenticated user, including the current one. */
   fastify.withTypeProvider<ZodTypeProvider>().get(
     '/api/sessions',
     {
@@ -351,7 +359,7 @@ export async function registerProfileRoutes(fastify: FastifyInstance): Promise<v
       },
     },
     async (request, reply) => {
-      const userId = (request.user as JwtPayload).id;
+      const userId = getUserId(request);
 
       try {
         const refreshToken = request.cookies.refreshToken as string | undefined;
@@ -415,6 +423,7 @@ export async function registerProfileRoutes(fastify: FastifyInstance): Promise<v
       }
     }
   );
+  /** Revokes all sessions except the current one. */
   fastify.withTypeProvider<ZodTypeProvider>().delete(
     '/api/sessions/others',
     {
@@ -429,7 +438,7 @@ export async function registerProfileRoutes(fastify: FastifyInstance): Promise<v
       },
     },
     async (request, reply) => {
-      const userId = (request.user as JwtPayload).id;
+      const userId = getUserId(request);
 
       try {
         const refreshToken = request.cookies.refreshToken as string | undefined;
@@ -486,6 +495,10 @@ export async function registerProfileRoutes(fastify: FastifyInstance): Promise<v
     }
   );
 
+  /**
+   * Revokes a specific session by its JWT ID.
+   * @params jti
+   */
   fastify.withTypeProvider<ZodTypeProvider>().delete<{ Params: { jti: string } }>(
     '/api/sessions/:jti',
     {
@@ -501,7 +514,7 @@ export async function registerProfileRoutes(fastify: FastifyInstance): Promise<v
       },
     },
     async (request, reply) => {
-      const userId = (request.user as JwtPayload).id;
+      const userId = getUserId(request);
       const { jti } = request.params;
 
       try {

@@ -76,7 +76,7 @@ describe('Public Profile Routes', () => {
         },
       });
 
-      expect(response.statusCode).toBe(500);
+      expect(response.statusCode).toBe(404);
       const body = JSON.parse(response.body);
       expect(body.error).toBe('User not found');
     });

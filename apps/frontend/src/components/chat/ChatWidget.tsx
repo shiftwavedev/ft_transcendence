@@ -89,7 +89,7 @@ export function ChatWidget() {
         </div>
         <button
           onClick={() => setIsOpen(false)}
-          aria-label={t('chat.close') as string}
+          aria-label={t('chat.close')}
           className="text-game-muted hover:text-game-primary text-xl leading-none transition-colors"
         >
           ×
@@ -100,7 +100,7 @@ export function ChatWidget() {
       <div
         aria-live="polite"
         aria-relevant="additions"
-        aria-label={t('chat.title') as string}
+        aria-label={t('chat.title')}
         className="flex-1 overflow-y-auto p-3 space-y-3"
       >
         {messages.length === 0 ? (
@@ -140,8 +140,8 @@ export function ChatWidget() {
             type="text"
             value={inputValue}
             onChange={(e) => setInputValue(e.target.value)}
-            placeholder={t('chat.placeholder') as string}
-            aria-label={t('chat.inputLabel') as string}
+            placeholder={t('chat.placeholder')}
+            aria-label={t('chat.inputLabel')}
             maxLength={500}
             className="flex-1 px-3 py-2 border border-game-border bg-game-elevated text-game-primary placeholder:text-game-muted rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-game-accent"
             disabled={status !== 'connected'}
@@ -149,7 +149,7 @@ export function ChatWidget() {
           <button
             type="submit"
             disabled={!inputValue.trim() || status !== 'connected'}
-            className="px-4 py-2 bg-game-accent text-game-base rounded-lg text-sm font-medium hover:bg-[var(--color-accent-primary-hover)] disabled:opacity-50 disabled:cursor-not-allowed"
+            className="px-4 py-2 bg-game-accent text-game-base rounded-lg text-sm font-medium hover:bg-(--color-accent-primary-hover) disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {t('chat.send')}
           </button>
@@ -171,7 +171,7 @@ export function ChatWidget() {
       <div className="hidden lg:flex fixed right-0 top-1/2 -translate-y-1/2 z-50 items-stretch pointer-events-none">
         {/* Panel — opens to the left of the tab, shares the same bg+border */}
         {isOpen && (
-          <div className="w-80 h-[420px] bg-game-surface rounded-l-xl shadow-2xl border-y border-l border-game-border flex flex-col overflow-hidden pointer-events-auto">
+          <div className="w-80 h-105 bg-game-surface rounded-l-xl shadow-2xl border-y border-l border-game-border flex flex-col overflow-hidden pointer-events-auto">
             {panelContent}
           </div>
         )}
@@ -180,7 +180,7 @@ export function ChatWidget() {
         <button
           type="button"
           onClick={() => setIsOpen(!isOpen)}
-          aria-label={t('chat.title') as string}
+          aria-label={t('chat.title')}
           className={`flex flex-col items-center justify-center gap-2 py-6 px-3 shadow-lg pointer-events-auto transition-colors ${
             isOpen
               ? 'bg-game-surface border-y border-r border-game-border rounded-r-none'
@@ -188,7 +188,7 @@ export function ChatWidget() {
           } text-game-secondary hover:text-game-accent`}
         >
           <ChatIcon />
-          <span className="text-[10px] font-semibold uppercase tracking-wide [writing-mode:vertical-rl] rotate-180 text-game-muted">
+          <span className="text-xs font-semibold uppercase tracking-wide [writing-mode:vertical-rl] rotate-180 text-game-muted">
             {t('chat.title')}
           </span>
         </button>

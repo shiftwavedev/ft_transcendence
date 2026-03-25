@@ -16,9 +16,9 @@ export type LoginInfos = z.infer<typeof loginSchema>;
 // Register schema with custom validation
 export const registerSchema = z
   .object({
-    firstname: z.string().min(1).max(50),
-    lastname: z.string().min(1).max(50),
-    username: z.string().min(3).max(30),
+    firstname: z.string().trim().min(1).max(50),
+    lastname: z.string().trim().min(1).max(50),
+    username: z.string().trim().min(3).max(30),
     password: z
       .string()
       .min(12, 'Password must be at least 12 characters')

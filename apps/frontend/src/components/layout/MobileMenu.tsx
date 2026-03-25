@@ -1,8 +1,10 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 
+import { LANGUAGES } from '../../constants/languages';
 import type { Language } from '../../contexts/LanguageContext';
 import { useAuth } from '../../hooks/useAuth';
+import { useClickOutside } from '../../hooks/useClickOutside';
 import { useEscapeKey } from '../../hooks/useEscapeKey';
 import { useFocusTrap } from '../../hooks/useFocusTrap';
 import { useTranslation } from '../../hooks/useTranslation';
@@ -21,12 +23,6 @@ interface MobileMenuProps {
 const ITEM_CSS =
   'block px-4 py-2 text-sm font-medium text-game-secondary hover:text-game-primary hover:bg-game-elevated transition-colors border-b border-game-border last:border-b-0';
 
-const LANGUAGES: { code: Language; label: string }[] = [
-  { code: 'en', label: 'EN' },
-  { code: 'fr', label: 'FR' },
-  { code: 'es', label: 'ES' },
-];
-
 /**
  * Mobile navigation menu with hamburger toggle
  */
@@ -39,16 +35,7 @@ export function MobileMenu({ navLinks, className = '' }: MobileMenuProps) {
   const { theme, toggleTheme } = useTheme();
   const navigate = useNavigate();
 
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
-        setIsOpen(false);
-      }
-    };
-
-    document.addEventListener('click', handleClickOutside);
-    return () => document.removeEventListener('click', handleClickOutside);
-  }, []);
+  useClickOutside(containerRef, () => setIsOpen(false));
 
   const closeMenu = useCallback(() => {
     setIsOpen(false);
@@ -176,7 +163,7 @@ export function MobileMenu({ navLinks, className = '' }: MobileMenuProps) {
               }}
               className={`w-full text-left ${ITEM_CSS}`}
             >
-              {theme === 'dark' ? '☀ Light mode' : '☾ Dark mode'}
+              {theme === 'dark' ? t('common.theme.light') : t('common.theme.dark')}
             </button>
           </div>
         </div>

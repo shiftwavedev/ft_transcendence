@@ -100,10 +100,7 @@ async function authenticateWebSocket(
   }
 }
 
-/**
- * Enregistre toutes les routes liées au jeu (REST + WebSocket)
- * @param fastify - Instance Fastify
- */
+/** Registers all game-related routes (REST + WebSocket). */
 export async function registerGameRoutes(fastify: FastifyInstance): Promise<void> {
   // Get singleton instance of game manager
   const gameManager = GameManager.getInstance();
@@ -112,12 +109,10 @@ export async function registerGameRoutes(fastify: FastifyInstance): Promise<void
   gameManager.setDatabase(fastify.prisma);
 
   /**
-   * REST Endpoint: Create a new game
-   *
-   * Requires JWT authentication
-   *
-   * Body: { mode: '1v1' | '1v1v1' }
-   * Response: { statusCode: 200, data: { roomId: string, mode: string } }
+   * Creates a new game room.
+   * @body mode - '1v1' | '1v1v1'
+   * @body visibility - 'public' | 'private' (default 'public')
+   * @body roomName - Optional
    */
   fastify.withTypeProvider<ZodTypeProvider>().post(
     '/api/game/create',
@@ -169,15 +164,7 @@ export async function registerGameRoutes(fastify: FastifyInstance): Promise<void
     }
   );
 
-  /**
-   * Endpoint REST: Lister les salles disponibles
-   *
-   * Nécessite authentification JWT
-   *
-   * Response: { statusCode: 200, data: { rooms: Array<{roomId, mode, players, maxPlayers}> } }
-   *
-   * 🔴 DÉPENDANCE BD (Frontend): Utilisé par GameLobbyPage
-   */
+  /** Returns the list of public rooms currently open for joining. */
   fastify.withTypeProvider<ZodTypeProvider>().get(
     '/api/game/rooms',
     {
@@ -189,7 +176,7 @@ export async function registerGameRoutes(fastify: FastifyInstance): Promise<void
       },
     },
     async (_, reply) => {
-      const rooms = gameManager.getAvailableRooms();
+      const rooms = gameManager.getAvailableRooms().filter((r) => r.visibility === 'public');
 
       return reply.send({
         statusCode: 200,
@@ -199,17 +186,10 @@ export async function registerGameRoutes(fastify: FastifyInstance): Promise<void
   );
 
   /**
-   * Endpoint WebSocket: Connexion à une salle de jeu
-   *
-   * Flux:
-   * 1. Authentification via cookie JWT
-   * 2. Vérification que la salle existe
-   * 3. Ajout du joueur à la salle
-   * 4. Envoi de l'état initial au joueur
-   * 5. Écoute des messages entrants (move, leave)
-   * 6. Gestion déconnexion/erreurs
-   *
-   * 🔴 DÉPENDANCE BD (Frontend): Utilisé par useGame.ts hook
+   * WS — Joins a room and streams game state in real time.
+   * @params roomId
+   * @incoming { type: 'move', payload: { row, col } } | { type: 'leave' }
+   * @outgoing room_joined | player_joined | player_left | game_state | move_result
    */
   fastify.withTypeProvider<ZodTypeProvider>().get(
     '/ws/game/:roomId',

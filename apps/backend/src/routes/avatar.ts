@@ -1,7 +1,7 @@
 import fs from 'fs/promises';
 import path from 'path';
 
-import type { JwtPayload } from '@ft-transcendence/shared-types';
+import { getUserId } from '../utils/auth.js';
 import {
   avatarDeleteResponseSchema,
   avatarUploadResponseSchema,
@@ -14,7 +14,8 @@ import type { FastifyInstance } from 'fastify';
 import type { ZodTypeProvider } from 'fastify-type-provider-zod';
 import sharp from 'sharp';
 
-export const AVATARS_DIR = path.join(process.cwd(), 'uploads', 'avatars');
+const _uploadsDir = process.env.UPLOADS_DIR ?? path.join(process.cwd(), 'uploads');
+export const AVATARS_DIR = path.join(_uploadsDir, 'avatars');
 
 /**
  * Magic bytes for supported image formats
@@ -61,14 +62,8 @@ export function getAvatarUrl(avatar: string | null): string {
  */
 export async function registerAvatarRoutes(fastify: FastifyInstance): Promise<void> {
   /**
-   * @route POST /api/avatar/upload
-   * @desc Upload or update user avatar
-   * @access Protected (requires authentication)
-   * @body Multipart form data with 'avatar' file field
-   * @responses
-   *   200: Avatar uploaded successfully
-   *   400: Invalid file format or size
-   *   500: Internal server error
+   * Uploads or replaces the authenticated user's avatar.
+   * @body avatar - Multipart file (JPEG/PNG/GIF/WebP, max 2 MB)
    */
   fastify.withTypeProvider<ZodTypeProvider>().post(
     '/api/avatar/upload',
@@ -85,7 +80,7 @@ export async function registerAvatarRoutes(fastify: FastifyInstance): Promise<vo
       },
     },
     async (request, reply) => {
-      const userId = (request.user as JwtPayload).id;
+      const userId = getUserId(request);
 
       try {
         const data = await request.file();
@@ -196,14 +191,7 @@ export async function registerAvatarRoutes(fastify: FastifyInstance): Promise<vo
     }
   );
 
-  /**
-   * @route DELETE /api/avatar
-   * @desc Delete user avatar (revert to default)
-   * @access Protected (requires authentication)
-   * @responses
-   *   200: Avatar deleted successfully
-   *   500: Internal server error
-   */
+  /** Deletes the authenticated user's avatar and reverts to the default. */
   fastify.withTypeProvider<ZodTypeProvider>().delete(
     '/api/avatar',
     {
@@ -217,7 +205,7 @@ export async function registerAvatarRoutes(fastify: FastifyInstance): Promise<vo
       },
     },
     async (request, reply) => {
-      const userId = (request.user as JwtPayload).id;
+      const userId = getUserId(request);
 
       try {
         // Get current avatar

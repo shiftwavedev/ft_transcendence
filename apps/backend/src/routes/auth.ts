@@ -13,7 +13,8 @@ import bcrypt from 'bcrypt';
 import type { FastifyInstance, FastifyReply } from 'fastify';
 import type { ZodTypeProvider } from 'fastify-type-provider-zod';
 
-import { cookieBaseOptions } from '../utils/cookies.js';
+import { MAX_LOGIN_ATTEMPTS, LOCKOUT_WINDOW_MS } from '../constants/auth.js';
+import { clearAuthCookies, cookieBaseOptions } from '../utils/cookies.js';
 import { sha256Hex } from '../utils/crypto.js';
 import { getBcryptSaltRounds } from '../utils/env.js';
 import { getHeaderString } from '../utils/headers.js';
@@ -76,10 +77,11 @@ async function establishSession(
 }
 
 export async function registerAuthRoutes(fastify: FastifyInstance): Promise<void> {
-  // Account lockout configuration
-  const MAX_LOGIN_ATTEMPTS = 5;
-  const LOCKOUT_WINDOW_MS = 15 * 60 * 1000; // 15 minutes
-
+  /**
+   * Authenticates a user and issues JWT access + refresh token cookies.
+   * @body username
+   * @body password
+   */
   fastify.withTypeProvider<ZodTypeProvider>().post(
     '/api/login',
     {
@@ -185,6 +187,7 @@ export async function registerAuthRoutes(fastify: FastifyInstance): Promise<void
     }
   );
 
+  /** Rotates the refresh token cookie and reissues a new access token. */
   fastify.withTypeProvider<ZodTypeProvider>().post(
     '/api/refresh',
     {
@@ -197,10 +200,10 @@ export async function registerAuthRoutes(fastify: FastifyInstance): Promise<void
     },
     async (request, reply) => {
       try {
-        const rt = request.cookies.refreshToken as string | undefined;
-        if (!rt) return reply.code(401).send({ statusCode: 401, error: 'Unauthorized' });
+        const refreshToken = request.cookies.refreshToken as string | undefined;
+        if (!refreshToken) return reply.code(401).send({ statusCode: 401, error: 'Unauthorized' });
 
-        const payload = (await fastify.jwt.verify(rt)) as JwtPayload & {
+        const payload = (await fastify.jwt.verify(refreshToken)) as JwtPayload & {
           typ?: string;
           jti?: string;
         };
@@ -208,7 +211,7 @@ export async function registerAuthRoutes(fastify: FastifyInstance): Promise<void
           return reply.code(401).send({ statusCode: 401, error: 'Unauthorized' });
         }
 
-        const tokenHash = sha256Hex(rt);
+        const tokenHash = sha256Hex(refreshToken);
         const session = await fastify.prisma.refreshSessions.findUnique({
           where: { tokenHash },
           select: {
@@ -287,6 +290,7 @@ export async function registerAuthRoutes(fastify: FastifyInstance): Promise<void
     }
   );
 
+  /** Revokes the current refresh token and clears auth cookies. */
   fastify.withTypeProvider<ZodTypeProvider>().post(
     '/api/logout',
     {
@@ -315,19 +319,17 @@ export async function registerAuthRoutes(fastify: FastifyInstance): Promise<void
         fastify.log.error(error);
       }
 
-      const base = cookieBaseOptions();
-      reply.clearCookie('authToken', { ...base, signed: true });
-      reply.clearCookie('refreshToken', { ...base, signed: false });
-      reply.clearCookie('csrfToken', {
-        path: '/',
-        httpOnly: false,
-        secure: process.env.NODE_ENV === 'production',
-        sameSite: 'lax',
-      });
+      clearAuthCookies(reply);
       return reply.send({ statusCode: 200, message: 'Logged out' });
     }
   );
 
+  /**
+   * Registers a new user account and opens a session.
+   * @body firstname, lastname, username, password, email
+   * @body language - Optional, defaults to 'en'
+   * @body consentPrivacyPolicy - Must be true
+   */
   fastify.withTypeProvider<ZodTypeProvider>().post(
     '/api/register',
     {

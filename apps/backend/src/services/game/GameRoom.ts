@@ -3,7 +3,7 @@ import type { GameState } from '@ft-transcendence/shared-types';
 import type { PrismaClient } from '@prisma/client';
 
 export type GameMode = '1v1' | '1v1v1';
-import { GAME_RULES, GAME_TIMING, WS_CLOSE_CODE, WS_READY_STATE } from './constants.js';
+import { GAME_TIMING, WS_CLOSE_CODE, WS_READY_STATE } from './constants.js';
 import type { GameEngine } from './GameEngine.js';
 import { checkAndUnlock } from '../achievements.js';
 import { StatsService } from './stats.js';
@@ -254,12 +254,8 @@ export class GameRoom {
   async handleMove(userId: number, row: number, col: number): Promise<void> {
     if (!this.engine) return;
 
-    if (
-      row < 0 ||
-      row > GAME_RULES.MAX_BOARD_INDEX ||
-      col < 0 ||
-      col > GAME_RULES.MAX_BOARD_INDEX
-    ) {
+    const maxIndex = this.engine.getBoardSize() - 1;
+    if (row < 0 || row > maxIndex || col < 0 || col > maxIndex) {
       const player = this.players.get(userId);
       if (player) {
         this.sendToPlayer(player.socket, {
@@ -444,8 +440,8 @@ export class GameRoom {
           );
           player.socket.close(WS_CLOSE_CODE.GOING_AWAY, 'Server shutdown');
         }
-      } catch (error) {
-        console.error('Error closing WebSocket connection:', error);
+      } catch {
+        // Ignore errors during shutdown cleanup
       }
     }
   }

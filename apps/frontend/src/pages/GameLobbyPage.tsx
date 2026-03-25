@@ -26,15 +26,15 @@ function CreateGamePanel() {
     mutationFn: api.createGame,
     onSuccess: (data: CreateGameResponse['data']) => {
       setError(null);
-      sessionStorage.setItem('gameMode', data.mode);
-      sessionStorage.setItem('roomName', data.roomName);
-      navigate(`/game/${data.roomId}`);
+      navigate(`/game/${data.roomId}`, {
+        state: { gameMode: data.mode, roomName: data.roomName },
+      });
     },
     onError: (err) => {
       if (err instanceof ApiError && err.status === 409) {
-        setError(t('pages.lobby.create.errors.roomNameTaken') as string);
+        setError(t('pages.lobby.create.errors.roomNameTaken'));
       } else {
-        setError(t('pages.lobby.create.errors.createFailed') as string);
+        setError(t('pages.lobby.create.errors.createFailed'));
       }
     },
   });
@@ -158,9 +158,9 @@ function RoomRow({ room }: { room: AvailableRoom }) {
   const isFull = room.players >= room.maxPlayers;
 
   const handleJoin = () => {
-    sessionStorage.setItem('gameMode', room.mode);
-    sessionStorage.setItem('roomName', room.roomName);
-    navigate(`/game/${room.roomId}`);
+    navigate(`/game/${room.roomId}`, {
+      state: { gameMode: room.mode, roomName: room.roomName },
+    });
   };
 
   return (
@@ -179,7 +179,7 @@ function RoomRow({ room }: { room: AvailableRoom }) {
           isFull ? 'bg-game-danger text-game-base' : 'bg-game-accent text-game-on-accent'
         }`}
       >
-        {(t('pages.lobby.rooms.players') as string)
+        {t('pages.lobby.rooms.players')
           .replace('{current}', String(room.players))
           .replace('{max}', String(room.maxPlayers))}
       </span>
@@ -210,8 +210,8 @@ function PublicRoomsPanel() {
   } = useQuery({
     queryKey: ['publicRooms'],
     queryFn: api.getPublicRooms,
-    refetchInterval: 5000,
-    staleTime: 3000,
+    refetchInterval: 10_000,
+    staleTime: 8_000,
   });
 
   return (
@@ -278,7 +278,7 @@ function PublicRoomsPanel() {
  */
 export function GameLobbyPage() {
   const { t } = useTranslation();
-  useDocumentTitle(t('pages.lobby.title') as string);
+  useDocumentTitle(t('pages.lobby.title'));
 
   return (
     <div className="flex-1 bg-game-base">

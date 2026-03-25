@@ -30,7 +30,7 @@ export function GameScoreboard({ gameState }: GameScoreboardProps) {
                 }`}
               >
                 {isActive && (
-                  <div className="absolute -right-3 -top-3 px-2 py-0.5 bg-game-accent rounded-full flex items-center justify-center text-game-on-accent text-[10px] font-bold shadow-sm animate-bounce whitespace-nowrap">
+                  <div className="absolute -right-3 -top-3 px-2 py-0.5 bg-game-accent rounded-full flex items-center justify-center text-game-on-accent text-xs font-bold shadow-sm animate-bounce whitespace-nowrap">
                     {t('pages.game.scoreboard.wait')}
                   </div>
                 )}
@@ -62,7 +62,6 @@ export function GameScoreboard({ gameState }: GameScoreboardProps) {
         {gameState.status === 'finished' && (
           <div className="mt-6 p-4 bg-game-success/15 text-game-success rounded-xl text-center border border-game-success/30 shadow-inner animate-pulse">
             <p className="font-black text-lg">{t('pages.game.status.matchFinished')}</p>
-            {/* The individual winner message can be handled here or in overlay, but keeping score context here is fine */}
           </div>
         )}
       </div>

@@ -11,6 +11,7 @@ interface FooterLink {
 const FOOTER_LINKS: FooterLink[] = [
   { href: '/about', key: 'footer.about' },
   { href: '/privacy', key: 'footer.privacyPolicy' },
+  { href: '/terms', key: 'footer.termsOfService' },
   {
     href: 'https://www.gnu.org/licenses/agpl-3.0.en.html',
     key: 'footer.licensing',

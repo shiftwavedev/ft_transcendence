@@ -34,6 +34,10 @@ export abstract class GameEngine {
       .map(() => Array(this.boardSize).fill(null));
   }
 
+  getBoardSize(): number {
+    return this.boardSize;
+  }
+
   getState(): GameState {
     return { ...this.state };
   }

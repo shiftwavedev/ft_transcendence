@@ -54,7 +54,6 @@ export function encrypt(plaintext: string): string {
  * @returns Decrypted plaintext
  */
 export function decrypt(encryptedData: string): string {
-  console.log('[crypto] decrypt() called. Input:', encryptedData);
   const key = getEncryptionKey();
 
   const parts = encryptedData.split(':');
@@ -75,7 +74,6 @@ export function decrypt(encryptedData: string): string {
   let decrypted = decipher.update(ciphertext, 'base64', 'utf8');
   decrypted += decipher.final('utf8');
 
-  console.log('[crypto] decrypt() returns:', decrypted);
   return decrypted;
 }
 
@@ -88,8 +86,8 @@ export function decryptMessage(content: string): string {
   if (content.includes(':') && content.split(':').length === 3) {
     try {
       return decrypt(content);
-    } catch (err) {
-      console.error('[crypto] decryptMessage() failed to decrypt:', err);
+    } catch {
+      // Content was not encrypted or has an invalid format — return as-is
     }
   }
   return content;

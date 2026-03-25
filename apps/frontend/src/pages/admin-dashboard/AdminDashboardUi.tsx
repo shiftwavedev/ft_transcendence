@@ -3,9 +3,9 @@ import type { ReactNode } from 'react';
 import { Card } from '../../components/ui/Card';
 
 interface KpiCardProps {
-  label: string | string[];
+  label: ReactNode;
   value: number | string;
-  sub?: string | string[];
+  sub?: string;
 }
 
 export function KpiCard({ label, value, sub }: KpiCardProps) {
@@ -19,7 +19,7 @@ export function KpiCard({ label, value, sub }: KpiCardProps) {
 }
 
 interface SectionProps {
-  title: string | string[];
+  title: string;
   children: ReactNode;
 }
 

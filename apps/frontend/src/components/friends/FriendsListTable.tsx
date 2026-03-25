@@ -37,7 +37,7 @@ export function FriendsListTable({ friends, mode, readonly = false }: FriendsLis
   const navigate = useNavigate();
 
   const removeMutation = useMutation({
-    mutationFn: api.remove,
+    mutationFn: api.removeFriend,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['friends'] });
       queryClient.invalidateQueries({ queryKey: ['friendsOfUser'] });

@@ -19,7 +19,7 @@ function getInitials(login: string) {
  */
 export function AboutPage() {
   const { t } = useTranslation();
-  useDocumentTitle(t('pages.about.title') as string);
+  useDocumentTitle(t('pages.about.title'));
 
   return (
     <div className="flex-1 bg-game-base">

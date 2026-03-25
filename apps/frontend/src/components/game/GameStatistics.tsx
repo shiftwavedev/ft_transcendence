@@ -19,10 +19,8 @@ export function GameStatistics({ gameState }: GameStatisticsProps) {
 
     const startTime = gameState.createdAt || Date.now();
 
-    // Set elapsed once immediately
     setElapsed(Date.now() - startTime);
 
-    // Freeze timer when game is finished
     if (gameState.status === 'finished') {
       return;
     }
@@ -34,7 +32,6 @@ export function GameStatistics({ gameState }: GameStatisticsProps) {
     return () => clearInterval(interval);
   }, [gameState?.status, gameState?.createdAt]);
 
-  // Format time as MM:SS
   const formatTime = (ms: number) => {
     const totalSeconds = Math.floor(ms / 1000);
     const m = Math.floor(totalSeconds / 60);

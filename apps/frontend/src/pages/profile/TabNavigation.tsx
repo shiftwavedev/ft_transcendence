@@ -14,6 +14,17 @@ interface TabNavigationProps {
   onTabChange: (tab: TabId) => void;
 }
 
+function getTabClasses(tab: TabId, isActive: boolean): string {
+  if (isActive) {
+    return tab === 'delete-account'
+      ? 'border-game-danger text-game-danger'
+      : 'border-game-accent text-game-accent';
+  }
+  return tab === 'delete-account'
+    ? 'border-transparent text-game-danger hover:text-(--color-danger-hover)'
+    : 'border-transparent text-game-secondary hover:text-game-primary';
+}
+
 const ALL_TABS: TabId[] = [
   'personal-information',
   'change-password',
@@ -30,11 +41,11 @@ export function TabNavigation({ activeTab, onTabChange }: TabNavigationProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const tabLabels: Record<TabId, string> = {
-    'personal-information': t('pages.profil.tabs.personalInformation') as string,
-    'change-password': t('pages.profil.tabs.changePassword') as string,
-    sessions: t('pages.profil.tabs.sessions') as string,
-    'data-export': t('pages.profil.tabs.dataExport') as string,
-    'delete-account': t('pages.profil.tabs.deleteAccount') as string,
+    'personal-information': t('pages.profil.tabs.personalInformation'),
+    'change-password': t('pages.profil.tabs.changePassword'),
+    sessions: t('pages.profil.tabs.sessions'),
+    'data-export': t('pages.profil.tabs.dataExport'),
+    'delete-account': t('pages.profil.tabs.deleteAccount'),
   };
 
   const handleTabClick = (tab: TabId) => {
@@ -71,7 +82,7 @@ export function TabNavigation({ activeTab, onTabChange }: TabNavigationProps) {
         {mobileMenuOpen && (
           <div
             role="listbox"
-            aria-label={t('pages.profil.tabs.label') as string}
+            aria-label={t('pages.profil.tabs.label')}
             className="mt-2 bg-game-surface rounded-lg border border-game-border shadow-lg overflow-hidden"
           >
             {ALL_TABS.map((tab) => (
@@ -81,15 +92,7 @@ export function TabNavigation({ activeTab, onTabChange }: TabNavigationProps) {
                 role="option"
                 aria-selected={activeTab === tab}
                 onClick={() => handleTabClick(tab)}
-                className={`w-full px-4 py-3 text-sm font-medium text-left border-l-4 transition-colors ${
-                  activeTab === tab
-                    ? tab === 'delete-account'
-                      ? 'border-game-danger text-game-danger'
-                      : 'border-game-accent text-game-accent'
-                    : tab === 'delete-account'
-                      ? 'border-transparent text-game-danger hover:text-(--color-danger-hover)'
-                      : 'border-transparent text-game-secondary hover:text-game-primary'
-                }`}
+                className={`w-full px-4 py-3 text-sm font-medium text-left border-l-4 transition-colors ${getTabClasses(tab, activeTab === tab)}`}
               >
                 {tabLabels[tab]}
               </button>
@@ -102,7 +105,7 @@ export function TabNavigation({ activeTab, onTabChange }: TabNavigationProps) {
       <nav className="hidden lg:block bg-game-surface rounded-lg border border-game-border p-2 shadow-sm sticky top-4">
         <div
           role="tablist"
-          aria-label={t('pages.profil.tabs.label') as string}
+          aria-label={t('pages.profil.tabs.label')}
           className="flex flex-col gap-1"
         >
           {ALL_TABS.map((tab) => (
@@ -112,15 +115,7 @@ export function TabNavigation({ activeTab, onTabChange }: TabNavigationProps) {
               role="tab"
               aria-selected={activeTab === tab}
               onClick={() => handleTabClick(tab)}
-              className={`w-full text-left px-4 py-2 rounded border-l-4 transition-colors ${
-                activeTab === tab
-                  ? tab === 'delete-account'
-                    ? 'border-game-danger text-game-danger'
-                    : 'border-game-accent text-game-accent'
-                  : tab === 'delete-account'
-                    ? 'border-transparent text-game-danger hover:text-(--color-danger-hover)'
-                    : 'border-transparent text-game-secondary hover:text-game-primary'
-              }`}
+              className={`w-full text-left px-4 py-2 rounded border-l-4 transition-colors ${getTabClasses(tab, activeTab === tab)}`}
             >
               {tabLabels[tab]}
             </button>

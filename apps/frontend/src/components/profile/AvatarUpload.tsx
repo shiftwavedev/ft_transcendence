@@ -35,7 +35,7 @@ export function AvatarUpload({ user }: AvatarUploadProps) {
         prev ? { ...prev, avatar: data.avatar, avatarUrl: data.avatarUrl } : prev
       );
       setMessage({
-        text: t('pages.profil.avatar.success') as string,
+        text: t('pages.profil.avatar.success'),
         isError: false,
       });
       setPreviewUrl(null);
@@ -45,7 +45,7 @@ export function AvatarUpload({ user }: AvatarUploadProps) {
         setMessage({ text: error.message, isError: true });
       } else {
         setMessage({
-          text: t('pages.profil.avatar.uploadError') as string,
+          text: t('pages.profil.avatar.uploadError'),
           isError: true,
         });
       }
@@ -61,7 +61,7 @@ export function AvatarUpload({ user }: AvatarUploadProps) {
         prev ? { ...prev, avatar: null, avatarUrl: '/avatars/default.webp' } : prev
       );
       setMessage({
-        text: t('pages.profil.avatar.removeSuccess') as string,
+        text: t('pages.profil.avatar.removeSuccess'),
         isError: false,
       });
     },
@@ -70,7 +70,7 @@ export function AvatarUpload({ user }: AvatarUploadProps) {
         setMessage({ text: error.message, isError: true });
       } else {
         setMessage({
-          text: t('pages.profil.avatar.removeError') as string,
+          text: t('pages.profil.avatar.removeError'),
           isError: true,
         });
       }
@@ -90,7 +90,7 @@ export function AvatarUpload({ user }: AvatarUploadProps) {
       setMessage({
         text: t('pages.profil.avatar.invalidType', {
           types: AVATAR_ALLOWED_MIME_TYPES.join(', '),
-        }) as string,
+        }),
         isError: true,
       });
       return;
@@ -101,7 +101,7 @@ export function AvatarUpload({ user }: AvatarUploadProps) {
       setMessage({
         text: t('pages.profil.avatar.tooLarge', {
           size: (AVATAR_MAX_SIZE_BYTES / 1024 / 1024).toString(),
-        }) as string,
+        }),
         isError: true,
       });
       return;
@@ -175,8 +175,8 @@ export function AvatarUpload({ user }: AvatarUploadProps) {
           />
           <Button type="button" variant="primary" onClick={handleChooseFile} disabled={isPending}>
             {uploadMutation.isPending
-              ? (t('pages.profil.avatar.uploading') as string)
-              : (t('pages.profil.avatar.upload') as string)}
+              ? t('pages.profil.avatar.uploading')
+              : t('pages.profil.avatar.upload')}
           </Button>
           {hasCustomAvatar && (
             <Button
@@ -186,8 +186,8 @@ export function AvatarUpload({ user }: AvatarUploadProps) {
               disabled={isPending}
             >
               {deleteMutation.isPending
-                ? (t('pages.profil.avatar.removing') as string)
-                : (t('pages.profil.avatar.remove') as string)}
+                ? t('pages.profil.avatar.removing')
+                : t('pages.profil.avatar.remove')}
             </Button>
           )}
           <p className="text-sm text-game-muted">

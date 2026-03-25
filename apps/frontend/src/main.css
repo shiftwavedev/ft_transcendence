@@ -31,7 +31,7 @@
   --color-accent-primary-hover: #fcd34d;
   --color-accent-secondary: #fb923c;
   --color-accent-secondary-hover: #fdba74;
-  --color-accent-gold: #d97706;
+  --color-accent-gold: #e88f00;
 
   /* Semantic */
   --color-danger: #f87171;
@@ -44,6 +44,17 @@
 
   /* Misc */
   --color-overlay: rgba(28, 25, 23, 0.85);
+  --color-shadow: rgba(0, 0, 0, 0.12);
+
+  /* Charts (theme-invariant palette) */
+  --color-chart-violet: #b389f7;
+  --color-chart-amber: #fbbf24;
+  --color-chart-muted-gold: #cac572;
+  --color-chart-muted-warm: #a09070;
+
+  /* Charts (theme-dependent) */
+  --color-chart-grid: #2a2445;
+  --color-chart-stroke: #0f0d1a;
 
   /* Typography */
   --font-display: 'Orbitron', system-ui, sans-serif;
@@ -72,8 +83,7 @@
   /* Accents */
   --color-accent-primary: #b45309;
   --color-accent-primary-hover: #92400e;
-  --color-accent-secondary: #ea580c;
-  --color-accent-secondary-hover: #c2410c;
+  --color-accent-secondary: #c2410c;
   --color-accent-gold: #92400e;
 
   /* On accent — light text on dark amber (#b45309) in light mode: 4.8:1 */
@@ -82,11 +92,15 @@
   /* Semantic */
   --color-danger: #dc2626;
   --color-danger-hover: #b91c1c;
-  --color-success: #16a34a;
+  --color-success: #15803d;
   --color-warning: #ca8a04;
 
   /* Misc */
   --color-overlay: rgba(26, 17, 51, 0.6);
+
+  /* Charts (theme-dependent) */
+  --color-chart-grid: #e8e0f0;
+  --color-chart-stroke: #f5f3ff;
 }
 
 /* ─────────────────────────────────────────

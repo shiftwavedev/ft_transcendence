@@ -7,21 +7,14 @@ import { Alert } from '../../components/ui/Alert';
 import { Button } from '../../components/ui/Button.tsx';
 import { Card } from '../../components/ui/Card.tsx';
 import { Input } from '../../components/ui/Input.tsx';
+import { LANGUAGES } from '../../constants/languages';
 import type { Language } from '../../contexts/LanguageContext';
+import { useFormMessage } from '../../hooks/useFormMessage';
 import { useTranslation } from '../../hooks/useTranslation';
 import { api } from '../../lib/api';
 import { ApiError } from '../../lib/apiError';
 import { queryClient } from '../../lib/queryClient';
 import { zodErrorsToFieldErrors } from '../../lib/validation';
-
-/**
- * Personal Information tab component
- */
-const LANGUAGES: { code: Language; label: string; flag: string }[] = [
-  { code: 'en', label: 'EN', flag: '🇬🇧' },
-  { code: 'fr', label: 'FR', flag: '🇫🇷' },
-  { code: 'es', label: 'ES', flag: '🇪🇸' },
-];
 
 export function PersonalInformationTab({ user }: { user: UserProfile }) {
   const { t } = useTranslation();
@@ -32,7 +25,7 @@ export function PersonalInformationTab({ user }: { user: UserProfile }) {
     email: user?.email || '',
     language: (user?.language || 'en') as Language,
   });
-  const [message, setMessage] = useState<{ text: string; isError: boolean } | null>(null);
+  const { message, setSuccess, setError, clear } = useFormMessage();
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
 
   const updateProfileMutation = useMutation({
@@ -46,25 +39,22 @@ export function PersonalInformationTab({ user }: { user: UserProfile }) {
         email: userData.email,
         language: (userData.language || 'en') as Language,
       });
-      setMessage({
-        text: t('pages.profil.personalInformation.success') as string,
-        isError: false,
-      });
+      setSuccess(t('pages.profil.personalInformation.success'));
       setFieldErrors({});
     },
     onError: (error: Error) => {
       if (error instanceof ApiError && error.fieldErrors) {
         setFieldErrors(error.fieldErrors);
-        setMessage({ text: 'Please fix the errors below', isError: true });
+        setError('Please fix the errors below');
       } else {
-        setMessage({ text: error.message || 'Failed to update profile', isError: true });
+        setError(error.message || 'Failed to update profile');
       }
     },
   });
 
   const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    setMessage(null);
+    clear();
     setFieldErrors({});
 
     const changes: Partial<typeof formData> = {};
@@ -75,7 +65,7 @@ export function PersonalInformationTab({ user }: { user: UserProfile }) {
     if (formData.language !== (user?.language || 'en')) changes.language = formData.language;
 
     if (Object.keys(changes).length === 0) {
-      setMessage({ text: 'No changes to save', isError: true });
+      setError('No changes to save');
       return;
     }
 
@@ -83,7 +73,7 @@ export function PersonalInformationTab({ user }: { user: UserProfile }) {
     const validation = editProfileSchema.safeParse(changes);
     if (!validation.success) {
       setFieldErrors(zodErrorsToFieldErrors(validation.error));
-      setMessage({ text: 'Please fix the errors below', isError: true });
+      setError('Please fix the errors below');
       return;
     }
 
@@ -92,15 +82,17 @@ export function PersonalInformationTab({ user }: { user: UserProfile }) {
 
   return (
     <div className="flex flex-col gap-6">
+      {/* Avatar */}
       <AvatarUpload user={user} />
 
+      {/* Profile Form */}
       <Card className="w-full">
         <h2 className="text-xl font-semibold mb-4">{t('pages.profil.tabs.personalInformation')}</h2>
         <form onSubmit={handleSubmit} className="flex flex-col space-y-4">
           {message && <Alert variant={message.isError ? 'error' : 'success'}>{message.text}</Alert>}
           <Input
             type="text"
-            label={t('pages.profil.personalInformation.firstnameLabel') as string}
+            label={t('pages.profil.personalInformation.firstnameLabel')}
             value={formData.firstname}
             onChange={(e) => setFormData({ ...formData, firstname: e.target.value })}
             fullWidth
@@ -109,7 +101,7 @@ export function PersonalInformationTab({ user }: { user: UserProfile }) {
           />
           <Input
             type="text"
-            label={t('pages.profil.personalInformation.lastnameLabel') as string}
+            label={t('pages.profil.personalInformation.lastnameLabel')}
             value={formData.lastname}
             onChange={(e) => setFormData({ ...formData, lastname: e.target.value })}
             fullWidth
@@ -118,7 +110,7 @@ export function PersonalInformationTab({ user }: { user: UserProfile }) {
           />
           <Input
             type="text"
-            label={t('pages.profil.personalInformation.usernameLabel') as string}
+            label={t('pages.profil.personalInformation.usernameLabel')}
             value={formData.username}
             onChange={(e) => setFormData({ ...formData, username: e.target.value })}
             fullWidth
@@ -127,7 +119,7 @@ export function PersonalInformationTab({ user }: { user: UserProfile }) {
           />
           <Input
             type="email"
-            label={t('pages.profil.personalInformation.emailLabel') as string}
+            label={t('pages.profil.personalInformation.emailLabel')}
             value={formData.email}
             onChange={(e) => setFormData({ ...formData, email: e.target.value })}
             fullWidth
@@ -137,9 +129,7 @@ export function PersonalInformationTab({ user }: { user: UserProfile }) {
 
           {/* Language selector */}
           <div>
-            <p className="text-sm font-medium text-game-primary mb-2">
-              {t('common.language') as string}
-            </p>
+            <p className="text-sm font-medium text-game-primary mb-2">{t('common.language')}</p>
             <div className="flex gap-2">
               {LANGUAGES.map((lang) => (
                 <button
@@ -160,6 +150,7 @@ export function PersonalInformationTab({ user }: { user: UserProfile }) {
             </div>
           </div>
 
+          {/* Submit */}
           <Button
             type="submit"
             variant="primary"
@@ -167,8 +158,8 @@ export function PersonalInformationTab({ user }: { user: UserProfile }) {
             disabled={updateProfileMutation.isPending}
           >
             {updateProfileMutation.isPending
-              ? (t('common.loading') as string)
-              : (t('pages.profil.personalInformation.submit') as string)}
+              ? t('common.loading')
+              : t('pages.profil.personalInformation.submit')}
           </Button>
         </form>
       </Card>

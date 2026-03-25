@@ -23,9 +23,9 @@ interface ConnectedClient {
 const connectedClients: Map<WebSocket, ConnectedClient> = new Map();
 
 /**
- * Broadcast message to all connected clients
+ * Broadcast message to all connected clients except the sender
  */
-function broadcast(message: object, excludeSocket?: WebSocket): void {
+function broadcastToOthers(message: object, excludeSocket?: WebSocket): void {
   const data = JSON.stringify(message);
   for (const [socket] of connectedClients) {
     if (socket !== excludeSocket && socket.readyState === WS_READY_STATE.OPEN) {
@@ -35,9 +35,9 @@ function broadcast(message: object, excludeSocket?: WebSocket): void {
 }
 
 /**
- * Broadcast to all including sender
+ * Broadcast message to all connected clients including the sender
  */
-function broadcastAll(message: object): void {
+function broadcastToAll(message: object): void {
   const data = JSON.stringify(message);
   for (const [socket] of connectedClients) {
     if (socket.readyState === WS_READY_STATE.OPEN) {
@@ -47,9 +47,7 @@ function broadcastAll(message: object): void {
 }
 
 export async function registerChatRoutes(fastify: FastifyInstance): Promise<void> {
-  /**
-   * GET /api/chat/history - Get recent chat messages
-   */
+  /** Returns the last 50 global chat messages (decrypted). */
   fastify.withTypeProvider<ZodTypeProvider>().get(
     '/api/chat/history',
     {
@@ -106,11 +104,13 @@ export async function registerChatRoutes(fastify: FastifyInstance): Promise<void
   );
 
   /**
-   * WebSocket /ws/chat - Real-time chat connection
+   * WS — Real-time global chat.
+   * @incoming { content } - Message text
+   * @outgoing { type: 'chat_message' | 'user_joined' | 'user_left', payload }
    */
   fastify.get('/ws/chat', { websocket: true }, async (socket: WebSocket, request) => {
     // Authenticate user from cookies
-    let user: JwtPayload | null = null;
+    let user: JwtPayload;
 
     try {
       const authToken = request.cookies.authToken;
@@ -143,34 +143,34 @@ export async function registerChatRoutes(fastify: FastifyInstance): Promise<void
       return;
     }
 
+    // Extract user info before registering handlers to avoid non-null assertions
+    const { id: userId, username } = user;
+
     // Register client
     connectedClients.set(socket, {
       socket,
-      userId: user.id,
-      username: user.username,
+      userId,
+      username,
     });
 
-    fastify.log.info({ userId: user.id, username: user.username }, 'User connected to chat');
+    fastify.log.info({ userId, username }, 'User connected to chat');
 
     // Notify others that user joined
-    broadcast(
+    broadcastToOthers(
       {
         type: 'user_joined',
-        payload: { username: user.username },
+        payload: { username },
       },
       socket
     );
 
     // Handle incoming messages
     socket.on('message', async (rawData: Buffer | ArrayBuffer | Buffer[]) => {
-      // console.log('📩 Raw message received:', rawData.toString()); // ← AÑADIR
       try {
         const data = JSON.parse(rawData.toString());
-        // console.log('📩 Parsed message:', data); // ← AÑADIR
         const parsed = wsClientMessageSchema.safeParse(data);
 
         if (!parsed.success) {
-          // console.log('❌ Validation failed:', parsed.error); // ← AÑADIR
           socket.send(JSON.stringify({ type: 'error', payload: 'Invalid message format' }));
           return;
         }
@@ -183,7 +183,7 @@ export async function registerChatRoutes(fastify: FastifyInstance): Promise<void
         // Save message to database and get user avatar in a single query
         const savedMessage = await fastify.prisma.messages.create({
           data: {
-            senderId: user!.id,
+            senderId: userId,
             content: encryptedContent,
             createdAtMs: now,
           },
@@ -199,15 +199,15 @@ export async function registerChatRoutes(fastify: FastifyInstance): Promise<void
         // Create message object
         const message: ChatMessage = {
           id: savedMessage.id,
-          senderId: user!.id,
-          senderUsername: user!.username,
+          senderId: userId,
+          senderUsername: username,
           senderAvatarUrl: getAvatarUrl(savedMessage.sender.avatar),
           content,
           createdAt: now,
         };
 
         // Broadcast to all clients (including sender)
-        broadcastAll({
+        broadcastToAll({
           type: 'chat_message',
           payload: message,
         });
@@ -228,7 +228,7 @@ export async function registerChatRoutes(fastify: FastifyInstance): Promise<void
         connectedClients.delete(socket);
 
         // Notify others that user left
-        broadcast({
+        broadcastToOthers({
           type: 'user_left',
           payload: { username: client.username },
         });

@@ -1,6 +1,8 @@
 import type { GameState } from '@ft-transcendence/shared-types';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
+import { WS_RECONNECT_BASE_MS, WS_RECONNECT_MAX_MS } from '../constants/websocket';
+
 type ConnectionStatus = 'connecting' | 'connected' | 'disconnected' | 'error';
 
 interface UseGameRoomReturn {
@@ -28,6 +30,7 @@ export function useGameRoom(options: UseGameRoomOptions): UseGameRoomReturn {
   const [playerIndex, setPlayerIndex] = useState<number>(-1);
   const socketRef = useRef<WebSocket | null>(null);
   const reconnectTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const reconnectAttemptsRef = useRef(0);
 
   // Connect to WebSocket
   const connect = useCallback(() => {
@@ -51,6 +54,7 @@ export function useGameRoom(options: UseGameRoomOptions): UseGameRoomReturn {
     socket.onopen = () => {
       setStatus('connected');
       setError(null);
+      reconnectAttemptsRef.current = 0;
     };
 
     socket.onmessage = (event) => {
@@ -61,10 +65,6 @@ export function useGameRoom(options: UseGameRoomOptions): UseGameRoomReturn {
           case 'room_joined':
             setGameState(data.payload.state);
             setPlayerIndex(data.payload.playerIndex);
-            // Store room name in sessionStorage so it can be displayed in the UI
-            if (data.payload.roomName) {
-              sessionStorage.setItem('roomName', data.payload.roomName);
-            }
             break;
 
           case 'player_joined':
@@ -95,10 +95,10 @@ export function useGameRoom(options: UseGameRoomOptions): UseGameRoomReturn {
             break;
 
           default:
-            console.warn('Unknown message type:', data.type);
+            break;
         }
-      } catch (err) {
-        console.error('Failed to parse WebSocket message:', err);
+      } catch {
+        // Ignore malformed messages
       }
     };
 
@@ -108,14 +108,19 @@ export function useGameRoom(options: UseGameRoomOptions): UseGameRoomReturn {
 
       // Only auto-reconnect if it was not a normal closure (code 1000) or auth error (code 1008)
       if (event.code !== 1000 && event.code !== 1008) {
+        // Exponential backoff capped at WS_RECONNECT_MAX_MS
+        const delay = Math.min(
+          WS_RECONNECT_BASE_MS * Math.pow(2, reconnectAttemptsRef.current),
+          WS_RECONNECT_MAX_MS
+        );
+        reconnectAttemptsRef.current += 1;
         reconnectTimeoutRef.current = setTimeout(() => {
           connect();
-        }, 3000);
+        }, delay);
       }
     };
 
-    socket.onerror = (err) => {
-      console.error('❌ WebSocket error:', err);
+    socket.onerror = () => {
       setStatus('error');
       setError('Connection error');
     };
@@ -139,8 +144,6 @@ export function useGameRoom(options: UseGameRoomOptions): UseGameRoomReturn {
             payload: { row, col },
           })
         );
-      } else {
-        console.warn('Cannot send move: socket not open');
       }
     },
     [gameState]

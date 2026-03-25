@@ -1,21 +1,20 @@
 import type { AdminGameEntry, AdminUserEntry, TopPlayer } from '@ft-transcendence/shared-types';
 import { useNavigate } from 'react-router-dom';
 
+import { useTranslation } from '../../hooks/useTranslation';
 import { Card } from '../../components/ui/Card';
 
-type TranslateFn = (key: string, params?: Record<string, string>) => string | string[];
-
-interface PaginatedResult<T> {
+export interface PaginatedResult<T> {
   data: T[];
   total: number;
 }
 
 interface TopPlayersTableProps {
   players: TopPlayer[];
-  t: TranslateFn;
 }
 
-export function TopPlayersTable({ players, t }: TopPlayersTableProps) {
+export function TopPlayersTable({ players }: TopPlayersTableProps) {
+  const { t } = useTranslation();
   return (
     <Card variant="bordered" className="overflow-hidden p-0">
       <div className="overflow-x-auto">
@@ -75,7 +74,6 @@ interface UsersTableProps {
   onEdit: (user: AdminUserEntry) => void;
   onDelete: (user: AdminUserEntry) => void;
   onUsersPageChange: (nextPage: number) => void;
-  t: TranslateFn;
 }
 
 export function UsersTable({
@@ -86,9 +84,9 @@ export function UsersTable({
   onEdit,
   onDelete,
   onUsersPageChange,
-  t,
 }: UsersTableProps) {
   const navigate = useNavigate();
+  const { t } = useTranslation();
 
   return (
     <Card variant="bordered" className="overflow-hidden p-0">
@@ -137,28 +135,31 @@ export function UsersTable({
                   {user.gamesPlayed}
                 </td>
                 <td className="px-2 py-2 text-center sm:px-4">
-                  <div className="flex items-center justify-center gap-2">
+                  <div className="flex items-center justify-center gap-3">
                     <button
                       onClick={() => navigate(`/users/${user.username}`)}
-                      className="text-xs text-game-secondary hover:text-game-primary transition-colors"
+                      className="inline-flex items-center justify-center p-2 rounded text-game-secondary hover:text-game-primary transition-colors"
                       title={String(t('admin.tables.view'))}
+                      aria-label={String(t('admin.tables.view'))}
                     >
-                      👁
+                      <span className="text-sm leading-none">👁</span>
                     </button>
                     <button
                       onClick={() => onEdit(user)}
-                      className="text-xs text-game-accent hover:text-game-primary transition-colors"
+                      className="inline-flex items-center justify-center p-2 rounded text-game-accent hover:text-game-primary transition-colors"
                       title={String(t('admin.tables.edit'))}
+                      aria-label={String(t('admin.tables.edit'))}
                     >
-                      ✏️
+                      <span className="text-sm leading-none">✏️</span>
                     </button>
                     <button
                       onClick={() => onDelete(user)}
                       disabled={currentUserId === user.id}
-                      className="text-xs text-game-danger hover:opacity-80 transition-opacity disabled:opacity-30 disabled:cursor-not-allowed"
+                      className="inline-flex items-center justify-center p-2 rounded text-game-danger hover:opacity-80 transition-opacity disabled:opacity-30 disabled:cursor-not-allowed"
                       title={String(t('admin.tables.delete'))}
+                      aria-label={String(t('admin.tables.delete'))}
                     >
-                      🗑
+                      <span className="text-sm leading-none">🗑</span>
                     </button>
                   </div>
                 </td>
@@ -183,7 +184,6 @@ interface GamesTableProps {
   pageSize: number;
   getGameStatusLabel: (status: string) => string;
   onGamesPageChange: (nextPage: number) => void;
-  t: TranslateFn;
 }
 
 export function GamesTable({
@@ -192,8 +192,8 @@ export function GamesTable({
   pageSize,
   getGameStatusLabel,
   onGamesPageChange,
-  t,
 }: GamesTableProps) {
+  const { t } = useTranslation();
   return (
     <Card variant="bordered" className="overflow-hidden p-0">
       <div className="overflow-x-auto">
@@ -303,9 +303,9 @@ function PaginationFooter({ page, total, pageSize, onPageChange }: PaginationFoo
 }
 
 function getStatusBadgeClass(status: string): string {
-  if (status === 'finished') return 'bg-game-success/15 text-game-success';
+  if (status === 'finished') return 'ring-1 ring-inset ring-game-success/50 text-game-success';
   if (status === 'playing') return 'bg-game-accent text-game-on-accent';
-  if (status === 'abandoned') return 'bg-game-danger/15 text-game-danger';
+  if (status === 'abandoned') return 'ring-1 ring-inset ring-game-danger/50 text-game-danger';
 
   return 'bg-game-elevated text-game-secondary';
 }
