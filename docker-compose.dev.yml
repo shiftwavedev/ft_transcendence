@@ -20,14 +20,10 @@ services:
       context: .
       dockerfile: Dockerfile.dev
     volumes:
-      # Bind-mount the full repo for live source edits
       - .:/app
-      # Named volumes shadow host node_modules with Linux-built ones.
-      # pnpm scopes workspace devDeps per package, so each needs its own volume.
       - dev_nm_root:/app/node_modules
       - dev_nm_backend:/app/apps/backend/node_modules
       - dev_nm_shared_types:/app/packages/shared-types/node_modules
-      # Persistent DB and uploads (separate from the prisma/ source directory)
       - dev_data:/data
     working_dir: /app
     command: >
@@ -47,10 +43,8 @@ services:
         required: false
     environment:
       NODE_ENV: development
-      # Absolute path overrides the relative one in .env
       DATABASE_URL: file:/data/db.sqlite
       UPLOADS_DIR: /data/uploads
-      # Ensure dev origin is always allowed regardless of what .env says
       CORS_ORIGINS: http://localhost:3000
 
   frontend:
@@ -67,7 +61,6 @@ services:
     ports:
       - '3000:3000'
     environment:
-      # Vite proxy target — uses Docker internal DNS instead of localhost
       BACKEND_URL: http://backend:8000
     depends_on:
       - backend
