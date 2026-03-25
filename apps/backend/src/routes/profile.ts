@@ -71,8 +71,7 @@ export async function registerProfileRoutes(fastify: FastifyInstance): Promise<v
             language: profile.language,
           },
         });
-      } catch (error) {
-        fastify.log.error(error);
+      } catch {
         return reply.code(500).send({
           statusCode: 500,
           error: 'Internal server error',

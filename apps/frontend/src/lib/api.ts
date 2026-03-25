@@ -110,6 +110,10 @@ export const api = {
    * Get current authenticated user
    */
   getCurrentUser: async (): Promise<UserProfile | null> => {
+    if (localStorage.getItem('isAuthenticated') !== 'true') {
+      return null;
+    }
+
     try {
       const response = await fetchValidated(`${API_BASE}/api/profile`, profileResponseSchema, {
         method: 'GET',
@@ -119,6 +123,7 @@ export const api = {
       return mapToUserProfile(response);
     } catch (error) {
       if (error instanceof ApiError && error.status === 401) {
+        localStorage.removeItem('isAuthenticated');
         return null;
       }
       throw error;
@@ -141,7 +146,7 @@ export const api = {
       body: JSON.stringify(credentials),
     });
 
-    // After login, fetch full profile
+    localStorage.setItem('isAuthenticated', 'true');
     const user = await api.getCurrentUser();
     if (!user) throw new Error('Failed to fetch user after login');
     return user;
@@ -163,7 +168,7 @@ export const api = {
       body: JSON.stringify(data),
     });
 
-    // After registration, fetch the complete user profile
+    localStorage.setItem('isAuthenticated', 'true');
     const user = await api.getCurrentUser();
     if (!user) throw new Error('Failed to fetch user after registration');
     return user;
@@ -175,13 +180,17 @@ export const api = {
   logout: async (): Promise<void> => {
     const csrfToken = await getOrFetchCsrfToken();
 
-    await fetchValidated(`${API_BASE}/api/logout`, successResponseSchema, {
-      method: 'POST',
-      credentials: 'include',
-      headers: {
-        ...(csrfToken && { 'X-CSRF-Token': csrfToken }),
-      },
-    });
+    try {
+      await fetchValidated(`${API_BASE}/api/logout`, successResponseSchema, {
+        method: 'POST',
+        credentials: 'include',
+        headers: {
+          ...(csrfToken && { 'X-CSRF-Token': csrfToken }),
+        },
+      });
+    } finally {
+      localStorage.removeItem('isAuthenticated');
+    }
   },
 
   /**
@@ -311,15 +320,19 @@ export const api = {
   deleteAccount: async (data: { password: string }): Promise<void> => {
     const csrfToken = await getOrFetchCsrfToken();
 
-    await fetchValidated(`${API_BASE}/api/delete-account`, successResponseSchema, {
-      method: 'DELETE',
-      credentials: 'include',
-      headers: {
-        'Content-Type': 'application/json',
-        ...(csrfToken && { 'X-CSRF-Token': csrfToken }),
-      },
-      body: JSON.stringify(data),
-    });
+    try {
+      await fetchValidated(`${API_BASE}/api/delete-account`, successResponseSchema, {
+        method: 'DELETE',
+        credentials: 'include',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(csrfToken && { 'X-CSRF-Token': csrfToken }),
+        },
+        body: JSON.stringify(data),
+      });
+    } finally {
+      localStorage.removeItem('isAuthenticated');
+    }
   },
 
   /**
