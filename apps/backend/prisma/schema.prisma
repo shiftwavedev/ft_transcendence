@@ -107,7 +107,7 @@ model Games {
   startedAtMs Int?
   endedAtMs   Int?
 
-  winner  Users?        @relation("GameWinner", fields: [winnerId], references: [id])
+  winner  Users?        @relation("GameWinner", fields: [winnerId], references: [id], onDelete: SetNull, onUpdate: NoAction)
   players GamePlayers[]
   moves   GameMoves[]
 
@@ -125,7 +125,7 @@ model GamePlayers {
   joinedAtMs Int
 
   game Games @relation(fields: [gameId], references: [id], onDelete: Cascade, onUpdate: NoAction)
-  user Users @relation(fields: [userId], references: [id])
+  user Users @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction)
 
   @@unique([gameId, userId])
   @@unique([gameId, symbol])
@@ -143,7 +143,7 @@ model GameMoves {
   timestamp  Int
 
   game   Games @relation(fields: [gameId], references: [id], onDelete: Cascade, onUpdate: NoAction)
-  player Users @relation(fields: [playerId], references: [id])
+  player Users @relation(fields: [playerId], references: [id], onDelete: Cascade, onUpdate: NoAction)
 
   @@unique([gameId, moveNumber])
   @@index([gameId])
