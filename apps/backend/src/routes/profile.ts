@@ -120,8 +120,8 @@ export async function registerProfileRoutes(fastify: FastifyInstance): Promise<v
           const duplicateCheck = await fastify.prisma.users.findFirst({
             where: {
               OR: [
-                { email: body.email ?? currentUser.email },
-                { username: body.username ?? currentUser.username },
+                { email: body.email?.toLowerCase() ?? currentUser.email },
+                { username: body.username?.toLowerCase() ?? currentUser.username },
               ],
               NOT: {
                 id: userId,
@@ -146,10 +146,10 @@ export async function registerProfileRoutes(fastify: FastifyInstance): Promise<v
           updateData.lastname = body.lastname;
         }
         if (body.username !== undefined) {
-          updateData.username = body.username;
+          updateData.username = body.username.toLowerCase();
         }
         if (body.email !== undefined) {
-          updateData.email = body.email;
+          updateData.email = body.email.toLowerCase();
         }
         if (body.language !== undefined) {
           updateData.language = body.language;

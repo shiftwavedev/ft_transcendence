@@ -24,7 +24,7 @@ export async function registerPublicProfileRoutes(fastify: FastifyInstance): Pro
       },
     },
     async (request, reply) => {
-      const { username } = request.params;
+      const username = request.params.username.toLowerCase();
 
       try {
         const profile = await fastify.prisma.users.findUnique({

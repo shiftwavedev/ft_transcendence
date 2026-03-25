@@ -116,7 +116,9 @@ export async function registerAdminUsersRoutes(fastify: FastifyInstance): Promis
         return reply.code(400).send({ statusCode: 400, error: 'Invalid user ID' });
       }
 
-      const { username, email, firstname, lastname, role } = request.body;
+      const { firstname, lastname, role } = request.body;
+      const username = request.body.username?.toLowerCase();
+      const email = request.body.email?.toLowerCase();
 
       if (role && role !== 'user' && role !== 'admin') {
         return reply.code(400).send({ statusCode: 400, error: 'Role must be "user" or "admin"' });

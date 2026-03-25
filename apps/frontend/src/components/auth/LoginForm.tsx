@@ -75,7 +75,7 @@ export function LoginForm() {
         label={t('pages.login.usernameLabel')}
         type="text"
         value={formData.username}
-        onChange={(e) => setFormData({ ...formData, username: e.target.value })}
+        onChange={(e) => setFormData({ ...formData, username: e.target.value.toLowerCase() })}
         error={errors.username}
         disabled={isLoggingIn}
         fullWidth

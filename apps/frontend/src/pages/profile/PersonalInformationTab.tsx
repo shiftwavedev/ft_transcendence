@@ -112,7 +112,7 @@ export function PersonalInformationTab({ user }: { user: UserProfile }) {
             type="text"
             label={t('pages.profil.personalInformation.usernameLabel')}
             value={formData.username}
-            onChange={(e) => setFormData({ ...formData, username: e.target.value })}
+            onChange={(e) => setFormData({ ...formData, username: e.target.value.toLowerCase() })}
             fullWidth
             error={fieldErrors.username}
             autoComplete="username"
@@ -121,7 +121,7 @@ export function PersonalInformationTab({ user }: { user: UserProfile }) {
             type="email"
             label={t('pages.profil.personalInformation.emailLabel')}
             value={formData.email}
-            onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+            onChange={(e) => setFormData({ ...formData, email: e.target.value.toLowerCase() })}
             fullWidth
             error={fieldErrors.email}
             autoComplete="email"

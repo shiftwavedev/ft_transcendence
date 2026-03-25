@@ -118,7 +118,7 @@ export function RegisterForm() {
         label={t('pages.register.usernameLabel')}
         type="text"
         value={formData.username}
-        onChange={(e) => setFormData({ ...formData, username: e.target.value })}
+        onChange={(e) => setFormData({ ...formData, username: e.target.value.toLowerCase() })}
         error={errors.username}
         disabled={isRegistering}
         fullWidth
@@ -129,7 +129,7 @@ export function RegisterForm() {
         label={t('pages.register.emailLabel')}
         type="email"
         value={formData.email}
-        onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+        onChange={(e) => setFormData({ ...formData, email: e.target.value.toLowerCase() })}
         error={errors.email}
         disabled={isRegistering}
         fullWidth

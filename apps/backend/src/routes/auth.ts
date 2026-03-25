@@ -96,7 +96,7 @@ export async function registerAuthRoutes(fastify: FastifyInstance): Promise<void
       },
     },
     async (request, reply) => {
-      const body = request.body;
+      const body = { ...request.body, username: request.body.username.toLowerCase() };
       const ipAddress = request.ip || null;
       const now = Date.now();
 
@@ -345,11 +345,13 @@ export async function registerAuthRoutes(fastify: FastifyInstance): Promise<void
     },
     async (request, reply) => {
       const body = request.body;
+      const username = body.username.toLowerCase();
+      const email = body.email.toLowerCase();
 
       try {
         const existingUser = await fastify.prisma.users.findFirst({
           where: {
-            OR: [{ email: body.email }, { username: body.username }],
+            OR: [{ email }, { username }],
           },
         });
 
@@ -374,9 +376,9 @@ export async function registerAuthRoutes(fastify: FastifyInstance): Promise<void
           data: {
             firstname: body.firstname,
             lastname: body.lastname,
-            username: body.username,
+            username,
             password: hashedPassword,
-            email: body.email,
+            email,
             language: body.language ?? 'en',
             UserConsents: {
               create: {
@@ -401,8 +403,8 @@ export async function registerAuthRoutes(fastify: FastifyInstance): Promise<void
           data: {
             firstname: body.firstname,
             lastname: body.lastname,
-            username: body.username,
-            email: body.email,
+            username,
+            email,
           },
           saveId: newUser.id,
         });
