@@ -143,7 +143,6 @@ function StatsPanel({
               value={stats?.gamesLost ?? 0}
               accent="text-game-danger"
             />
-            <StatBox label={t('pages.home.dashboard.stats.draws')} value={stats?.gamesDraw ?? 0} />
             <StatBox
               label={t('pages.home.dashboard.stats.winRate')}
               value={`${stats?.gamesPlayed ? Math.round((stats.gamesWon / stats.gamesPlayed) * 100) : 0}%`}
@@ -159,18 +158,12 @@ function StatsPanel({
               <div className="flex items-center gap-2">
                 <span
                   className={`text-sm font-semibold ${
-                    lastMatch.result === 'win'
-                      ? 'text-game-success'
-                      : lastMatch.result === 'loss'
-                        ? 'text-game-danger'
-                        : 'text-game-muted'
+                    lastMatch.result === 'win' ? 'text-game-success' : 'text-game-danger'
                   }`}
                 >
                   {lastMatch.result === 'win'
                     ? t('pages.home.dashboard.stats.resultWin')
-                    : lastMatch.result === 'loss'
-                      ? t('pages.home.dashboard.stats.resultLoss')
-                      : t('pages.home.dashboard.stats.resultDraw')}
+                    : t('pages.home.dashboard.stats.resultLoss')}
                 </span>
                 <span className="text-sm text-game-secondary">
                   {t('pages.home.dashboard.stats.vsOpponent').replace(

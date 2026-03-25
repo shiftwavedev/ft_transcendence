@@ -73,14 +73,12 @@ export const fr = {
           title: 'Vos statistiques',
           wins: 'V',
           losses: 'D',
-          draws: 'N',
           winRate: '% Victoires',
           lastMatch: 'Dernier match',
           vsOpponent: 'vs {opponent}',
           noMatches: 'Aucun match pour le moment',
           resultWin: 'Victoire',
           resultLoss: 'Défaite',
-          resultDraw: 'Nul',
         },
         leaderboard: {
           title: 'Classement des amis',
@@ -447,7 +445,6 @@ export const fr = {
       gamesPlayed: 'Parties jouées',
       gamesWon: 'Parties gagnées',
       gamesLost: 'Parties perdues',
-      gamesDrawn: 'Parties nulles',
       winRate: 'Taux de victoire',
     },
     matchHistory: {
@@ -470,7 +467,6 @@ export const fr = {
         fifty_games: { name: 'Vétéran', description: 'Jouez 50 parties.' },
         streak_3: { name: 'En Feu', description: 'Atteignez une série de 3 victoires.' },
         streak_5: { name: 'Inarrêtable', description: 'Atteignez une série de 5 victoires.' },
-        draw_5: { name: 'Maître du Match Nul', description: 'Terminez 5 parties en égalité.' },
         first_friend: { name: 'Sociable', description: 'Ajoutez votre premier ami.' },
         popular: { name: 'Populaire', description: 'Ayez 5 amis.' },
         speed_demon: {

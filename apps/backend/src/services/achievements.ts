@@ -43,12 +43,6 @@ export const ACHIEVEMENTS: AchievementDefinition[] = [
     icon: '⚡',
   },
   {
-    key: 'draw_5',
-    name: 'Draw Master',
-    description: 'Finish 5 games in a draw.',
-    icon: '🤝',
-  },
-  {
     key: 'first_friend',
     name: 'Friendly',
     description: 'Add your first friend.',
@@ -136,7 +130,6 @@ export async function checkAndUnlock(userId: number, prisma: PrismaClient): Prom
   check('fifty_games', (stats?.gamesPlayed ?? 0) >= 50);
   check('streak_3', (stats?.bestWinStreak ?? 0) >= 3);
   check('streak_5', (stats?.bestWinStreak ?? 0) >= 5);
-  check('draw_5', (stats?.gamesDraw ?? 0) >= 5);
   check('first_friend', friendsCount >= 1);
   check('popular', friendsCount >= 5);
 

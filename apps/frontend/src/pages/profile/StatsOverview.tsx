@@ -29,7 +29,7 @@ export function StatsOverview({ stats }: { stats: PlayerStats }) {
       <h2 className="text-2xl font-bold mb-6 text-game-primary border-b border-game-border pb-2">
         {t('userProfile.stats.title')}
       </h2>
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
         <StatCard
           label={String(t('userProfile.stats.gamesPlayed'))}
           value={stats.gamesPlayed}
@@ -44,11 +44,6 @@ export function StatsOverview({ stats }: { stats: PlayerStats }) {
           label={String(t('userProfile.stats.gamesLost'))}
           value={stats.gamesLost}
           icon="💔"
-        />
-        <StatCard
-          label={String(t('userProfile.stats.gamesDrawn'))}
-          value={stats.gamesDraw}
-          icon="🤝"
         />
       </div>
       <div className="mt-6 text-center">
