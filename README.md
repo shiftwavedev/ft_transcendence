@@ -137,6 +137,7 @@ This project uses **pnpm workspaces** with a **catalog system** to manage depend
 | [@Yassop9](https://github.com/Yassop9)           | Product owner   |
 | [@Bedelo](https://github.com/Bedelo)             | Product manager |
 | [@yavpar](https://github.com/yavpar)             | Developer       |
+| [@elz42](https://github.com/elz42)               | Developer       |
 
 ## License
 
