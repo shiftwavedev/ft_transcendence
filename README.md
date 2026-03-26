@@ -451,74 +451,29 @@ This work is intentionally not counted as the subject's public API module becaus
 
 ### Current Local Development Run
 
-#### 1. Clone the Repository
+#### 0. Clone the Repository
 
 ```bash
 git clone https://github.com/shiftwavedev/ft_transcendence.git
 cd ft_transcendence
 ```
 
-#### 2. Install Dependencies
+#### 1. Run the Project
 
 ```bash
-pnpm install
+docker compose -f docker-compose.dev.yml up -d
 ```
 
-#### 3. Configure the Environment
-
-Copy the example files:
+#### 2. Access Content
 
 ```bash
-cp apps/backend/.env.example apps/backend/.env
-cp apps/frontend/.env.example apps/frontend/.env
+http://localhost:3000  (frontend)
+http://localhost:5555  (prisma)
+http://localhost:8000  (backend)
 ```
 
-Important backend variables:
 
-- `JWT_SECRET`
-- `COOKIE_SECRET`
-- `ENCRYPTION_KEY`
-- `CORS_ORIGINS`
-- `DATABASE_URL`
-
-Important frontend variable:
-
-- `VITE_API_BASE`
-
-#### 4. Prepare the Backend
-
-```bash
-pnpm --filter @ft-transcendence/backend exec prisma generate
-pnpm --filter @ft-transcendence/backend exec prisma migrate deploy
-```
-
-#### 5. Run the Project
-
-Run both apps in development:
-
-```bash
-pnpm dev
-```
-
-Or run each app separately:
-
-```bash
-pnpm dev:frontend
-pnpm dev:backend
-```
-
-Default local URLs:
-
-- frontend: `http://localhost:3000`
-- backend: `http://localhost:8000`
-
-Optional Prisma Studio:
-
-```bash
-pnpm --filter @ft-transcendence/backend exec prisma studio
-```
-
-#### 6. Quality Checks
+Quality Checks (in container)
 
 ```bash
 pnpm lint
