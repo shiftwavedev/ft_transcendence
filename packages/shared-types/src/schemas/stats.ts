@@ -7,7 +7,6 @@ export const PlayerStatsSchema = z.object({
   gamesPlayed: z.number(),
   gamesWon: z.number(),
   gamesLost: z.number(),
-  gamesDraw: z.number(),
   winStreak: z.number(),
   bestWinStreak: z.number(),
   lastPlayedAtMs: z.number().nullable(),
@@ -20,7 +19,7 @@ export const MatchHistoryEntrySchema = z.object({
   gameId: z.number(),
   roomName: z.string(),
   mode: z.enum(['1v1', '1v1v1']),
-  result: z.enum(['win', 'loss', 'draw']),
+  result: z.enum(['win', 'loss']),
   opponentUsername: z.string(),
   playedAtMs: z.number(),
 });

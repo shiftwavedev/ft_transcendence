@@ -143,14 +143,7 @@ export class StatsService {
     });
 
     return games.map((game) => {
-      let result: 'win' | 'loss' | 'draw';
-      if (game.winnerId === null) {
-        result = 'draw';
-      } else if (game.winnerId === userId) {
-        result = 'win';
-      } else {
-        result = 'loss';
-      }
+      const result: 'win' | 'loss' = game.winnerId === userId ? 'win' : 'loss';
 
       const opponent = game.players.find((p) => p.userId !== userId);
       const opponentUsername = opponent ? opponent.user.username : 'Unknown';
