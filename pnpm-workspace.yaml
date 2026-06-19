@@ -15,7 +15,7 @@ catalog:
   '@types/react-dom': 19.2.3
 
   # Build Tools
-  vite: 7.3.1
+  vite: 7.3.5
   '@vitejs/plugin-react': 5.1.4
 
   # Styling
